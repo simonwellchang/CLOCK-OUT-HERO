@@ -30,5 +30,8 @@ python3 -m http.server 8000
 
 ## 專案結構
 
-- `index.html` — 遊戲主程式（全部邏輯都在這一個檔案）
+- `index.html` — 遊戲主程式入口與核心邏輯（已抽離樣式與靜態資料）
+- `src/styles/main.css` — 全部介面與 HUD 樣式表（1,983 行）
+- `src/data/fishing_data.js` — 魚圖鑑、雜物、魚餌、釣竿、浮標與升級素材資料表
+- `src/systems/save.js` — 存檔抽象層（`SaveSystem`，預設 `localStorage`，支援未來無痛切換 Steam Cloud）
 - `assets/` — 全部素材（角色、魚、道具、音效、Three.js）
