@@ -426,15 +426,65 @@ var FISH_SPECIES = [
     /* 真圖：idle 表 256x64、64x64 一格、4 欄、5fps loop，頭朝左；
        綠色背景照 meta key_color #00FF00 去背（見 loadFishSheet） */
     sheet: 'assets/mimic_crab_idle.png', sheetCols: 4, sheetCell: 64, sheetFrameMs: 200,
-    sheetCrop: [3, 8, 58, 52], keyColor: true }
+    sheetCrop: [3, 8, 58, 52], keyColor: true },
+  /* ====== 森林小溪・夜間限定魚種（19:15～05:00） ====== */
+  { id: 'insomniacLantern', name: '失眠燈籠魚', rarity: '少見', weight: 6, nightOnly: true,
+    category: '夜間限定',
+    quip: '再滑五分鐘手機就睡……咦，怎麼快天亮了？',
+    pal: { o: '#161f33', b: '#435b8a', d: '#2c3d61', l: '#d6d2ea', f: '#6985ba', e: '#e8edf7', k: '#141926', s: '#7ff8ff' },
+    map: [
+      '..........ss....',
+      '....oooo.osoo...',
+      '..oobbbbo.o.o...',
+      '.obbkbbbo...s...',
+      'obbblllbbo......',
+      '.oddllldo.......',
+      '..oooooo........'
+    ],
+    size: [18, 34], stars: 2, erractic: false,
+    speed: 0.42, zoneW: 0.25, moveEvery: [1.1, 2.1],
+    progressRate: 0.145, decayRate: 0.10, reelScale: 1.25,
+    sheet: 'assets/fish_insomniac_lantern.png', sheetCols: 4, sheetCell: 64, sheetFrameMs: 160,
+    keyColor: '#FF00FF' },
+  { id: 'midnightShrimp', name: '宵夜泡麵蝦', rarity: '稀有', weight: 3.5, nightOnly: true,
+    category: '夜間限定',
+    quip: '減肥永遠是明天的事，先喝一口熱湯再說。',
+    pal: { o: '#3d1c0c', b: '#e07a2f', d: '#b55218', l: '#f7c15e', f: '#c9621f', e: '#fff6de', k: '#1c1008', s: '#ffd968' },
+    map: [
+      '..........ll..',
+      '.....oooo.oo..',
+      '..oobbbbbo....',
+      '.obbbkbbbo....',
+      '.oddbbbdo.....',
+      '..o.o.o.o.....'
+    ],
+    size: [14, 26], stars: 3, erratic: true,
+    speed: 0.56, zoneW: 0.21, moveEvery: [0.85, 1.55],
+    progressRate: 0.132, decayRate: 0.115, reelScale: 1.32,
+    sheet: 'assets/fish_midnight_shrimp.png', sheetCols: 4, sheetCell: 64, sheetFrameMs: 143,
+    keyColor: '#FF00FF' },
+  { id: 'moonlightKoi', name: '月光夢遊錦鯉', rarity: '超稀有', weight: 1.4, nightOnly: true,
+    category: '月光限定',
+    quip: '你也是下班後不想馬上回家，只想在河邊吹風發呆的人嗎？',
+    pal: { o: '#253952', b: '#dcecf7', d: '#9ec0dc', l: '#fff4b8', f: '#8fe6f5', e: '#1d2b40', k: '#152030', s: '#ffe89a' },
+    map: [
+      'f....oooooo..s..',
+      'ff..obbbllbo....',
+      '.ffobbbbebbo.s..',
+      'f..odddddddo....',
+      '....oo.ff.oo....'
+    ],
+    size: [42, 78], stars: 4,
+    speed: 0.52, zoneW: 0.19, moveEvery: [1.0, 1.85],
+    progressRate: 0.118, decayRate: 0.13, reelScale: 1.38,
+    sheet: 'assets/fish_moonlight_koi.png', sheetCols: 4, sheetCell: 64, sheetFrameMs: 180,
+    keyColor: '#FF00FF' }
 ];
-/* 森林小溪（目前唯一的水域、橋邊那條河）只釣這 5 種；圖鑑其餘
-   魚種保留（未釣到就顯示未釣到、已釣到的舊紀錄/魚袋/烤魚背包
-   不動），等村莊湖邊、火山溫泉做好再分區開放。釣魚抽選只從
-   這 5 種抽（見 pickSpecies），河裡魚群只用其中 4 種魚
-   （寶箱怪寄居蟹不進魚群，見 SCHOOL_POOL）。 */
+/* 森林小溪（目前唯一的水域、橋邊那條河）：白天 5 種，夜晚額外加入
+   3 種夜間限定魚種（失眠燈籠魚／宵夜泡麵蝦／月光夢遊錦鯉）。 */
 var FOREST_STREAM_FISH = { crucian: 1, loach: 1, shrimpBusy: 1,
-  carp: 1, mimicCrab: 1 };
+  carp: 1, mimicCrab: 1,
+  insomniacLantern: 1, midnightShrimp: 1, moonlightKoi: 1 };
 /* 釣魚雜物＆互動彩蛋 7 樣（照 fishing_items.json：名稱/desc 原文、
    fpsScale 相對速度約 5-6fps loop）：每次咬鉤有機會是雜物而不是
    魚（機率看魚餌，見 pickSpecies / baitItemRate），雜物內部權重劍 2.5/委託書 2/靴子 2/骨頭

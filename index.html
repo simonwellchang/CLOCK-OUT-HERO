@@ -48,7 +48,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
 }
 </script>
-<link rel="stylesheet" href="src/styles/main.css?v=26">
+<link rel="stylesheet" href="src/styles/main.css?v=30">
 </head>
 <body>
 <div id="game"></div>
@@ -241,7 +241,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 </div>
 <div id="critPop">Critical!</div>
 
+<div id="dayNightOverlay" aria-hidden="true"></div>
 <div id="topBtns">
+  <button class="hbtn" id="timeBtn" type="button" title="點按切換時段（晨 / 午 / 夕 / 夜）" aria-label="遊戲時間，點按切換時段">
+    <span id="timeIcon" aria-hidden="true">☀</span><span id="timeText">14:30</span>
+  </button>
   <button class="hbtn" id="sndBtn" type="button">音效 <span class="on" id="sndState">開</span></button>
   <button class="hbtn" id="musicBtn" type="button" aria-label="背景音樂">♪ 音樂</button>
   <button class="hbtn" id="codexBtn" type="button">釣魚圖鑑</button>
@@ -479,7 +483,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 })();
 </script>
 <script src="assets/three.min.js"></script>
-<script src="src/data/fishing_data.js?v=2"></script>
+<script src="src/data/fishing_data.js?v=3"></script>
 <script src="src/systems/save.js"></script>
 <script>
 (function () {
@@ -1319,6 +1323,9 @@ var LOAD_ASSETS = [
   'assets/codex_book_bg.png?v=1',
   'assets/music_radio_bg.png?v=1',
   'assets/bait_free.png',
+  'assets/fish_insomniac_lantern.png',
+  'assets/fish_midnight_shrimp.png',
+  'assets/fish_moonlight_koi.png',
   'assets/fishing_bar_frame.png',
   'assets/pointer_bobber.png',
   'assets/pointer_arrow.png',
@@ -2098,7 +2105,8 @@ scene.add(ground);
 /* 深色草地色塊（打破單調） */
 (function () {
   var rnd = mulberry32(2024);
-  var mat = new THREE.MeshBasicMaterial({ color: 0x4c9435, transparent: true, opacity: 0.35, depthWrite: false });
+  /* 改用 MeshStandardMaterial，讓草地色塊正常跟著日夜光影與陰影變暗，不會在夜晚發亮 */
+  var mat = new THREE.MeshStandardMaterial({ color: 0x4c9435, roughness: 1, metalness: 0, transparent: true, opacity: 0.35, depthWrite: false });
   for (var i = 0; i < 26; i++) {
     var x = (rnd() - 0.5) * 36;
     if (Math.abs(x) < 4) x += x < 0 ? -4 : 4;
@@ -2111,8 +2119,8 @@ scene.add(ground);
   }
 })();
 
-/* 河流：自訂 Shader，流動波紋 + 像素化 + 岸邊泡沫 */
-var riverUniforms = { uTime: { value: 0 } };
+/* 河流：自訂 Shader，流動波紋 + 像素化 + 岸邊泡沫 + 夜晚月光倒影光影 */
+var riverUniforms = { uTime: { value: 0 }, uMoon: { value: 0 } };
 var riverMat = new THREE.ShaderMaterial({
   uniforms: riverUniforms,
   vertexShader: [
@@ -2127,6 +2135,7 @@ var riverMat = new THREE.ShaderMaterial({
   ].join('\n'),
   fragmentShader: [
     'uniform float uTime;',
+    'uniform float uMoon;',
     'varying vec2 vUv;',
     'varying vec3 vWorld;',
     /* 注意：不要 include *_pars_fragment，three 的 prefix 已自動注入
@@ -2161,6 +2170,19 @@ var riverMat = new THREE.ShaderMaterial({
     '  float foam = bank * step(0.45, noise(vec2(pp.x * 8.0, pp.y * 5.0 - flow * 2.0)));',
     '  col = mix(col, vec3(0.89, 1.0, 1.0), foam * 0.85);',
     '  col = mix(col, vec3(0.5225, 0.8276, 0.89), bank * 0.35);',
+    /* 夜晚月光模式：壓深遠岸水域，在溪流中央鋪出銀藍月光倒影帶＋像素波光＋木橋陰影 */
+    '  if (uMoon > 0.01) {',
+    '    vec3 nightCol = col * mix(1.0, 0.28, uMoon) + vec3(0.004, 0.014, 0.036) * uMoon;',
+    '    float sway = sin(pp.y * 0.45 - flow * 0.45) * 0.22 + (n1 - 0.5) * 0.65;',
+    '    float beam = exp(-pow(pp.x - sway, 2.0) * 1.15);',
+    '    float waveBand = smoothstep(0.32, 0.86, sin(pp.y * 3.8 - flow * 2.2 + n2 * 2.4) * 0.5 + 0.5);',
+    '    float moonGlint = step(0.955, hash(floor(vec2(pp.x * 8.0, pp.y * 5.0 - flow * 1.9)))) * (0.35 + beam * 0.9);',
+    '    float bridgeShade = 1.0 - smoothstep(1.65, 0.95, abs(vWorld.z)) * 0.58;',
+    '    vec3 moonTint = vec3(0.46, 0.68, 1.0);',
+    '    nightCol += moonTint * beam * (0.14 + waveBand * 0.26) * bridgeShade * uMoon;',
+    '    nightCol += vec3(0.76, 0.88, 1.0) * moonGlint * 0.55 * bridgeShade * uMoon;',
+    '    col = mix(col, nightCol, uMoon);',
+    '  }',
     '  gl_FragColor = vec4(col, 1.0);',
     '  #include <tonemapping_fragment>',
     '  #include <colorspace_fragment>',
@@ -2174,11 +2196,51 @@ scene.add(river);
 
 /* 沙岸 */
 (function () {
-  var sandMat = new THREE.MeshStandardMaterial({ color: 0xe8cf9c, roughness: 1 });
-  [-3.05, 3.05].forEach(function (x) {
-    var bank = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 52), sandMat);
+  /* 像素河岸沙地貼圖：顆粒沙紋＋靠水邊濕沙＋散落小鵝卵石＋外緣碎草過渡 */
+  function makeBankSandTex(waterOnRight) {
+    var W = 16, H = 32;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    var seed = waterOnRight ? 73 : 191;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < W; x++) {
+        var r = rnd();
+        /* dWater: 0=水邊, 1=靠草地 */
+        var dWater = waterOnRight ? (W - 1 - x) / (W - 1) : x / (W - 1);
+        var col = r > 0.78 ? '#f2dfaf' : r > 0.42 ? '#e5ca93' : r > 0.16 ? '#d8b77d' : '#caa669';
+        if (dWater < 0.22) {
+          /* 靠水邊的濕潤深色沙帶 */
+          col = r > 0.62 ? '#c4a168' : r > 0.25 ? '#b39058' : '#9e7e4b';
+        } else if (dWater < 0.34 && r > 0.45) {
+          col = '#cfa971';
+        }
+        /* 小鵝卵石與亮沙點 */
+        if (r > 0.962 && dWater > 0.12 && dWater < 0.85) col = '#8c8f80';
+        else if (r > 0.945 && dWater > 0.15 && dWater < 0.85) col = '#b5ad96';
+        else if (r < 0.025 && dWater > 0.25) col = '#f7ebc8';
+        /* 外緣自然滲入少許草綠像素，柔和消除筆直邊界 */
+        if (dWater > 0.88 && r > 0.48) col = r > 0.75 ? '#6ba649' : '#588f3b';
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 28);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  var leftSandMat = new THREE.MeshStandardMaterial({ map: makeBankSandTex(true), roughness: 0.96 });
+  var rightSandMat = new THREE.MeshStandardMaterial({ map: makeBankSandTex(false), roughness: 0.96 });
+  [[-3.05, leftSandMat], [3.05, rightSandMat]].forEach(function (pair) {
+    var bank = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 52), pair[1]);
     bank.rotation.x = -Math.PI / 2;
-    bank.position.set(x, 0.018, 0);
+    bank.position.set(pair[0], 0.018, 0);
     bank.receiveShadow = true;
     scene.add(bank);
   });
@@ -7777,26 +7839,28 @@ function drawMinimap() {
     var fs = Math.round(size * 0.04);
     ctx.font = '800 ' + fs + 'px "PingFang TC", "Microsoft JhengHei", sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    [['西岸森林', -10.6, 4.2], ['東岸森林', 11.2, 4.2], ['木橋', 0, 3.1],
-     ['洞口高地', 6.7, -5.7], ['冒險者小屋', -7.85, -1.15]].forEach(function (lb) {
+    [['西岸森林', -9.2, 4.2], ['東岸森林', 9.2, 4.2], ['木橋', 0, 3.1],
+     ['洞口高地', 6.7, -5.7], ['冒險者小屋', -7.85, -1.35]].forEach(function (lb) {
       var lx = X(lb[1]), ly = Y(lb[2]);
       var lw = ctx.measureText(lb[0]).width + fs * 1.1, lh = fs * 1.55;
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(lx - lw / 2, ly - lh / 2, lw, lh, lh / 2);
       else ctx.rect(lx - lw / 2, ly - lh / 2, lw, lh);
-      ctx.fillStyle = 'rgba(18, 42, 26, 0.58)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(232, 184, 75, 0.4)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = '#fff3cf';
+      ctx.fillStyle = 'rgba(56, 35, 20, 0.82)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(210, 159, 80, 0.72)'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#fff3d6';
       ctx.fillText(lb[0], lx, ly + 1);
     });
   }
-  /* 主角大頭照（圓形小圖示，小地圖小一點、放大地圖大一點）
+  /* 主角大頭照（圓形小圖示，小地圖小一點、放大地圖維持精巧不遮地名）
      ＋金色朝向箭頭（小三角形在圖示下方、朝面向方向探出）；
      大頭照還沒載到/載不到時留原本藍色小騎士圖示備援 */
   var kCx = X(playerState.x), kCy = Y(playerState.z);
   var dv = dirVector(playerState.dir);
   if (knightAvatarImg) {
-    var kR = Math.max(10, Math.min(38, size * 0.085));
+    var kR = minimapExpanded
+      ? Math.max(12, Math.min(24, size * 0.055))
+      : Math.max(10, Math.min(20, size * 0.085));
     mapShadow(ctx, kCx, kCy, kR * 1.7, kR * 1.45);
     /* 朝向箭頭先畫、壓在頭像下方，只探出尖端指方向 */
     var aLen = Math.max(5, unit * 3.6), aHalf = Math.max(3.2, unit * 2.1);
@@ -7808,17 +7872,17 @@ function drawMinimap() {
     ctx.closePath();
     ctx.fillStyle = '#ffd23e'; ctx.fill();
     ctx.strokeStyle = '#7a4a00'; ctx.lineWidth = 1; ctx.stroke();
-    /* 圓形裁切大頭照：聚焦黑髮與臉（原圖 116x89 取 x32 y20 起
-       64x64），不帶右邊奶油色角色與上方木板，一眼認得出主角 */
+    /* 新版 hero_avatar.png 已是 64x64 正方形乾淨去背頭像，直接居中繪製 */
     ctx.save();
     ctx.beginPath();
     ctx.arc(kCx, kCy, kR, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e2c3b';
+    ctx.fill();
     ctx.clip();
     ctx.imageSmoothingEnabled = false;
     var avW = knightAvatarImg.naturalWidth;
     var avH = knightAvatarImg.naturalHeight;
-    var avCrop = Math.min(avW, avH) * 0.72;
-    ctx.drawImage(knightAvatarImg, avW * 0.276, avH * 0.225, avCrop, avCrop,
+    ctx.drawImage(knightAvatarImg, 0, 0, avW, avH,
                   kCx - kR, kCy - kR, kR * 2, kR * 2);
     ctx.restore();
     ctx.beginPath();
@@ -12472,14 +12536,20 @@ function pickSpecies(baitId, boostId, bobberId) {
      打贏、寶箱消失後才能再釣到下一隻 */
   var mimicOnLand = mimic.state !== 'gone';
   /* 浮標附近那群魚的種類權重 ×2（影子提示，魚餌效果照常疊加） */
+  var isNightNow = typeof isNightTime === 'function' && isNightTime();
   var speciesWeight = function (sp) {
-    /* 森林小溪只釣這 5 種（FOREST_STREAM_FISH）：其餘魚種權重
-       歸零、暫時釣不到（圖鑑與舊紀錄保留）；魚餌效果、魚群
-       權重 ×2、寶箱怪在岸上不咬鉤、雜物機率都照原本規則 */
-    return (!FOREST_STREAM_FISH[sp.id] ||
-      (mimicOnLand && sp.encounter)) ? 0
-      : sp.weight * baitWeightMul(baitId, sp) *
-        bobberWeightMul(bobberId, sp) * (sp.id === boostId ? 2 : 1);
+    /* 森林小溪只釣這 8 種（FOREST_STREAM_FISH）：
+       - 夜間限定魚種只在星光夜晚（19:15～05:00）出現
+       - 夜晚釣到稀有魚（weight <= 3）×1.45、加班鯉魚（越晚越衝）×1.6 */
+    if (!FOREST_STREAM_FISH[sp.id] || (mimicOnLand && sp.encounter)) return 0;
+    if (sp.nightOnly && !isNightNow) return 0;
+    var nightMul = 1;
+    if (isNightNow) {
+      if (sp.id === 'carp') nightMul = 1.6;
+      else if (sp.weight <= 3) nightMul = 1.45;
+    }
+    return sp.weight * nightMul * baitWeightMul(baitId, sp) *
+      bobberWeightMul(bobberId, sp) * (sp.id === boostId ? 2 : 1);
   };
   var total = 0, i, w;
   for (i = 0; i < FISH_SPECIES.length; i++) total += speciesWeight(FISH_SPECIES[i]);
@@ -13790,17 +13860,36 @@ function renderCodex() {
       (dogAffinity > 0 ? ' · 小狗好感 ×' + dogAffinity : '');
     return;
   }
+  var fishAreaFilter = window._codexFishArea || 'stream';
+  var areaTabs = [
+    ['stream', '森林小溪'],
+    ['night', '🌙 夜間限定'],
+    ['other', '其他水域'],
+    ['all', '全部']
+  ];
+  html += '<div class="codexSubTabs">' + areaTabs.map(function (t) {
+    return '<button type="button" class="codexSubTab' +
+      (fishAreaFilter === t[0] ? ' active' : '') +
+      '" data-fish-area="' + t[0] + '">' + t[1] + '</button>';
+  }).join('') + '</div>';
+  var shownCount = 0;
   FISH_SPECIES.forEach(function (sp) {
+    var inStream = !!FOREST_STREAM_FISH[sp.id];
+    if (fishAreaFilter === 'stream' && !inStream) return;
+    if (fishAreaFilter === 'night' && !sp.nightOnly) return;
+    if (fishAreaFilter === 'other' && inStream) return;
+    shownCount++;
     var n = fishCodex[sp.id] || 0;
     var rel = fishReleased[sp.id] || 0;
     var bagN = 0;
     if (Array.isArray(fishBag)) fishBag.forEach(function (f) { if (f.id === sp.id) bagN++; });
     totalReleased += rel;
+    var nightBadge = sp.nightOnly ? '<span class="rarity nightTag">🌙 夜間</span>' : '';
     html += '<div class="codexRow">' +
       '<img src="' + fishArtSrc(sp) + '" data-fish-art="' + sp.id + '" alt="' + (n > 0 ? sp.name : '尚未釣到的魚') + '"' +
       (n > 0 ? '' : ' class="locked"') + ' />' +
       '<div class="codexText"><div class="codexName">' + (n > 0 ? sp.name : '？？？') +
-      '<span class="rarity">' + sp.rarity + '</span>' +
+      '<span class="rarity">' + sp.rarity + '</span>' + nightBadge +
       (sp.category ? '<span class="rarity">' + sp.category + '</span>' : '') +
       (n > 0 ? '<span class="count">×' + n + '</span>' : '') +
       '<span class="maxSize">最大 ' +
@@ -13808,6 +13897,7 @@ function renderCodex() {
       (bagN > 0 ? '<span class="released">魚袋 ×' + bagN + '</span>' : '') +
       (rel > 0 ? '<span class="released">已丟回 ×' + rel + '</span>' : '') + '</div>' +
       '<div class="codexQuip">' + (n > 0 ? sp.quip
+        : sp.nightOnly ? '尚未釣到——只在星光夜晚（19:15～05:00）的森林小溪出沒！'
         : FOREST_STREAM_FISH[sp.id] ? '尚未釣到，木橋與河岸邊試試手氣。'
         : '尚未釣到——森林小溪釣不到，等村莊湖邊、火山溫泉開放後再分區。') + '</div>' +
       '</div>' +
@@ -13816,9 +13906,14 @@ function renderCodex() {
       '</div>';
   });
   document.getElementById('codexList').innerHTML = html;
-  document.getElementById('codexFoot').textContent =
-    '森林小溪只釣這 5 種：放空鯽魚、摸魚泥鰍、瞎忙溪蝦、加班鯉魚、' +
-    '寶箱怪寄居蟹（最稀有）；其餘魚種等村莊湖邊、火山溫泉開放後再分區' +
+  var areaFoot = fishAreaFilter === 'night'
+    ? '夜間限定（19:15～05:00）：失眠燈籠魚、宵夜泡麵蝦、月光夢遊錦鯉（共 ' + shownCount + ' 種）'
+    : fishAreaFilter === 'other'
+    ? '其他水域（尚未開放，共 ' + shownCount + ' 種）：等村莊湖邊、火山溫泉開放後可釣'
+    : fishAreaFilter === 'all'
+    ? '全圖鑑共 ' + shownCount + ' 種（森林小溪白天 5 種＋夜間 3 種）'
+    : '森林小溪共 8 種：白天 5 種＋夜間限定 3 種（失眠燈籠魚／宵夜泡麵蝦／月光夢遊錦鯉）';
+  document.getElementById('codexFoot').textContent = areaFoot +
     (totalReleased > 0 ? ' · 勇者神清氣爽 ×' + totalReleased : '');
 }
 /* 雜物互動（圖鑑「雜物」分頁按鈕）：每樣照 fishing_items.json 的
@@ -13977,6 +14072,14 @@ document.getElementById('parchmentClose').addEventListener('click', function () 
 });
 /* 丟回河裡：跳「勇者神清氣爽 +1」並在圖鑑計數，釣到紀錄保留 */
 document.getElementById('codexList').addEventListener('click', function (e) {
+  var areaBtn = e.target.closest ? e.target.closest('[data-fish-area]') : null;
+  if (areaBtn) {
+    initAudio();
+    window._codexFishArea = areaBtn.getAttribute('data-fish-area');
+    tone(720, 960, 0.06, 'sine', 0.05, 0);
+    renderCodex();
+    return;
+  }
   var bobEquipBtn = e.target.closest ? e.target.closest('[data-bobber-equip]') : null;
   if (bobEquipBtn) {
     initAudio();
@@ -15217,8 +15320,28 @@ function updateAnimals(dt, t) {
         }
         if (a.attackT >= 0.5 && a.state === 'attack') { a.state = 'normal'; a.attackCd = 1.5; }
       } else {
-        /* 平常：原本的樣子與移動完全不動（速度衰減+果凍壓縮+小跳） */
+        /* 平常：果凍壓縮+小跳＋無規律亂跑（不影響原本攻擊/擊退/地形碰撞） */
         animalNormalFrame(a);
+        if (a.roamT === undefined) a.roamT = 0.6 + Math.random() * 2.5;
+        a.roamT -= dt;
+        if (a.roamT <= 0 && Math.hypot(a.vx, a.vz) < 0.85) {
+          var rAng = Math.random() * Math.PI * 2;
+          var rSpd = 1.15 + Math.random() * 1.45;
+          /* 靠近河邊或邊界時稍微傾向往草地內側跳 */
+          var sSide = a.x < 0 ? -1 : 1;
+          var rx = Math.cos(rAng), rz = Math.sin(rAng);
+          if (Math.abs(a.x) < 4.4 && rx * sSide < 0) rx = -rx;
+          if (Math.abs(a.x) > 12.2 && rx * sSide > 0) rx = -rx;
+          if (a.z < -9.5 && rz < 0) rz = -rz;
+          if (a.z > 8.8 && rz > 0) rz = -rz;
+          a.vx = rx * rSpd;
+          a.vz = rz * rSpd;
+          a.hop = 0.45 + Math.random() * 0.35;
+          a.dir = a.vx >= 0 ? 1 : -1;
+          a.roamT = Math.random() < 0.25
+            ? 0.45 + Math.random() * 0.35
+            : 0.9 + Math.random() * 3.6;
+        }
         a.x += a.vx * dt; a.z += a.vz * dt;
         a.vx *= Math.pow(0.12, dt); a.vz *= Math.pow(0.12, dt);
         if (Math.abs(a.x) < 3.4) a.x = a.x < 0 ? -3.4 : 3.4;
@@ -15331,6 +15454,8 @@ function updateAnimals(dt, t) {
       a.g.scale.x = (a.movingNow ? dogWalkTex : dogSheetTex) ? -a.dir : a.dir;
       }
     } else if (a.kind === 'chicken') {
+      a.g.visible = !isNightTime();
+      if (!a.g.visible) return;
       var wander = Math.sin(a.t * 0.45 + a.homeX);
       a.x = a.homeX + wander * 1.15;
       a.z = a.homeZ + Math.cos(a.t * 0.33 + a.homeZ) * 0.7;
@@ -15340,6 +15465,8 @@ function updateAnimals(dt, t) {
       a.g.position.set(a.x, Math.abs(Math.sin(a.t * 9)) * 0.025, a.z);
       a.g.scale.x = a.dir;
     } else if (a.kind === 'duck') {
+      a.g.visible = !isNightTime();
+      if (!a.g.visible) return;
       /* 在河裡順流漂游、上下游往返 */
       a.z += Math.sin(a.t * 0.22 + a.homeZ) * dt * 0.55;
       a.x = a.homeX + Math.sin(a.t * 0.5) * 0.55;
@@ -15364,28 +15491,48 @@ function updateAnimals(dt, t) {
         sfxDuckQuack(a.x, a.z, 2, a);
       }
     } else if (a.kind === 'deer') {
-      /* 散步／吃草：家與活動範圍不動（homeX 左右各 0.35、z 不變），
-         在範圍兩端之間慢慢走、到端點停下吃草休息幾秒再走回來。
-         移動播走路表（meta 8fps loop）、站著播待機表（meta 6fps
-         loop）；兩張表原生頭朝左，播 sheet 時 group 翻轉反號——
-         往右走水平鏡像成頭朝右、往左走用原圖。哪張表載不到，
-         那個狀態就維持原本程式生成的樣子（站著低頭吃草傾斜、
-         移動小幅晃動），小鹿不會消失。 */
+      /* 2D 無規律漫遊：在鏡頭清楚看得到的河岸草地自由散步／小跑／停下吃草，
+         不再只固定來回 0.35 格；維持在同岸草地範圍、不走進河裡或樹後邊緣。 */
+      if (a.curZ === undefined) a.curZ = a.z;
+      if (a.targetZ === undefined) a.targetZ = a.z;
       if (a.movingNow) {
         var ddx = a.targetX - a.curX;
-        var dStep = a.walkSpeed * dt;
-        if (Math.abs(ddx) <= dStep) {
+        var ddz = a.targetZ - a.curZ;
+        var ddist = Math.hypot(ddx, ddz);
+        var dStep = (a.curSpeed || a.walkSpeed || 0.9) * dt;
+        if (ddist <= dStep) {
           a.curX = a.targetX;
+          a.curZ = a.targetZ;
           a.movingNow = false;
-          a.stateT = 3 + Math.random() * 2.5;   /* 停下吃草休息 */
+          /* 隨機停頓吃草發呆（1.2～5.4 秒） */
+          a.stateT = 1.2 + Math.random() * 4.2;
         } else {
-          a.curX += (ddx > 0 ? 1 : -1) * dStep;
+          a.curX += (ddx / ddist) * dStep;
+          a.curZ += (ddz / ddist) * dStep;
+          if (Math.abs(ddx) > 0.05) a.dir = ddx > 0 ? 1 : -1;
         }
       } else {
         a.stateT -= dt;
         if (a.stateT <= 0) {
-          a.targetX = a.homeX + (a.curX <= a.homeX ? 0.35 : -0.35);
-          a.dir = a.targetX > a.curX ? 1 : -1;
+          var side = a.homeX < 0 ? -1 : 1;
+          /* 選在鏡頭清楚可見的開闊河岸草地（避開河面與邊角樹林） */
+          var minX = 4.6, maxX = 10.2;
+          var minZ = -4.2, maxZ = 4.8;
+          /* 70% 挑「離玩家不遠、看得到」的附近落點 */
+          if (Math.random() < 0.7 && typeof playerState !== 'undefined') {
+            var tx = side * (minX + Math.random() * (maxX - minX));
+            var tz = playerState.z + (Math.random() - 0.5) * 6.5;
+            a.targetX = tx;
+            a.targetZ = Math.max(minZ, Math.min(maxZ, tz));
+          } else {
+            a.targetX = side * (minX + Math.random() * (maxX - minX));
+            a.targetZ = minZ + Math.random() * (maxZ - minZ);
+          }
+          /* 25% 機率小跑一陣，其餘悠閒散步 */
+          a.curSpeed = Math.random() < 0.25
+            ? 1.55 + Math.random() * 0.45
+            : 0.65 + Math.random() * 0.55;
+          a.dir = a.targetX >= a.curX ? 1 : -1;
           a.movingNow = true;
         }
       }
@@ -15403,7 +15550,8 @@ function updateAnimals(dt, t) {
           mesh.rotation.z = graze * graze * 0.34 * a.dir;   // 低頭吃草
         }
       }
-      a.g.position.set(a.curX, 0, a.z);
+      a.x = a.curX; a.z = a.curZ;
+      a.g.position.set(a.curX, 0, a.curZ);
       /* 程式生成的備援樣子原生頭朝右，用 a.dir；真圖原生頭朝左，反號 */
       a.g.scale.x = deerTex ? -a.dir : a.dir;
     }
@@ -15605,6 +15753,522 @@ var clock = new THREE.Clock();
 var elapsed = 0;
 var framesRendered = 0;   /* 成功繪製幀數（startGame 第一幀看門狗用） */
 var focusVec = new THREE.Vector3();
+/* ================= 森林溪流日夜循環 =================
+   1 遊戲小時 = 20 秒（完整一天 8 分鐘）；右上角 #timeBtn 顯示
+   太陽 / 夕陽 / 月亮圖示與時間，點按可立即切換時段（晨/午/夕/夜）。
+   夜晚維持柔和月光藍，確保橋面、溪流、小屋與魚群依然清晰好讀。 */
+var dayNight = {
+  hour: 14.5,                 /* 開局午後 14:30 */
+  hoursPerSec: 1 / 20,        /* 20 秒過 1 遊戲小時 */
+  overlayEl: null,
+  iconEl: null,
+  textEl: null,
+  lastText: '',
+  lastIcon: '',
+  sunCol: new THREE.Color(),
+  hemiSky: new THREE.Color(),
+  hemiGnd: new THREE.Color(),
+  fogCol: new THREE.Color()
+};
+var DAY_KEYS = [
+  { h: 0,    sun: 0x7c9ce8, si: 0.72, sx: -10, sy: 16, sz: -6, sky: 0x3b5588, gnd: 0x1b263d, hi: 0.64, fog: 0x1e2c46, tint: 'rgba(18, 32, 68, 0.34)', icon: '🌙', label: '夜晚' },
+  { h: 5.5,  sun: 0xffb38a, si: 1.15, sx: -16, sy: 9,  sz: 4,  sky: 0x8eaad9, gnd: 0x3d4b42, hi: 0.74, fog: 0x7f949a, tint: 'rgba(120, 74, 62, 0.14)', icon: '🌅', label: '清晨' },
+  { h: 8.5,  sun: 0xfff0cc, si: 1.95, sx: -8,  sy: 18, sz: 7,  sky: 0xd0efff, gnd: 0x5c8a3c, hi: 0.92, fog: 0xaad8a4, tint: 'rgba(255, 224, 170, 0.04)', icon: '☀', label: '上午' },
+  { h: 14.5, sun: 0xfff2d0, si: 2.10, sx: 12,  sy: 20, sz: 7,  sky: 0xd8f2ff, gnd: 0x5d8a3c, hi: 0.95, fog: 0xa8d8a0, tint: 'rgba(0, 0, 0, 0)', icon: '☀', label: '午後' },
+  { h: 17.6, sun: 0xff9b52, si: 1.82, sx: 18,  sy: 9,  sz: 6,  sky: 0xffcaa0, gnd: 0x6b4b32, hi: 0.80, fog: 0xd49672, tint: 'rgba(255, 130, 56, 0.18)', icon: '🌇', label: '黃昏' },
+  { h: 19.6, sun: 0x809be0, si: 0.82, sx: 10,  sy: 15, sz: -5, sky: 0x455a90, gnd: 0x202b40, hi: 0.66, fog: 0x263554, tint: 'rgba(24, 34, 72, 0.30)', icon: '🌙', label: '夜晚' },
+  { h: 24,   sun: 0x7c9ce8, si: 0.72, sx: -10, sy: 16, sz: -6, sky: 0x3b5588, gnd: 0x1b263d, hi: 0.64, fog: 0x1e2c46, tint: 'rgba(18, 32, 68, 0.34)', icon: '🌙', label: '夜晚' }
+];
+var TIME_PRESETS = [
+  { h: 7.5,  label: '清晨 07:30' },
+  { h: 14.5, label: '午後 14:30' },
+  { h: 17.75, label: '下班黃昏 17:45' },
+  { h: 21.0, label: '星光夜晚 21:00' }
+];
+function isNightTime() { return dayNight.hour >= 19.2 || dayNight.hour < 5.5; }
+var _dnTmpA = new THREE.Color(), _dnTmpB = new THREE.Color();
+function lerpCol(out, hexA, hexB, t) {
+  _dnTmpA.setHex(hexA);
+  _dnTmpB.setHex(hexB);
+  out.copy(_dnTmpA).lerp(_dnTmpB, t);
+  return out;
+}
+function applyDayNightVisuals() {
+  var h = ((dayNight.hour % 24) + 24) % 24;
+  var a = DAY_KEYS[0], b = DAY_KEYS[1];
+  for (var i = 0; i < DAY_KEYS.length - 1; i++) {
+    if (h >= DAY_KEYS[i].h && h <= DAY_KEYS[i + 1].h) {
+      a = DAY_KEYS[i]; b = DAY_KEYS[i + 1]; break;
+    }
+  }
+  var span = Math.max(0.001, b.h - a.h);
+  var t = (h - a.h) / span;
+  t = t * t * (3 - 2 * t);   /* smoothstep */
+  sun.color.copy(lerpCol(dayNight.sunCol, a.sun, b.sun, t));
+  sun.intensity = a.si + (b.si - a.si) * t;
+  sun.position.set(
+    a.sx + (b.sx - a.sx) * t,
+    a.sy + (b.sy - a.sy) * t,
+    a.sz + (b.sz - a.sz) * t
+  );
+  hemi.color.copy(lerpCol(dayNight.hemiSky, a.sky, b.sky, t));
+  hemi.groundColor.copy(lerpCol(dayNight.hemiGnd, a.gnd, b.gnd, t));
+  hemi.intensity = a.hi + (b.hi - a.hi) * t;
+  if (scene.fog) scene.fog.color.copy(lerpCol(dayNight.fogCol, a.fog, b.fog, t));
+  /* 同步更新遠景背景色，避免地圖邊緣外在夜晚/黃昏仍停留在靜態淡藍底圖 */
+  if (scene.background && scene.background.isColor) {
+    scene.background.copy(dayNight.fogCol);
+  } else {
+    scene.background = dayNight.fogCol;
+  }
+  if (!dayNight.overlayEl) dayNight.overlayEl = document.getElementById('dayNightOverlay');
+  if (!dayNight.iconEl) dayNight.iconEl = document.getElementById('timeIcon');
+  if (!dayNight.textEl) dayNight.textEl = document.getElementById('timeText');
+  if (dayNight.overlayEl) dayNight.overlayEl.style.background = a.tint;
+  var hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
+  var txt = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  if (dayNight.textEl && txt !== dayNight.lastText) {
+    dayNight.textEl.textContent = txt;
+    dayNight.lastText = txt;
+  }
+  if (dayNight.iconEl && a.icon !== dayNight.lastIcon) {
+    dayNight.iconEl.textContent = a.icon;
+    dayNight.lastIcon = a.icon;
+  }
+}
+function updateDayNight(dt) {
+  dayNight.hour = (dayNight.hour + dt * dayNight.hoursPerSec) % 24;
+  applyDayNightVisuals();
+  updateNightWildlife(dt, elapsed);
+}
+/* ================= 夜晚生態：河邊青蛙 ＋ 螢火蟲 =================
+   黃昏（17:20）開始漸現，夜晚（19:15~05:00）最活躍，清晨（06:00）淡出；
+   白天的鴨子與小雞夜晚會自動休息隱藏，由青蛙與螢火蟲接班。 */
+var nightFrogs = [], fireflyPoints = null, fireflyData = [], fireflyMat = null;
+var moonCreekLight = null, heroMoonLight = null, moonPoolMesh = null, moonShaftMesh = null;
+function makeMoonPoolTex() {
+  var c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  var ctx = c.getContext('2d');
+  var g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g.addColorStop(0, 'rgba(186, 220, 255, 0.55)');
+  g.addColorStop(0.42, 'rgba(130, 180, 255, 0.22)');
+  g.addColorStop(1, 'rgba(90, 140, 255, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+function makeMoonShaftTex() {
+  var c = document.createElement('canvas');
+  c.width = 64; c.height = 128;
+  var ctx = c.getContext('2d');
+  /* 水平中間亮兩側柔邊 × 垂直上方微淡、中段柔和、底部輕貼主角 */
+  for (var x = 0; x < 64; x++) {
+    var nx = (x - 31.5) / 31.5;
+    var hAlpha = Math.max(0, 1 - nx * nx);
+    hAlpha = hAlpha * hAlpha;
+    var g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, 'rgba(150, 200, 255, 0)');
+    g.addColorStop(0.28, 'rgba(175, 215, 255, ' + (hAlpha * 0.26).toFixed(3) + ')');
+    g.addColorStop(0.75, 'rgba(200, 228, 255, ' + (hAlpha * 0.19).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(180, 215, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, 0, 1, 128);
+  }
+  return new THREE.CanvasTexture(c);
+}
+var frogCroakTimer = 2.5;
+var frogCroakBuffer = null, frogCroakLoading = false;
+var waterBubbleBuf = null, waterBubbleLoading = false, waterBubbleTimer = 1.6;
+var fishSwimBuf = null, fishSwimLoading = false, fishSwimTimer = 3.2;
+function loadFishSwimBuf() {
+  if (fishSwimBuf || fishSwimLoading || !audio || !audio.ctx) return;
+  fishSwimLoading = true;
+  fetch('assets/sfx/fish_swim.mp3')
+    .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+    .then(function (ab) { return ab ? audio.ctx.decodeAudioData(ab) : null; })
+    .then(function (buf) { if (buf) fishSwimBuf = buf; })
+    .catch(function () {})
+    .finally(function () { fishSwimLoading = false; });
+}
+function updateFishSwimSfx(dt) {
+  var inWater = typeof fishingActive === 'function' && fishingActive() &&
+    document.body && document.body.classList.contains('uwFishing');
+  if (!inWater) { fishSwimTimer = 2.4; return; }
+  if (!audio || !audio.on || !audio.ctx || audio.ctx.state !== 'running') return;
+  if (!fishSwimBuf) { loadFishSwimBuf(); return; }
+  fishSwimTimer -= dt;
+  if (fishSwimTimer <= 0) {
+    fishSwimTimer = 4.6 + Math.random() * 4.8;
+    var src = audio.ctx.createBufferSource();
+    src.buffer = fishSwimBuf;
+    src.playbackRate.value = 0.88 + Math.random() * 0.24;
+    var sg = audio.ctx.createGain();
+    sg.gain.value = 0.18;
+    src.connect(sg); sg.connect(audio.ctx.destination);
+    src.start(0);
+  }
+}
+function loadWaterBubbleBuf() {
+  if (waterBubbleBuf || waterBubbleLoading || !audio || !audio.ctx) return;
+  waterBubbleLoading = true;
+  fetch('assets/sfx/water_bubbles.mp3')
+    .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+    .then(function (ab) { return ab ? audio.ctx.decodeAudioData(ab) : null; })
+    .then(function (buf) { if (buf) waterBubbleBuf = buf; })
+    .catch(function () {})
+    .finally(function () { waterBubbleLoading = false; });
+}
+function updateWaterBubbleSfx(dt) {
+  var inWater = typeof fishingActive === 'function' && fishingActive() &&
+    document.body && document.body.classList.contains('uwFishing');
+  if (!inWater) { waterBubbleTimer = 1.0; return; }
+  if (!audio || !audio.on || !audio.ctx || audio.ctx.state !== 'running') return;
+  if (!waterBubbleBuf) { loadWaterBubbleBuf(); return; }
+  waterBubbleTimer -= dt;
+  if (waterBubbleTimer <= 0) {
+    waterBubbleTimer = 2.6 + Math.random() * 2.8;
+    var src = audio.ctx.createBufferSource();
+    src.buffer = waterBubbleBuf;
+    src.playbackRate.value = 0.92 + Math.random() * 0.18;
+    var bg = audio.ctx.createGain();
+    bg.gain.value = 0.24;
+    src.connect(bg); bg.connect(audio.ctx.destination);
+    src.start(0);
+  }
+}
+function loadFrogCroakBuffer() {
+  if (frogCroakBuffer || frogCroakLoading || !audio || !audio.ctx) return;
+  frogCroakLoading = true;
+  fetch('assets/sfx/frog_croak.mp3')
+    .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+    .then(function (ab) { return ab ? audio.ctx.decodeAudioData(ab) : null; })
+    .then(function (buf) { if (buf) frogCroakBuffer = buf; })
+    .catch(function () {})
+    .finally(function () { frogCroakLoading = false; });
+}
+function playFrogCroak(dist) {
+  if (!audio || !audio.on || !audio.ctx || audio.ctx.state !== 'running') return;
+  if (!frogCroakBuffer) loadFrogCroakBuffer();
+  /* 依距離衰減音量（靠近河邊比較清楚、走遠自然變輕） */
+  var atten = Math.max(0, 1 - dist / 18);
+  if (atten < 0.05) return;
+  /* 優先播真實 MP3 青蛙叫聲（帶微幅音高變化更自然） */
+  if (frogCroakBuffer) {
+    var src = audio.ctx.createBufferSource();
+    src.buffer = frogCroakBuffer;
+    src.playbackRate.value = 0.94 + Math.random() * 0.12;
+    var fg = audio.ctx.createGain();
+    fg.gain.value = atten * 0.36;
+    src.connect(fg); fg.connect(audio.ctx.destination);
+    src.start(0);
+    return;
+  }
+  /* 音檔尚未載完前的合成備援 */
+  var vol = atten * 0.055;
+  var ctx = audio.ctx, now = ctx.currentTime;
+  var base = 210 + Math.random() * 55;
+  var calls = Math.random() < 0.55 ? 2 : 1;   /* 偶爾雙聲「呱、呱」 */
+  for (var c = 0; c < calls; c++) {
+    var st = now + c * (0.20 + Math.random() * 0.06);
+    var dur = 0.14;
+    var osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(base * 0.88, st);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.28, st + dur * 0.45);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.76, st + dur);
+    var flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.setValueAtTime(base * 2.4, st);
+    flt.Q.value = 3.2;
+    /* 輕微顫音模擬蛙囊共鳴 */
+    var lfo = ctx.createOscillator();
+    var lfoG = ctx.createGain();
+    lfo.frequency.value = 26;
+    lfoG.gain.value = 28;
+    lfo.connect(lfoG); lfoG.connect(osc.frequency);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.linearRampToValueAtTime(vol, st + 0.022);
+    g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+    osc.connect(flt); flt.connect(g); g.connect(ctx.destination);
+    osc.start(st); lfo.start(st);
+    osc.stop(st + dur + 0.02); lfo.stop(st + dur + 0.02);
+  }
+}
+function makeFrogTexture() {
+  var rows = [
+    '....oooo..oooo..',
+    '...oggggooogggo.',
+    '..ogkyggoogkygo.',
+    '..ogggggggggggo.',
+    '.ogggllllllgggo.',
+    '.ogdggllllggdgo.',
+    '.oggggggggggggo.',
+    'ooggddggggddggoo',
+    'o.ooggddddggoo.o',
+    '...ooo....ooo...'
+  ];
+  var pal = {
+    o: '#1a261f', g: '#55b848', d: '#357d2c',
+    l: '#eaf5c8', k: '#111612', y: '#ffe05c'
+  };
+  var c = document.createElement('canvas');
+  c.width = 16; c.height = 10;
+  var ctx = c.getContext('2d');
+  for (var y = 0; y < rows.length; y++) {
+    for (var x = 0; x < rows[y].length; x++) {
+      var ch = rows[y][x];
+      if (ch !== '.' && pal[ch]) { ctx.fillStyle = pal[ch]; ctx.fillRect(x, y, 1, 1); }
+    }
+  }
+  var tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function makeFireflyGlowTex() {
+  var c = document.createElement('canvas');
+  c.width = 32; c.height = 32;
+  var ctx = c.getContext('2d');
+  var g = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+  g.addColorStop(0, 'rgba(255, 255, 200, 1)');
+  g.addColorStop(0.28, 'rgba(218, 255, 110, 0.85)');
+  g.addColorStop(0.65, 'rgba(130, 235, 70, 0.25)');
+  g.addColorStop(1, 'rgba(90, 200, 40, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 32, 32);
+  var tex = new THREE.CanvasTexture(c);
+  return tex;
+}
+function initNightWildlife() {
+  /* 4 隻可愛像素青蛙：蹲守在木橋兩側與河岸旁 */
+  var frogTex = makeFrogTexture();
+  var frogSpots = [
+    { x: -3.95, z: 2.35, dir: 1 },
+    { x: 4.05,  z: 1.95, dir: -1 },
+    { x: -4.15, z: -2.45, dir: 1 },
+    { x: 4.10,  z: -2.10, dir: -1 }
+  ];
+  frogSpots.forEach(function (sp, idx) {
+    var mat = new THREE.MeshBasicMaterial({ map: frogTex, transparent: true, alphaTest: 0.2 });
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.40), mat);
+    mesh.position.set(sp.x, 0.22, sp.z);
+    mesh.visible = false;
+    scene.add(mesh);
+    nightFrogs.push({
+      mesh: mesh, homeX: sp.x, homeZ: sp.z,
+      x: sp.x, z: sp.z, dir: sp.dir,
+      phase: idx * 1.7 + Math.random() * 2,
+      hopTimer: 1.5 + Math.random() * 2.5
+    });
+  });
+  /* 24 顆螢火蟲：沿溪流、蘆葦叢與木橋周圍輕盈漂浮閃爍 */
+  var count = 24;
+  var positions = new Float32Array(count * 3);
+  for (var i = 0; i < count; i++) {
+    var bx = (Math.random() - 0.5) * 9.8;   /* 集中在河面與兩岸 */
+    var bz = (Math.random() - 0.5) * 14.0;
+    var by = 0.55 + Math.random() * 1.45;
+    positions[i * 3] = bx;
+    positions[i * 3 + 1] = by;
+    positions[i * 3 + 2] = bz;
+    fireflyData.push({
+      bx: bx, by: by, bz: bz,
+      sx: 0.35 + Math.random() * 0.45,
+      sz: 0.30 + Math.random() * 0.40,
+      sy: 0.70 + Math.random() * 0.65,
+      ph: Math.random() * Math.PI * 2
+    });
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  fireflyMat = new THREE.PointsMaterial({
+    map: makeFireflyGlowTex(),
+    size: 0.48,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  fireflyPoints = new THREE.Points(geo, fireflyMat);
+  fireflyPoints.visible = false;
+  scene.add(fireflyPoints);
+}
+function nightFactor() {
+  var h = ((dayNight.hour % 24) + 24) % 24;
+  if (h >= 19.2 || h < 5.0) return 1;
+  if (h >= 17.3 && h < 19.2) return (h - 17.3) / 1.9;
+  if (h >= 5.0 && h < 6.4) return 1 - (h - 5.0) / 1.4;
+  return 0;
+}
+function updateNightWildlife(dt, t) {
+  var nf = nightFactor();
+  /* 驅動溪流 Shader 月光倒影與橋面銀藍月光補光 */
+  if (riverUniforms && riverUniforms.uMoon) riverUniforms.uMoon.value = nf;
+  if (!moonCreekLight) {
+    moonCreekLight = new THREE.PointLight(0x9bc7ff, 0, 18, 1.4);
+    moonCreekLight.position.set(0.2, 4.6, 0.6);
+    scene.add(moonCreekLight);
+  }
+  moonCreekLight.intensity = nf * (2.25 + Math.sin(t * 1.1) * 0.14);
+  moonCreekLight.position.x = Math.sin(t * 0.32) * 0.9;
+  /* 主角專屬月光：銀藍補光＋腳下柔光池＋斜射體積月光束 */
+  if (!heroMoonLight) {
+    heroMoonLight = new THREE.PointLight(0xbadbff, 0, 7.5, 1.5);
+    scene.add(heroMoonLight);
+    var poolMat = new THREE.MeshBasicMaterial({
+      map: makeMoonPoolTex(), transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    moonPoolMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.3), poolMat);
+    moonPoolMesh.rotation.x = -Math.PI / 2;
+    moonPoolMesh.renderOrder = 3;
+    scene.add(moonPoolMesh);
+    var shaftMat = new THREE.MeshBasicMaterial({
+      map: makeMoonShaftTex(), transparent: true, opacity: 0,
+      depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+    });
+    moonShaftMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 8.2), shaftMat);
+    moonShaftMesh.rotation.z = -0.22;   /* 微微斜射像從月亮灑下來 */
+    moonShaftMesh.renderOrder = 10;
+    scene.add(moonShaftMesh);
+  }
+  if (typeof playerState !== 'undefined') {
+    var py = playerState.y || groundHeightAt(playerState.x, playerState.z);
+    var h = ((dayNight.hour % 24) + 24) % 24;
+    var breathe = 0.92 + Math.sin(t * 1.5) * 0.08;
+    /* 白天暖金陽光 / 黃昏暖橘夕陽 / 夜晚銀藍月光（共用同一組光束與腳下光池，零額外效能負擔） */
+    var sunF = 1 - nf;
+    var isDusk = h >= 16.0 && h < 19.2;
+    var isDawn = h >= 5.2 && h < 8.5;
+    if (nf >= 0.45) {
+      /* 夜晚：銀藍月光 */
+      heroMoonLight.color.setHex(0xbadbff);
+      moonPoolMesh.material.color.setHex(0x9ec8ff);
+      moonShaftMesh.material.color.setHex(0xb8dbff);
+      heroMoonLight.intensity = nf * 2.1 * breathe;
+      moonPoolMesh.material.opacity = nf * 0.62 * breathe;
+      moonShaftMesh.material.opacity = nf * 0.42 * breathe;
+      moonShaftMesh.rotation.z = -0.22;
+      moonShaftMesh.position.set(playerState.x + 0.85, py + 3.8, playerState.z - 0.15);
+      heroMoonLight.position.set(playerState.x + 0.55, py + 2.6, playerState.z + 0.95);
+    } else if (isDusk) {
+      /* 下班黃昏：濃郁暖橘夕陽斜射 */
+      var duskStr = 0.85;
+      heroMoonLight.color.setHex(0xffab62);
+      moonPoolMesh.material.color.setHex(0xffb86c);
+      moonShaftMesh.material.color.setHex(0xffb268);
+      heroMoonLight.intensity = duskStr * 2.35 * breathe;
+      moonPoolMesh.material.opacity = duskStr * 0.52 * breathe;
+      moonShaftMesh.material.opacity = duskStr * 0.50 * breathe;
+      moonShaftMesh.rotation.z = -0.44;   /* 夕陽角度更斜 */
+      moonShaftMesh.position.set(playerState.x + 1.55, py + 3.6, playerState.z - 0.15);
+      heroMoonLight.position.set(playerState.x + 1.1, py + 2.2, playerState.z + 1.0);
+    } else {
+      /* 白天 / 清晨：明亮大太陽暖金光柱＋腳下陽光光圈 */
+      var sunStr = Math.max(0.55, sunF);
+      heroMoonLight.color.setHex(isDawn ? 0xffdfc2 : 0xfff1c4);
+      moonPoolMesh.material.color.setHex(isDawn ? 0xffd6a6 : 0xffe696);
+      moonShaftMesh.material.color.setHex(isDawn ? 0xffe2ba : 0xfff0b8);
+      heroMoonLight.intensity = sunStr * 2.2 * breathe;
+      moonPoolMesh.material.opacity = sunStr * 0.46 * breathe;
+      moonShaftMesh.material.opacity = sunStr * 0.38 * breathe;
+      moonShaftMesh.rotation.z = isDawn ? 0.32 : -0.26;   /* 清晨左斜、午後右斜 */
+      moonShaftMesh.position.set(playerState.x + (isDawn ? -1.1 : 0.95), py + 3.9, playerState.z - 0.15);
+      heroMoonLight.position.set(playerState.x + (isDawn ? -0.7 : 0.65), py + 2.9, playerState.z + 1.05);
+    }
+    moonPoolMesh.visible = true;
+    moonPoolMesh.position.set(playerState.x, py + 0.045, playerState.z);
+    moonShaftMesh.visible = true;
+  }
+  var showFrogs = nf > 0.25;
+  for (var i = 0; i < nightFrogs.length; i++) {
+    var f = nightFrogs[i];
+    f.mesh.visible = showFrogs;
+    if (!showFrogs) continue;
+    f.hopTimer -= dt;
+    var hopY = 0;
+    if (f.hopTimer <= 0) {
+      /* 隨機不規律連跳或發呆：25% 機率短間隔連續跳 */
+      f.hopTimer = Math.random() < 0.25
+        ? 0.38 + Math.random() * 0.28
+        : 0.9 + Math.random() * 4.6;
+      var angle = Math.random() * Math.PI * 2;
+      var distStep = 0.35 + Math.random() * 1.0;
+      var nx = f.x + Math.cos(angle) * distStep;
+      var nz = f.z + Math.sin(angle) * distStep;
+      /* 自由在整段兩岸河邊亂跳，但不跳進河中央或超出地圖 */
+      var sideSign = f.homeX < 0 ? -1 : 1;
+      if (nx * sideSign < 3.75) nx = sideSign * (3.75 + Math.random() * 0.6);
+      if (nx * sideSign > 8.2) nx = sideSign * (7.2 + Math.random() * 0.8);
+      if (nz < -8.5) nz = -8.2 + Math.random() * 0.8;
+      if (nz > 8.5) nz = 7.4 + Math.random() * 0.8;
+      f.dir = nx >= f.x ? 1 : -1;
+      f.startX = f.x; f.startZ = f.z;
+      f.targetX = nx; f.targetZ = nz;
+      f.hopDur = 0.26 + Math.random() * 0.18;
+      f.hopPeak = 0.24 + Math.random() * 0.28;
+      f.hopStart = t;
+    }
+    if (f.hopStart !== undefined) {
+      var ht = (t - f.hopStart) / (f.hopDur || 0.34);
+      if (ht >= 0 && ht <= 1) {
+        hopY = Math.sin(ht * Math.PI) * (f.hopPeak || 0.34);
+        f.x = f.startX + (f.targetX - f.startX) * ht;
+        f.z = f.startZ + (f.targetZ - f.startZ) * ht;
+      } else {
+        f.x = f.targetX !== undefined ? f.targetX : f.x;
+        f.z = f.targetZ !== undefined ? f.targetZ : f.z;
+      }
+    }
+    f.mesh.position.set(f.x, 0.22 + hopY + Math.sin(t * 2.8 + f.phase) * 0.018, f.z);
+    f.mesh.scale.x = f.dir;
+    f.mesh.quaternion.copy(camera.quaternion);
+  }
+  /* 夜晚偶爾傳來柔和蛙鳴（靠近河邊更大聲、尊重音效開關） */
+  if (showFrogs && nf > 0.35 && nightFrogs.length) {
+    frogCroakTimer -= dt;
+    if (frogCroakTimer <= 0) {
+      frogCroakTimer = 3.5 + Math.random() * 5.0;
+      var caller = nightFrogs[Math.floor(Math.random() * nightFrogs.length)];
+      var fdx = playerState.x - caller.x, fdz = playerState.z - caller.z;
+      playFrogCroak(Math.hypot(fdx, fdz));
+    }
+  }
+  if (fireflyPoints && fireflyMat) {
+    fireflyPoints.visible = nf > 0.02;
+    if (fireflyPoints.visible) {
+      var pulse = 0.72 + Math.sin(t * 2.4) * 0.28;
+      fireflyMat.opacity = Math.min(1, nf * pulse);
+      var pos = fireflyPoints.geometry.attributes.position.array;
+      for (var j = 0; j < fireflyData.length; j++) {
+        var d = fireflyData[j];
+        pos[j * 3]     = d.bx + Math.sin(t * d.sx + d.ph) * 0.85;
+        pos[j * 3 + 1] = d.by + Math.sin(t * d.sy + d.ph * 1.3) * 0.28;
+        pos[j * 3 + 2] = d.bz + Math.cos(t * d.sz + d.ph * 0.9) * 0.95;
+      }
+      fireflyPoints.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+}
+initNightWildlife();
+var timeBtnEl = document.getElementById('timeBtn');
+if (timeBtnEl) {
+  timeBtnEl.addEventListener('click', function () {
+    initAudio();
+    var next = TIME_PRESETS[0];
+    for (var i = 0; i < TIME_PRESETS.length; i++) {
+      if (dayNight.hour + 0.35 < TIME_PRESETS[i].h) { next = TIME_PRESETS[i]; break; }
+    }
+    dayNight.hour = next.h;
+    applyDayNightVisuals();
+    tone(740, 980, 0.09, 'sine', 0.06, 0);
+    if (typeof toast === 'function') toast('時段切換：' + next.label, 1400);
+  });
+}
+applyDayNightVisuals();
 function animate() {
   requestAnimationFrame(animate);
   var dt = clock.getDelta();
@@ -15616,6 +16280,9 @@ function animate() {
      不會整片空白；景深 composer 繪製失敗就退回直繪備援 */
   try {
     riverUniforms.uTime.value = elapsed;
+    updateDayNight(dt);
+    updateWaterBubbleSfx(dt);
+    updateFishSwimSfx(dt);
     updatePlayer(dt, elapsed);
     updateAnimals(dt, elapsed);
     updateDuckQuackVolume(dt);   /* 鴨子叫聲音量即時跟玩家距離走 */

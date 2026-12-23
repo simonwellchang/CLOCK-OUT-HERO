@@ -663,10 +663,10 @@
   #topBtns {
     position: fixed; z-index: 10; top: max(12px, env(safe-area-inset-top, 0px));
     right: max(16px, env(safe-area-inset-right, 0px));
-    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
   }
   .hbtn {
-    min-height: 36px; padding: 6px 13px; border-radius: 2px; cursor: pointer;
+    min-height: 34px; padding: 5px 12px; border-radius: 2px; cursor: pointer;
     font-family: 'Silkscreen', 'DotGothic16', 'Noto Sans TC', monospace;
     font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #fff3d6;
     text-shadow: 0 2px 0 #1a0f08;
@@ -690,6 +690,18 @@
   }
   .hbtn .on { color: #ffd968; }
   .hbtn .off { color: #a58f74; }
+  /* 日夜氛圍層與右上角時間按鈕 */
+  #dayNightOverlay {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: rgba(0, 0, 0, 0);
+    transition: background 1.2s ease;
+  }
+  #timeBtn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  #timeIcon { font-size: 13px; line-height: 1; }
+  #timeText { color: #ffe89a; letter-spacing: 0.04em; }
 
   #toast {
     position: fixed; z-index: 11; left: 50%; top: max(17%, 176px); transform: translate(-50%, -8px);
@@ -917,7 +929,7 @@
   #minimapWrap {
     position: fixed; z-index: 12;
     right: max(14px, env(safe-area-inset-right, 0px));
-    top: calc(208px + env(safe-area-inset-top, 0px));   /* 右上四鈕（音效/音樂/圖鑑/說明）下方 */
+    top: calc(234px + env(safe-area-inset-top, 0px));   /* 右上五鈕（時間/音效/音樂/圖鑑/說明）下方 */
     width: 128px; cursor: pointer; text-align: center;
     -webkit-tap-highlight-color: transparent;
   }
@@ -1309,13 +1321,15 @@
   .codexRow img.grilledImg.q-burnt { filter: brightness(0.42) saturate(0.55) sepia(0.5); }
   .codexEatBtn {
     flex: none; cursor: pointer; font: inherit;
-    font-size: 13.5px; font-weight: 900; letter-spacing: 0.1em; color: #fff6e9;
-    padding: 9px 17px; border-radius: 999px;
-    background: radial-gradient(circle at 35% 30%, #ffb84d, #d85d1f 78%);
-    border: 1.5px solid rgba(255, 230, 190, 0.85);
-    box-shadow: 0 4px 10px rgba(90, 40, 6, 0.5);
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.08em; color: #fff6e6;
+    padding: 5px 13px; border-radius: 3px;
+    background: linear-gradient(180deg, #c9682e 0%, #994318 100%);
+    border: 1.5px solid #59260d;
+    box-shadow: 0 2px 0 rgba(56, 24, 8, 0.38);
+    white-space: nowrap;
   }
-  .codexEatBtn:active { transform: scale(0.93); }
+  .codexEatBtn:hover { filter: brightness(1.08); }
+  .codexEatBtn:active { transform: translateY(1px); }
 
   body.uwFishing #regionBanner,
   body.uwFishing #combatHud,
@@ -1798,6 +1812,35 @@
     background: linear-gradient(180deg, #a63a2c 0%, #78231a 100%);
     border-color: #d4a14d;
     box-shadow: 0 2px 0 rgba(36, 16, 8, 0.45);
+  }
+  /* 魚圖鑑內的水域場所子頁籤（森林小溪 / 夜間限定 / 其他水域 / 全部） */
+  .codexSubTabs {
+    grid-column: 1 / -1;
+    display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 2px 0 8px;
+    border-bottom: 1.5px solid rgba(92, 58, 28, 0.28);
+    margin-bottom: 4px;
+  }
+  .codexSubTab {
+    cursor: pointer; font: inherit;
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.04em;
+    color: #52341a; padding: 4px 10px; border-radius: 3px;
+    background: rgba(168, 130, 74, 0.22);
+    border: 1px solid rgba(115, 76, 34, 0.45);
+    white-space: nowrap;
+  }
+  .codexSubTab.active {
+    color: #fff6e0;
+    background: linear-gradient(180deg, #325d7d 0%, #1d3c54 100%);
+    border-color: #162a3a;
+    box-shadow: 0 2px 0 rgba(20, 34, 48, 0.35);
+  }
+  .codexName .rarity.nightTag {
+    color: #244a75;
+    background: rgba(94, 150, 210, 0.2);
+    border: 1px solid rgba(58, 108, 168, 0.38);
+    border-radius: 2px;
+    padding: 0 4px;
   }
   .codexRow img.baitCodexImg { width: 50px; }
   /* 釣竿分頁：當前裝備大列、三階一覽、素材與升級按鈕 */
