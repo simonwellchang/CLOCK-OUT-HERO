@@ -4,7 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/x-icon" href="favicon.ico" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#331f13" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="下班吧！勇者" />
 <title>CLOCK OUT, HERO! — 下班吧！勇者</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,8 +42,13 @@ window.updateDisplayMode = function () {
 window.updateDisplayMode();
 window.addEventListener('resize', window.updateDisplayMode);
 window.addEventListener('orientationchange', window.updateDisplayMode);
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
 </script>
-<link rel="stylesheet" href="src/styles/main.css?v=21">
+<link rel="stylesheet" href="src/styles/main.css?v=26">
 </head>
 <body>
 <div id="game"></div>
@@ -191,6 +205,7 @@ window.addEventListener('orientationchange', window.updateDisplayMode);
     <div id="heroAvatarBox"><img src="assets/hero_avatar.png?v=2" alt="" /></div>
     <div id="heroStatsCol">
       <div id="heroMetaRow">
+        <span id="heroNameTag">勇者</span>
         <span id="levelLabel">Lv.1</span>
         <span id="hpNum">100 / 100</span>
       </div>
@@ -464,7 +479,7 @@ window.addEventListener('orientationchange', window.updateDisplayMode);
 })();
 </script>
 <script src="assets/three.min.js"></script>
-<script src="src/data/fishing_data.js"></script>
+<script src="src/data/fishing_data.js?v=2"></script>
 <script src="src/systems/save.js"></script>
 <script>
 (function () {
@@ -576,6 +591,8 @@ function commitPlayerName(save) {
   nameSignPreviewEl.textContent = '→ ' + hutSignText();
   loadingScreenEl.classList.toggle('noName', !playerName);
   if (playerName) nameRowEl.classList.remove('needName');
+  var heroNameEl = document.getElementById('heroNameTag');
+  if (heroNameEl) heroNameEl.textContent = playerName || '勇者';
   redrawHutSign();
   refreshLoadingHint();
   if (save && typeof saveGame === 'function') saveGame();
@@ -1300,6 +1317,8 @@ var LOAD_ASSETS = [
   'assets/hero_avatar.png?v=2',
   'assets/hero_plate_bg.png?v=1',
   'assets/codex_book_bg.png?v=1',
+  'assets/music_radio_bg.png?v=1',
+  'assets/bait_free.png',
   'assets/fishing_bar_frame.png',
   'assets/pointer_bobber.png',
   'assets/pointer_arrow.png',
@@ -8420,28 +8439,78 @@ var MUSIC_BARS = 16;
 var music = { on: true, shuffle: true, index: -1, playing: false,
   gain: null, trackGain: null, timer: null, nextBar: 0, nextBarTime: 0, endAt: 0 };
 function musicFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+function buildCozyReverb(ctx, seconds, decay) {
+  var len = Math.floor(ctx.sampleRate * seconds);
+  var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (var ch = 0; ch < 2; ch++) {
+    var d = buf.getChannelData(ch);
+    var lp = 0;
+    for (var i = 0; i < len; i++) {
+      var env = Math.pow(1 - i / len, decay);
+      var n = Math.random() * 2 - 1;
+      /* 柔和低通讓殘響溫暖不刺耳，像木屋裡的自然空間感 */
+      lp = lp * 0.72 + n * 0.28;
+      d[i] = lp * env;
+    }
+  }
+  var conv = ctx.createConvolver();
+  conv.buffer = buf;
+  return conv;
+}
 function ensureMusicGain() {
   initAudio();
   if (!audio.ctx) return false;
   if (!music.gain) {
-    music.gain = audio.ctx.createGain();
-    music.gain.gain.value = 0.42;   /* 適中，不蓋過音效 */
-    music.gain.connect(audio.ctx.destination);
+    var ctx = audio.ctx;
+    music.gain = ctx.createGain();
+    music.gain.gain.value = 0.44;   /* 適中，不蓋過音效 */
+    /* 溫暖木頭音響母線：柔化高頻 → 乾聲 + 立體聲柔和殘響 */
+    var warmLP = ctx.createBiquadFilter();
+    warmLP.type = 'lowpass';
+    warmLP.frequency.value = 3100;
+    warmLP.Q.value = 0.55;
+    var dryG = ctx.createGain(); dryG.gain.value = 0.84;
+    var wetG = ctx.createGain(); wetG.gain.value = 0.30;
+    var rev = buildCozyReverb(ctx, 2.3, 2.6);
+    var outG = ctx.createGain(); outG.gain.value = 1.0;
+    music.gain.connect(warmLP);
+    warmLP.connect(dryG); dryG.connect(outG);
+    warmLP.connect(rev); rev.connect(wetG); wetG.connect(outG);
+    outG.connect(ctx.destination);
   }
   return true;
 }
-/* 單音合成：kind 決定音色（撥弦/鋼琴/音樂盒/暖墊/低音） */
+/* 升級單音合成：加入柔化濾波、毛氈鋼琴雙弦、尼龍木吉他與暖墊 chorus */
 function musicNote(midi, t, dur, kind, vol) {
   var ctx = audio.ctx, dest = music.trackGain;
   if (!ctx || !dest) return;
   var f = musicFreq(midi);
   var g = ctx.createGain();
+  var flt = ctx.createBiquadFilter();
+  flt.type = 'lowpass';
+  flt.frequency.value = kind === 'musicbox' ? 4200
+    : kind === 'pluck' ? 2100
+    : kind === 'piano' ? 2400
+    : kind === 'pad' ? 1200 : 480;
+  flt.Q.value = 0.6;
+  if (kind === 'pluck') {
+    flt.frequency.setValueAtTime(2800, t);
+    flt.frequency.exponentialRampToValueAtTime(920, t + Math.min(dur, 1.4));
+  } else if (kind === 'piano') {
+    flt.frequency.setValueAtTime(3000, t);
+    flt.frequency.exponentialRampToValueAtTime(1100, t + Math.min(dur, 2.0));
+  }
+  flt.connect(g);
   g.connect(dest);
-  var parts = kind === 'pluck' ? [['triangle', 1], ['sine', 2, 0.35]]
-    : kind === 'piano' ? [['sine', 1], ['triangle', 2, 0.18], ['sine', 3, 0.06]]
-    : kind === 'musicbox' ? [['sine', 1], ['sine', 4, 0.05]]
-    : kind === 'pad' ? [['sine', 1], ['triangle', 1, 0.5, 4]]
-    : [['sine', 1]];   /* bass */
+  var parts = kind === 'pluck'
+      ? [['triangle', 1, 0.82], ['sine', 2, 0.28, 2], ['sine', 0.5, 0.14]]
+    : kind === 'piano'
+      ? [['sine', 1, 0.88, -2], ['sine', 1, 0.52, 2.5], ['triangle', 2, 0.13], ['sine', 3, 0.045]]
+    : kind === 'musicbox'
+      ? [['sine', 1, 0.85], ['sine', 2, 0.14], ['sine', 3, 0.06], ['sine', 4, 0.035]]
+    : kind === 'pad'
+      ? [['sine', 1, 0.72, -5], ['triangle', 1, 0.44, 5], ['sine', 2, 0.10, -2]]
+    : [['sine', 1, 0.92], ['triangle', 1, 0.20]];   /* bass */
   parts.forEach(function (p) {
     var o = ctx.createOscillator();
     o.type = p[0];
@@ -8449,59 +8518,82 @@ function musicNote(midi, t, dur, kind, vol) {
     if (p[3]) o.detune.value = p[3];
     var og = ctx.createGain();
     og.gain.value = p[2] || 1;
-    o.connect(og); og.connect(g);
-    o.start(t); o.stop(t + dur + 0.1);
+    o.connect(og); og.connect(flt);
+    o.start(t); o.stop(t + dur + 0.18);
   });
   if (kind === 'pad') {
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.9, dur * 0.35));
-    g.gain.setValueAtTime(vol, Math.max(t, t + dur - 0.7));
-    g.gain.linearRampToValueAtTime(0, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + Math.min(1.05, dur * 0.36));
+    g.gain.setValueAtTime(vol * 0.95, Math.max(t + 0.02, t + dur - 0.85));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.08);
   } else {
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + (kind === 'piano' ? 0.012 : 0.006));
+    var atk = kind === 'piano' ? 0.016 : kind === 'musicbox' ? 0.005 : 0.009;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + atk);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   }
 }
 function scheduleMusicBar(track, bar, t) {
   var beat = 60 / track.bpm, barDur = beat * track.beats;
   var chord = track.chords[bar % track.chords.length];
-  var root = chord[0], iv = chord[1] ? [0, 3, 7] : [0, 4, 7];
-  var tones = [root + 12 + iv[0], root + 12 + iv[1], root + 12 + iv[2], root + 24];
-  musicNote(root, t, barDur * 1.05, 'bass', 0.13);
+  var root = chord[0], isMin = !!chord[1];
+  /* 升級為治癒系 Maj9 / min9 和弦（Stardew / 動森常用色彩） */
+  var iv = isMin ? [0, 3, 7, 10, 14] : [0, 4, 7, 11, 14];
+  var tones = [
+    root + 12 + iv[0],
+    root + 12 + iv[1],
+    root + 12 + iv[2],
+    root + 12 + iv[3],
+    root + 12 + iv[4]
+  ];
+  /* A/B 段落層次：0-3 輕柔前奏，4-11 飽滿主段，12-15 收尾呼吸 */
+  var section = bar < 4 ? 0 : bar < 12 ? 1 : 2;
+  var dyn = section === 1 ? 1.0 : section === 0 ? 0.82 : 0.78;
+  /* 溫暖低音＋第 3 拍偶爾輕點五度音讓律動更生動 */
+  musicNote(root, t, barDur * 0.96, 'bass', 0.115 * dyn);
+  if (track.beats === 4 && section === 1) {
+    musicNote(root + 7, t + beat * 2.5, beat * 1.4, 'bass', 0.055);
+  }
   var steps = track.beats * 2, s, st;
+  var human = function () { return (Math.random() - 0.5) * 0.012; };
   if (track.kind === 'guitar') {
-    var pat = track.beats === 3 ? [0, 1, 2, 1, 2, 1] : [0, 2, 1, 2, 0, 2, 1, 2];
+    var pat = track.beats === 3 ? [0, 2, 1, 3, 2, 4] : [0, 2, 1, 3, 4, 2, 1, 3];
     for (s = 0; s < steps; s++) {
-      musicNote(tones[pat[s]], t + s * beat / 2, 1.7, 'pluck', s % 2 ? 0.075 : 0.095);
+      var v = (s % 2 ? 0.062 : 0.082) * dyn * (0.9 + Math.random() * 0.18);
+      musicNote(tones[pat[s] % tones.length], t + s * beat / 2 + human(), 1.95, 'pluck', v);
     }
   } else if (track.kind === 'piano' || track.kind === 'musicbox') {
-    tones.slice(0, 3).forEach(function (m) {
-      musicNote(m, t, barDur * 1.1, 'piano', 0.055);
+    /* 柔和琶音滾奏（strum offset），避免死板同時敲擊 */
+    tones.slice(0, 4).forEach(function (m, idx) {
+      musicNote(m, t + idx * 0.036 + human(), barDur * 1.15, 'piano', (0.042 - idx * 0.004) * dyn);
     });
     for (s = 0; s < steps; s++) {
       if (s % 2 === 0 && s > 0) {
-        musicNote(tones[(s / 2) % 3] + 12, t + s * beat / 2, 2.0,
-          track.kind === 'musicbox' ? 'musicbox' : 'piano', 0.045);
+        musicNote(tones[(s / 2 + 1) % 4] + 12, t + s * beat / 2 + human(), 2.2,
+          track.kind === 'musicbox' ? 'musicbox' : 'piano', 0.036 * dyn);
       }
     }
-  } else {   /* pad：整小節暖墊和弦 */
-    tones.slice(0, 3).forEach(function (m) {
-      musicNote(m, t, barDur * 1.08, 'pad', 0.042);
+  } else {   /* pad：整小節溫暖 Maj9/min9 弦樂墊 */
+    tones.slice(0, 4).forEach(function (m, idx) {
+      musicNote(m, t + idx * 0.05, barDur * 1.15, 'pad', 0.034 * dyn);
     });
-    musicNote(root + 24, t, barDur * 1.08, 'pad', 0.02);
+    musicNote(tones[4], t + 0.18, barDur * 1.12, 'pad', 0.018 * dyn);
   }
-  /* 主旋律：4 小節樂句重複 4 次（八分音符格，0 是休止） */
+  /* 主旋律：4 小節樂句（加入輕微人性化力度與時間偏移） */
   var scale = track.scale || [0, 2, 4, 7, 9, 12, 14, 16];
   var phraseSteps = steps * 4, baseStep = (bar % 4) * steps;
   for (s = 0; s < steps; s++) {
     var deg = track.melody[(baseStep + s) % phraseSteps];
     if (!deg) continue;
-    st = t + s * beat / 2;
+    st = t + s * beat / 2 + human();
     var mk = track.kind === 'guitar' ? 'pluck'
       : track.kind === 'musicbox' ? 'musicbox' : 'piano';
-    musicNote(track.base + scale[deg - 1], st, mk === 'pluck' ? 2.0 : 2.6,
-      mk, s % 2 ? 0.11 : 0.135);
+    var mv = (s % 2 ? 0.095 : 0.122) * dyn * (0.92 + Math.random() * 0.15);
+    musicNote(track.base + scale[deg - 1], st, mk === 'pluck' ? 2.2 : 2.9, mk, mv);
+    /* 主段偶爾在高八度疊一顆極輕的音樂盒星光裝飾音 */
+    if (section === 1 && s % 4 === 0 && (bar + s) % 2 === 0) {
+      musicNote(track.base + scale[deg - 1] + 12, st + 0.02, 2.4, 'musicbox', 0.026);
+    }
   }
 }
 function stopMusicTrack(fadeSec) {
@@ -8928,7 +9020,7 @@ function retryFishSheet(sp, attempt) {
   }, delay);
 }
 var dropSheetCanvas = {};   /* 魚餌/素材 id -> 去背後的 256x64 整表 canvas（地上掉落物貼圖來源） */
-FISH_SPECIES.concat(FISH_ITEMS).concat(BAITS).concat(RODS).concat(BOBBERS).concat(MATERIALS).forEach(function (sp) { if (sp.sheet) queueFishSheet(sp, 0); });
+FISH_SPECIES.concat(FISH_ITEMS).concat(BAITS).concat(RODS).concat(BOBBERS).concat(MATERIALS).concat([FREE_BAIT]).forEach(function (sp) { if (sp.sheet) queueFishSheet(sp, 0); });
 /* 換格：畫面上標了 data-fish-art 的魚圖照各魚自己的 fps 循環
    （拉桿/卡片/圖鑑；各魚 fps 照 meta：3.5~10fps） */
 setInterval(function () {
@@ -8936,7 +9028,7 @@ setInterval(function () {
   var els = document.querySelectorAll('img[data-fish-art]');
   for (var i = 0; i < els.length; i++) {
     var id = els[i].getAttribute('data-fish-art');
-    var allCatchable = FISH_SPECIES.concat(FISH_ITEMS).concat(BAITS).concat(RODS).concat(BOBBERS).concat(MATERIALS);
+    var allCatchable = FISH_SPECIES.concat(FISH_ITEMS).concat(BAITS).concat(RODS).concat(BOBBERS).concat(MATERIALS).concat([FREE_BAIT]);
     for (var j = 0; j < allCatchable.length; j++) {
       if (allCatchable[j].id === id && allCatchable[j].frames) {
         var src = fishArtSrc(allCatchable[j]);

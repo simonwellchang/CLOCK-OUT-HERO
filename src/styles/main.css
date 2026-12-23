@@ -444,8 +444,15 @@
     min-width: 0;
   }
   #heroMetaRow {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+    display: flex; align-items: baseline; gap: 6px;
   }
+  #heroNameTag {
+    font-size: 10.5px; font-weight: 700; color: #fff5d8;
+    text-shadow: 0 2px 0 #1a0f08;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 72px; flex: none;
+  }
+  #heroMetaRow #hpNum { margin-left: auto; }
 
   /* 目前區域名稱：畫面上方中央（照艾略特酒館截圖的牌子感覺，兩側
      金線 + 菱形），走進不同區域淡入，停留在該區維持顯示 */
@@ -564,8 +571,8 @@
     line-height: 1; flex: none;
   }
   #expNum {
-    position: relative; z-index: 2; margin-left: auto; margin-right: 6px;
-    font-size: 8.5px; font-weight: 700; color: #fff6dc;
+    position: relative; z-index: 2; margin-left: auto; margin-right: 8px;
+    font-size: 8px; font-weight: 700; color: #fff6dc;
     text-shadow: 0 1px 0 #140b06, 0 -1px 0 #140b06, 1px 0 0 #140b06, -1px 0 0 #140b06;
     line-height: 1; flex: none; min-width: 0; text-align: right;
   }
@@ -1364,48 +1371,86 @@
     transition: opacity 0.2s ease;
   }
   #catchBackdrop.show { opacity: 1; pointer-events: auto; }
+  /* 釣起來戰利品卡：統一橡木黃銅像素 RPG 展示牌＋防斷詞排版 */
   #catchCard {
     position: fixed; z-index: 16; left: 50%;
     bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     transform: translate(-50%, 14px) scale(0.94);
-    display: flex; align-items: center; gap: 18px;
-    padding: 16px 48px 16px 18px; border-radius: 20px; cursor: pointer;
-    color: #f4ffe9; background: rgba(16, 44, 52, 0.88);
-    border: 1.5px solid rgba(140, 220, 240, 0.75);
-    box-shadow: 0 10px 28px rgba(6, 40, 60, 0.55); backdrop-filter: blur(4px);
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 46px 14px 14px; border-radius: 3px; cursor: default;
+    color: #fff3d6;
+    background: linear-gradient(180deg, #4f3420 0%, #331f13 100%);
+    border: 2px solid #d29f50;
+    backdrop-filter: none;
+    box-shadow:
+      0 0 0 2px #1a0f08,
+      inset 2px 2px 0 rgba(255, 224, 152, 0.28),
+      inset -2px -2px 0 rgba(20, 10, 4, 0.58),
+      0 12px 28px rgba(10, 6, 3, 0.62);
     opacity: 0; pointer-events: none;
     transition: opacity 0.25s ease, transform 0.25s ease;
     max-width: min(92vw, 660px);
   }
   #catchCard.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
   #catchCanvas {
-    width: 144px; height: 184px; flex: none;
+    width: 132px; height: 168px; flex: none; padding: 4px; box-sizing: border-box;
     image-rendering: pixelated; pointer-events: none;
+    background: radial-gradient(circle at 50% 42%, #2c3f56 0%, #1c2836 72%, #131c26 100%);
+    border: 2px solid #d9a857;
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px #1a0f08, inset 0 2px 6px rgba(0, 0, 0, 0.65);
   }
-  #catchName { font-size: 25px; font-weight: 900; letter-spacing: 0.06em; color: #ffe89a; }
-  #catchName .rarity { font-size: 15px; color: #aee6f5; margin-left: 10px; letter-spacing: 0.1em; }
+  #catchName {
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 3px;
+    font-family: 'Silkscreen', 'DotGothic16', 'Noto Sans TC', monospace;
+    font-size: 21px; font-weight: 700; letter-spacing: 0.04em; color: #ffe89a;
+    text-shadow: 0 2px 0 #1a0f08;
+    line-height: 1.25;
+  }
+  #catchName .rarity {
+    font-size: 12.5px; font-weight: 700; color: #e2c388;
+    margin-left: 0; letter-spacing: 0.04em; white-space: nowrap;
+  }
   /* 稀有度星星（共 4 格）：金色實心星＋空心描邊星 */
-  #catchName .rarityStars { font-size: 16px; margin-left: 8px; letter-spacing: 0.14em; white-space: nowrap; }
+  #catchName .rarityStars { font-size: 14px; margin-left: 0; letter-spacing: 0.1em; white-space: nowrap; }
   #catchName .rarityStars .starOn { color: #ffd94d; text-shadow: 0 1px 4px rgba(255, 190, 40, 0.65); }
-  #catchName .rarityStars .starOff { color: rgba(255, 217, 77, 0.45); }
-  #catchSize { margin-top: 4px; font-size: 17px; font-weight: 800; color: #aee6f5; }
-  #catchSize .newRecord {
-    margin-left: 9px; padding: 2px 11px; border-radius: 999px;
-    font-size: 14px; font-weight: 900; letter-spacing: 0.08em; color: #4a2f00;
-    background: linear-gradient(180deg, #ffe89a, #f2b83e);
-    box-shadow: 0 2px 8px rgba(242, 184, 62, 0.55);
+  #catchName .rarityStars .starOff { color: rgba(255, 217, 77, 0.38); }
+  #catchSize {
+    margin-top: 6px; font-size: 15px; font-weight: 800; color: #9ee4ff;
+    text-shadow: 0 2px 0 #1a0f08;
   }
-  #catchQuip { margin-top: 4px; font-size: 17.5px; line-height: 1.5; color: #d9f2f8; }
+  #catchSize .newRecord {
+    margin-left: 8px; padding: 2px 9px; border-radius: 2px;
+    font-size: 12.5px; font-weight: 900; letter-spacing: 0.06em; color: #2b1a0c;
+    background: linear-gradient(180deg, #ffea9e 0%, #d99f36 100%);
+    border: 1px solid #1a0f08;
+    box-shadow: 0 2px 0 #1a0f08;
+    white-space: nowrap;
+  }
+  #catchQuip {
+    margin-top: 8px; padding-top: 7px;
+    border-top: 1px dashed rgba(210, 159, 80, 0.35);
+    font-size: 15.5px; line-height: 1.5; color: #f6e7c6;
+    text-shadow: 0 1px 0 #1a0f08;
+  }
   #catchClose {
     position: absolute; top: 9px; right: 9px;
-    width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
-    font: inherit; font-size: 15px; font-weight: 900; color: #f4ffe9;
-    background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(174, 230, 245, 0.55);
+    width: 30px; height: 30px; border-radius: 2px; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 900; color: #fff3d6;
+    background: linear-gradient(180deg, #9c382c 0%, #6e221a 100%);
+    border: 2px solid #d29f50;
+    box-shadow: 0 0 0 1px #1a0f08, 0 2px 0 rgba(12, 8, 4, 0.45);
+    line-height: 1;
   }
-  #catchClose:active { transform: scale(0.92); }
+  #catchClose:hover { filter: brightness(1.08); }
+  #catchClose:active { transform: translateY(1px); }
   #catchCard.golden {
-    border-color: rgba(255, 217, 104, 0.95);
-    box-shadow: 0 10px 28px rgba(120, 80, 0, 0.6), 0 0 24px rgba(255, 210, 62, 0.55);
+    border-color: #ffe078;
+    box-shadow:
+      0 0 0 2px #1a0f08,
+      inset 2px 2px 0 rgba(255, 240, 180, 0.4),
+      0 12px 28px rgba(80, 50, 0, 0.65),
+      0 0 26px rgba(255, 210, 62, 0.55);
   }
   /* 丟回河裡：勇者神清氣爽 +1 飄字 */
   #freshPop {
@@ -1504,53 +1549,68 @@
     font-size: 10.5px; font-weight: 700; color: #614122;
     text-align: center; letter-spacing: 0.03em; line-height: 1.35;
   }
-  /* 使用說明面板：圖文並茂，每行左邊小圖（遊戲現有的圖，
-     動畫表裁第一格）、右邊一句短文字，手機桌面都完整顯示 */
+  /* 使用說明面板：統一橡木黃銅像素 RPG 風格 */
   #helpPanel {
     position: fixed; z-index: 28; left: 50%; top: 50%;
     transform: translate(-50%, -50%) scale(0.95);
-    width: min(460px, 92vw); max-height: 88vh; overflow-y: auto;
-    padding: 16px 18px calc(13px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    border-radius: 18px;
-    color: #f4ffe9; background: rgba(14, 40, 34, 0.94);
-    border: 1.5px solid rgba(255, 217, 104, 0.7);
-    box-shadow: 0 16px 44px rgba(6, 30, 20, 0.65); backdrop-filter: blur(5px);
+    width: min(490px, 92vw); max-height: 86vh; overflow-y: auto;
+    padding: 15px 18px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    border-radius: 3px;
+    color: #fff3d6;
+    background: linear-gradient(180deg, #4f3420 0%, #331f13 100%);
+    border: 2px solid #d29f50;
+    backdrop-filter: none;
+    box-shadow:
+      0 0 0 2px #1a0f08,
+      inset 2px 2px 0 rgba(255, 224, 152, 0.25),
+      inset -2px -2px 0 rgba(20, 10, 4, 0.58),
+      0 14px 32px rgba(10, 6, 3, 0.62);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(210, 159, 80, 0.55) transparent;
     opacity: 0; pointer-events: none;
     transition: opacity 0.22s ease, transform 0.22s ease;
   }
+  #helpPanel::-webkit-scrollbar { width: 6px; }
+  #helpPanel::-webkit-scrollbar-thumb { background: rgba(210, 159, 80, 0.55); border-radius: 3px; }
   #helpPanel.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
   #helpHead {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 19px; font-weight: 900; letter-spacing: 0.14em; color: #ffe89a;
-    padding-bottom: 8px; border-bottom: 1px solid rgba(190, 242, 160, 0.3);
+    font-family: 'Silkscreen', 'DotGothic16', 'Noto Sans TC', monospace;
+    font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #ffe89a;
+    text-shadow: 0 2px 0 #1a0f08;
+    padding-bottom: 9px;
+    border-bottom: 1.5px solid rgba(210, 159, 80, 0.4);
   }
   #helpClose {
-    width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
-    font: inherit; font-size: 15px; font-weight: 900; color: #f4ffe9;
-    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(190, 242, 160, 0.45);
+    width: 30px; height: 30px; border-radius: 2px; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 900; color: #fff3d6;
+    background: linear-gradient(180deg, #9c382c 0%, #6e221a 100%);
+    border: 2px solid #d29f50;
+    box-shadow: 0 0 0 1px #1a0f08, 0 2px 0 rgba(12, 8, 4, 0.45);
+    line-height: 1;
   }
+  #helpClose:hover { filter: brightness(1.08); }
   .helpRow {
-    display: flex; align-items: center; gap: 13px;
-    padding: 8px 2px; border-bottom: 1px solid rgba(190, 242, 160, 0.16);
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 2px;
+    border-bottom: 1px dashed rgba(210, 159, 80, 0.25);
   }
   .helpRow:last-child { border-bottom: none; padding-bottom: 2px; }
   .helpIcon {
-    flex: none; width: 46px; height: 46px; border-radius: 12px; overflow: hidden;
+    flex: none; width: 46px; height: 46px; border-radius: 2px; overflow: hidden;
     display: flex; align-items: center; justify-content: flex-start;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(190, 242, 160, 0.3);
+    background: radial-gradient(circle at 50% 45%, #2a3a4f 0%, #19222e 100%);
+    border: 2px solid #9e7438;
+    box-shadow: 0 0 0 1px #140b06, inset 0 2px 4px rgba(0, 0, 0, 0.55);
   }
   .helpIcon img { flex: none; image-rendering: pixelated; }
-  .helpIcon img.frame { height: 46px; width: auto; }   /* 256x64 四格表裁第一格 */
-  .helpIcon img.knightSheet { height: 184px; width: auto; align-self: flex-start; }
-  /* 新大頭照與地圖標記同一張、同一裁切：原圖 116x89 取 x32 y20 起 64x64，
-     裁切區填滿圖示框內容區（46px 框扣 1px 邊框＝44x44）；整圖等比縮放後
-     以負 margin 把裁切區對齊內容區，框外溢出由 .helpIcon 的 overflow:hidden
-     裁掉，不帶右邊奶油色角色與上方木板 */
+  .helpIcon img.frame { height: 42px; width: auto; }
+  .helpIcon img.knightSheet { height: 168px; width: auto; align-self: flex-start; }
+  /* 新大頭照已是 64x64 乾淨正方形，直接貼齊填滿圖示框 */
   .helpIcon img.avatar {
-    width: calc(44px * 116 / 64); height: calc(44px * 89 / 64);
-    max-width: none; align-self: flex-start;
-    margin: calc(-44px * 20 / 64) 0 0 calc(-44px * 32 / 64);
+    width: 100%; height: 100%;
+    max-width: none; margin: 0;
+    object-fit: cover; object-position: center bottom;
   }
   .helpIcon svg { flex: none; margin: 0 auto; display: block; }
   /* 拉桿說明列：圖是釣竿力量條的木質黃銅外框（280x44 橫條、
@@ -1575,54 +1635,108 @@
   .helpBar img.barFrame {
     position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%;
   }
-  .helpText { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.55; color: #e6f5d8; }
+  .helpText { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.55; color: #f6e7c6; text-shadow: 0 1px 0 #1a0f08; }
   .helpText b { color: #ffd968; font-weight: 900; }
-  /* 背景音樂面板：右上 ♪ 鈕點開，選曲/隨機/上下首/開關 */
+  /* 背景音樂面板：復古木頭黃銅音響外觀（雙側編織網罩＋發光頻率視窗＋實體按鍵） */
   #musicPanel {
     position: fixed; z-index: 28; left: 50%; top: 50%;
     transform: translate(-50%, -50%) scale(0.95);
-    width: min(340px, 92vw); max-height: 88vh; overflow-y: auto;
-    padding: 16px 18px calc(13px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    border-radius: 18px;
-    color: #f4ffe9; background: rgba(14, 40, 34, 0.94);
-    border: 1.5px solid rgba(255, 217, 104, 0.7);
-    box-shadow: 0 16px 44px rgba(6, 30, 20, 0.65); backdrop-filter: blur(5px);
+    width: min(500px, 94vw);
+    aspect-ratio: 520 / 419;
+    max-height: 90vh;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 0;
+    color: #fff3d6;
+    background: url('../../assets/music_radio_bg.png?v=1') center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    filter: drop-shadow(0 18px 34px rgba(10, 6, 3, 0.62));
     opacity: 0; pointer-events: none;
     transition: opacity 0.22s ease, transform 0.22s ease;
   }
   #musicPanel.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
   #musicHead {
+    position: absolute;
+    left: 13.5%; right: 13.5%; top: 2.8%; height: 9.2%;
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 19px; font-weight: 900; letter-spacing: 0.14em; color: #ffe89a;
-    padding-bottom: 8px; border-bottom: 1px solid rgba(190, 242, 160, 0.3);
+    font-family: 'Silkscreen', 'DotGothic16', 'Noto Sans TC', monospace;
+    font-size: 14.5px; font-weight: 700; letter-spacing: 0.1em; color: #ffe89a;
+    text-shadow: 0 2px 0 #1a0f08;
+    padding: 0; border-bottom: none;
   }
   #musicClose {
-    width: 34px; height: 34px; border-radius: 50%; cursor: pointer; flex: none;
-    font: inherit; font-size: 15px; font-weight: 900; color: #f4ffe9;
-    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(190, 242, 160, 0.45);
+    width: 24px; height: 24px; border-radius: 2px; cursor: pointer; flex: none;
+    font: inherit; font-size: 12px; font-weight: 900; color: #fff3d6;
+    background: linear-gradient(180deg, #9c382c 0%, #6e221a 100%);
+    border: 2px solid #d29f50;
+    box-shadow: 0 0 0 1px #1a0f08, 0 2px 0 rgba(12, 8, 4, 0.45);
+    line-height: 1;
   }
-  #musicNow { padding: 10px 2px 4px; font-size: 13.5px; color: #cdeeb4; }
-  #musicNow b { color: #ffd968; }
+  #musicClose:hover { filter: brightness(1.08); }
+  #musicNow {
+    position: absolute;
+    left: 14%; right: 14%; top: 15.6%; height: 12.6%;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 0 10px;
+    font-family: 'Silkscreen', 'DotGothic16', 'Noto Sans TC', monospace;
+    font-size: 12.5px; font-weight: 700; color: #f6ddb0;
+    text-shadow: 0 0 8px rgba(255, 200, 88, 0.45), 0 1px 0 #140b06;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #musicNow b { color: #ffcf5c; }
+  #musicList {
+    position: absolute;
+    left: 13.6%; right: 13.6%; top: 35.6%; height: 43.2%;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+    overflow-y: auto; overflow-x: hidden;
+    padding: 2px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(210, 159, 80, 0.5) transparent;
+  }
+  #musicList::-webkit-scrollbar { width: 5px; }
+  #musicList::-webkit-scrollbar-thumb { background: rgba(210, 159, 80, 0.5); border-radius: 3px; }
   .musicTrack {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    width: 100%; margin-top: 8px; padding: 10px 14px; border-radius: 999px; cursor: pointer;
-    font: inherit; font-size: 14.5px; font-weight: 800; color: #e6f5d8; text-align: left;
-    background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(190, 242, 160, 0.3);
+    flex: 1; min-height: 24px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    width: 100%; margin: 0; padding: 3px 10px; border-radius: 2px; cursor: pointer;
+    font: inherit; font-size: 12.5px; font-weight: 800; color: #f2e2c2; text-align: left;
+    text-shadow: 0 1px 0 #140b06;
+    background: linear-gradient(180deg, rgba(84, 54, 30, 0.85) 0%, rgba(52, 32, 18, 0.92) 100%);
+    border: 1.5px solid #8f6430;
+    box-shadow: inset 0 1px 0 rgba(255, 224, 152, 0.16);
   }
-  .musicTrack .musicStyle { font-size: 12px; font-weight: 700; color: #a9c79b; }
+  .musicTrack:hover { border-color: #d9a857; filter: brightness(1.08); }
+  .musicTrack .musicStyle { font-size: 10.5px; font-weight: 700; color: #c7a97e; white-space: nowrap; }
   .musicTrack.playing {
-    color: #07304a; background: linear-gradient(180deg, #ffe89a, #f2c858);
-    border-color: rgba(255, 240, 200, 0.95);
+    color: #2b180a; text-shadow: none;
+    background: linear-gradient(180deg, #ffeb99 0%, #e0a63b 100%);
+    border-color: #fff0b8;
+    box-shadow: 0 0 8px rgba(255, 208, 92, 0.45), inset 0 1px 0 rgba(255, 255, 240, 0.55);
   }
-  .musicTrack.playing .musicStyle { color: #6e5210; }
-  #musicControls { display: flex; gap: 8px; margin-top: 14px; }
+  .musicTrack.playing .musicStyle { color: #633d0c; }
+  #musicControls {
+    position: absolute;
+    left: 13.6%; right: 13.6%; top: 82.6%; height: 9.8%;
+    display: flex; gap: 6px; margin: 0; align-items: center;
+  }
   .musicCtl {
-    flex: 1; padding: 9px 4px; border-radius: 999px; cursor: pointer;
-    font: inherit; font-size: 13px; font-weight: 900; color: #f4ffe9;
-    background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(190, 242, 160, 0.4);
+    flex: 1; height: 100%; padding: 0 4px; border-radius: 2px; cursor: pointer;
+    font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+    font-size: 11px; font-weight: 900; color: #fff3d6;
+    text-shadow: 0 1px 0 #140b06;
+    background: linear-gradient(180deg, #5e3d24 0%, #3a2414 100%);
+    border: 1.5px solid #c9964a;
+    box-shadow: 0 0 0 1px #140b06, inset 0 1px 0 rgba(255, 224, 152, 0.25);
+    white-space: nowrap;
   }
+  .musicCtl:hover { border-color: #f0c36d; filter: brightness(1.08); }
+  .musicCtl:active { transform: translateY(1px); }
   .musicCtl .on { color: #ffd968; }
-  .musicCtl .off { color: #a9c79b; }
+  .musicCtl .off { color: #a58f74; }
   /* 營火烤魚面板：魚袋裡每條魚分開列（真圖、名稱、體長與
      三級品質回血量），選一條進烤魚小遊戲 */
   #grillPanel {
@@ -1776,24 +1890,35 @@
   #equipRow { display: flex; gap: 9px; margin-top: 12px; }
   #baitRodBar, #baitBobberBar {
     display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; cursor: pointer;
-    font: inherit; text-align: left; color: #f4ffe9;
-    padding: 8px 11px 8px 8px; border-radius: 13px;
-    background: rgba(255, 217, 104, 0.12);
-    border: 1.5px solid rgba(255, 217, 104, 0.6);
+    font: inherit; text-align: left; color: #fff3d6;
+    padding: 7px 11px 7px 7px; border-radius: 3px;
+    background: linear-gradient(180deg, rgba(84, 54, 30, 0.85) 0%, rgba(50, 31, 18, 0.92) 100%);
+    border: 2px solid #c9964a;
+    box-shadow: 0 0 0 1px #140b06, inset 0 1px 0 rgba(255, 224, 152, 0.22);
   }
-  #baitBobberBar { background: rgba(140, 220, 240, 0.12); border-color: rgba(140, 220, 240, 0.6); }
-  #baitRodBar:active, #baitBobberBar:active { transform: scale(0.98); }
-  #baitRodBar img, #baitBobberBar img { width: 44px; height: 44px; image-rendering: pixelated; flex: none; }
-  #baitRodBar .rodBarName, #baitBobberBar .rodBarName { font-size: 14px; font-weight: 900; }
-  #baitRodBar .rodBarBonus, #baitBobberBar .rodBarBonus { font-size: 11px; color: #cdeeb4; margin-top: 1px; line-height: 1.4; }
-  #baitRodBar .rodBarGo, #baitBobberBar .rodBarGo { margin-left: auto; flex: none; font-size: 12.5px; font-weight: 900; color: #ffe89a; }
+  #baitBobberBar {
+    background: linear-gradient(180deg, rgba(58, 72, 86, 0.55) 0%, rgba(36, 44, 54, 0.72) 100%);
+    border-color: #9e7438;
+  }
+  #baitRodBar:hover, #baitBobberBar:hover { border-color: #f0c36d; filter: brightness(1.06); }
+  #baitRodBar:active, #baitBobberBar:active { transform: translateY(1px); }
+  #baitRodBar img, #baitBobberBar img {
+    width: 44px; height: 44px; padding: 3px; box-sizing: border-box;
+    image-rendering: pixelated; flex: none;
+    background: radial-gradient(circle at 50% 45%, #2a3a4f 0%, #19222e 100%);
+    border: 1.5px solid #8f6430; border-radius: 2px;
+  }
+  #baitRodBar .rodBarName, #baitBobberBar .rodBarName {
+    font-size: 13.5px; font-weight: 900; color: #ffe89a; text-shadow: 0 1px 0 #140b06;
+  }
+  #baitRodBar .rodBarBonus, #baitBobberBar .rodBarBonus { font-size: 11px; color: #f2dfc0; margin-top: 1px; line-height: 1.38; }
+  #baitRodBar .rodBarGo, #baitBobberBar .rodBarGo { margin-left: auto; flex: none; font-size: 12px; font-weight: 900; color: #ffd968; white-space: nowrap; }
   .equipSectionLabel {
     margin-top: 13px; font-size: 13px; font-weight: 900;
-    letter-spacing: 0.14em; color: #ffe89a;
+    letter-spacing: 0.12em; color: #ffe89a; text-shadow: 0 1px 0 #140b06;
   }
-  .equipSectionLabel small { letter-spacing: 0.02em; color: #9db98f; font-size: 11px; font-weight: 700; }
-  /* 浮標槽位列：6 個浮標一格一個（動畫圖示＋名稱＋狀態），
-     已持有點了直接換裝、未持有變灰上鎖（點了看配方與來源） */
+  .equipSectionLabel small { letter-spacing: 0.02em; color: #c7a97e; font-size: 11px; font-weight: 700; }
+  /* 浮標槽位列：6 個深藍灰內凹像素格 */
   #bobberGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 8px; }
   @media (min-width: 641px) {
     #bobberGrid { grid-template-columns: repeat(6, 1fr); }
@@ -1801,24 +1926,26 @@
     .bobberCell .bobberState { font-size: 10px; }
   }
   .bobberCell {
-    cursor: pointer; font: inherit; text-align: center; color: #f4ffe9;
-    padding: 7px 6px 6px; border-radius: 13px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1.5px solid rgba(140, 220, 240, 0.3);
+    cursor: pointer; font: inherit; text-align: center; color: #fff3d6;
+    padding: 7px 6px 6px; border-radius: 3px;
+    background: rgba(24, 15, 9, 0.55);
+    border: 2px solid #7d572c;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
   }
-  .bobberCell:active { transform: scale(0.97); }
+  .bobberCell:hover { border-color: #c9964a; }
+  .bobberCell:active { transform: translateY(1px); }
   .bobberCell.selected {
-    background: rgba(140, 220, 240, 0.18);
-    border-color: rgba(170, 240, 255, 0.95);
-    box-shadow: 0 0 0 1px rgba(140, 220, 240, 0.55), 0 4px 14px rgba(0, 0, 0, 0.35);
+    background: rgba(196, 142, 46, 0.24);
+    border-color: #ffe078;
+    box-shadow: 0 0 0 1px #1a0f08, inset 0 1px 0 rgba(255, 240, 180, 0.35), 0 0 10px rgba(255, 208, 92, 0.32);
   }
-  .bobberCell.locked { opacity: 0.55; }
+  .bobberCell.locked { opacity: 0.52; }
   .bobberCell.locked img { filter: grayscale(0.85); }
   .bobberCell img { width: 46px; height: 46px; image-rendering: pixelated; display: block; margin: 0 auto; }
-  .bobberCell .bobberName { margin-top: 2px; font-size: 12.5px; font-weight: 900; line-height: 1.3; }
-  .bobberCell .bobberState { font-size: 11px; color: #ffd968; margin-top: 1px; }
-  .bobberCell.locked .bobberState { color: #9db98f; }
-  #bobberNote { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #aee6f5; }
+  .bobberCell .bobberName { margin-top: 2px; font-size: 12px; font-weight: 900; line-height: 1.3; text-shadow: 0 1px 0 #140b06; }
+  .bobberCell .bobberState { font-size: 10.5px; color: #ffd968; margin-top: 1px; }
+  .bobberCell.locked .bobberState { color: #b59c7d; }
+  #bobberNote { margin-top: 8px; font-size: 11.5px; line-height: 1.48; color: #f2dfc0; }
   /* 圖鑑浮標分頁 */
   .codexRow img.bobberCodexImg { width: 60px; height: 60px; object-fit: contain; }
   .codexRow.bobberLocked img.bobberCodexImg { filter: grayscale(0.85); opacity: 0.55; }
@@ -1828,20 +1955,19 @@
   }
   .bobberEquipBtn {
     flex: none; cursor: pointer; font: inherit;
-    font-size: 12.5px; font-weight: 900; letter-spacing: 0.04em; color: #24351c;
-    padding: 8px 13px; border-radius: 999px;
-    background: radial-gradient(circle at 35% 30%, #ffe89a, #f2c14e 80%);
-    border: 1.5px solid rgba(255, 243, 176, 0.95);
-    box-shadow: 0 4px 10px rgba(90, 60, 0, 0.4);
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.04em; color: #2b1a0c;
+    padding: 6px 11px; border-radius: 3px;
+    background: linear-gradient(180deg, #ffea9e 0%, #d99f36 100%);
+    border: 1.5px solid #5a3818;
+    box-shadow: 0 2px 0 rgba(40, 22, 10, 0.35);
   }
-  .bobberEquipBtn:active { transform: scale(0.94); }
+  .bobberEquipBtn:active { transform: translateY(1px); }
   .bobberEquipBtn:disabled { opacity: 0.45; filter: grayscale(0.85); cursor: default; box-shadow: none; }
   .codexRow img.baitEmpty { filter: grayscale(0.85); opacity: 0.5; }
   .codexSource { margin-top: 2px; font-size: 10.5px; line-height: 1.38; color: #69492a; }
-  /* 選魚餌面板：點釣魚鈕/F 先開面板選餌，再拋竿（免費基礎餌一列
-     在上、9 格魚餌在下；0 個的格子變灰不能選） */
+  /* 選魚餌與釣魚裝備面板：統一橡木黃銅像素 RPG 風格 */
   #baitBackdrop {
-    position: fixed; z-index: 27; inset: 0; background: rgba(6, 20, 12, 0.48);
+    position: fixed; z-index: 27; inset: 0; background: rgba(12, 8, 4, 0.54);
     opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
   }
   #baitBackdrop.show { opacity: 1; pointer-events: auto; }
@@ -1849,83 +1975,110 @@
     position: fixed; z-index: 29; left: 50%; top: 50%;
     transform: translate(-50%, -50%) scale(0.95);
     width: min(580px, 94vw); max-height: 88vh; overflow-y: auto;
-    padding: 16px 18px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    border-radius: 18px; color: #f4ffe9; background: rgba(14, 40, 34, 0.95);
-    border: 1.5px solid rgba(255, 217, 104, 0.7);
-    box-shadow: 0 16px 44px rgba(6, 30, 20, 0.65); backdrop-filter: blur(5px);
+    padding: 15px 18px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    border-radius: 3px; color: #fff3d6;
+    background: linear-gradient(180deg, #4f3420 0%, #331f13 100%);
+    border: 2px solid #d29f50;
+    backdrop-filter: none;
+    box-shadow:
+      0 0 0 2px #1a0f08,
+      inset 2px 2px 0 rgba(255, 224, 152, 0.25),
+      inset -2px -2px 0 rgba(20, 10, 4, 0.58),
+      0 14px 34px rgba(10, 6, 3, 0.62);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(210, 159, 80, 0.55) transparent;
     opacity: 0; pointer-events: none;
     transition: opacity 0.22s ease, transform 0.22s ease;
   }
+  #baitPanel::-webkit-scrollbar { width: 6px; }
+  #baitPanel::-webkit-scrollbar-thumb { background: rgba(210, 159, 80, 0.55); border-radius: 3px; }
   #baitPanel.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
   #baitHead {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 19px; font-weight: 900; letter-spacing: 0.14em; color: #ffe89a;
-    padding-bottom: 10px; border-bottom: 1px solid rgba(190, 242, 160, 0.3);
+    font-family: 'Silkscreen', 'DotGothic16', 'Noto Sans TC', monospace;
+    font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #ffe89a;
+    text-shadow: 0 2px 0 #1a0f08;
+    padding-bottom: 9px; border-bottom: 1.5px solid rgba(210, 159, 80, 0.4);
   }
   #baitClose {
-    width: 34px; height: 34px; border-radius: 50%; cursor: pointer; flex: none;
-    font: inherit; font-size: 15px; font-weight: 900; color: #f4ffe9;
-    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(190, 242, 160, 0.45);
+    width: 30px; height: 30px; border-radius: 2px; cursor: pointer; flex: none;
+    font: inherit; font-size: 14px; font-weight: 900; color: #fff3d6;
+    background: linear-gradient(180deg, #9c382c 0%, #6e221a 100%);
+    border: 2px solid #d29f50;
+    box-shadow: 0 0 0 1px #1a0f08, 0 2px 0 rgba(12, 8, 4, 0.45);
+    line-height: 1;
   }
-  /* 選餌面板的釣法切換：水面釣法／水底釣法，選了記住（本地存檔） */
+  #baitClose:hover { filter: brightness(1.08); }
+  /* 選餌面板的釣法切換：木槽內嵌實體撥片 */
   #baitModeRow {
-    display: flex; align-items: center; gap: 8px; margin-top: 11px;
-    padding: 6px; border-radius: 999px;
-    background: rgba(6, 30, 40, 0.55); border: 1.5px solid rgba(140, 220, 240, 0.4);
+    display: flex; align-items: center; gap: 6px; margin-top: 11px;
+    padding: 5px; border-radius: 3px;
+    background: rgba(20, 12, 7, 0.6);
+    border: 2px solid #8f6430;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
   }
   #baitModeRow .baitModeLabel {
-    flex: none; padding-left: 9px; font-size: 13px; font-weight: 900;
-    letter-spacing: 0.12em; color: #aee6f5;
+    flex: none; padding-left: 8px; font-size: 12.5px; font-weight: 900;
+    letter-spacing: 0.1em; color: #e2c388; text-shadow: 0 1px 0 #140b06;
   }
   .baitModeBtn {
-    flex: 1; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 900;
-    letter-spacing: 0.08em; color: #cdeeb4; padding: 8px 10px; border-radius: 999px;
+    flex: 1; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 900;
+    letter-spacing: 0.06em; color: #c7a97e; padding: 7px 10px; border-radius: 2px;
     background: transparent; border: 1.5px solid transparent;
   }
   .baitModeBtn.selected {
-    color: #07304a;
-    background: linear-gradient(180deg, #aee6f5, #54b8d8);
-    border-color: rgba(230, 250, 255, 0.95);
-    box-shadow: 0 3px 10px rgba(20, 90, 120, 0.45);
+    color: #2b1a0c;
+    background: linear-gradient(180deg, #ffea9e 0%, #d99f36 100%);
+    border-color: #fff0b8;
+    box-shadow: 0 2px 0 #1a0f08;
   }
-  .baitModeBtn:active { transform: scale(0.97); }
-  #baitGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding-top: 12px; }
+  .baitModeBtn:active { transform: translateY(1px); }
+  #baitGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 11px; }
   .baitCell {
-    cursor: pointer; font: inherit; text-align: left; color: #f4ffe9;
-    padding: 10px 11px 9px; border-radius: 13px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1.5px solid rgba(190, 242, 160, 0.3);
+    cursor: pointer; font: inherit; text-align: left; color: #fff3d6;
+    padding: 9px 10px 8px; border-radius: 3px;
+    background: rgba(24, 15, 9, 0.55);
+    border: 2px solid #7d572c;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.42);
   }
-  .baitCell:active { transform: scale(0.97); }
+  .baitCell:hover:not(:disabled) { border-color: #c9964a; }
+  .baitCell:active { transform: translateY(1px); }
   .baitCell.selected {
-    background: rgba(255, 217, 104, 0.16);
-    border-color: rgba(255, 217, 104, 0.95);
-    box-shadow: 0 0 0 1px rgba(255, 217, 104, 0.55), 0 4px 14px rgba(0, 0, 0, 0.35);
+    background: rgba(196, 142, 46, 0.24);
+    border-color: #ffe078;
+    box-shadow: 0 0 0 1px #1a0f08, inset 0 1px 0 rgba(255, 240, 180, 0.3), 0 0 10px rgba(255, 208, 92, 0.28);
   }
   .baitCell:disabled { opacity: 0.42; filter: grayscale(0.85); cursor: default; }
   .baitCell:disabled:active { transform: none; }
-  .baitCell img { width: 52px; height: 52px; image-rendering: pixelated; display: block; }
-  .baitCell .baitName { margin-top: 3px; font-size: 14.5px; font-weight: 900; letter-spacing: 0.03em; }
-  .baitCell .baitCount { color: #ffd968; font-size: 12.5px; margin-left: 5px; }
-  .baitCell .baitEffect { margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: #cdeeb4; }
+  .baitCell img {
+    width: 52px; height: 52px; padding: 3px; box-sizing: border-box;
+    image-rendering: pixelated; display: block;
+    background: radial-gradient(circle at 50% 45%, #2a3a4f 0%, #19222e 100%);
+    border: 1.5px solid #8f6430; border-radius: 2px;
+  }
+  .baitCell .baitName { margin-top: 4px; font-size: 13.5px; font-weight: 900; letter-spacing: 0.03em; color: #ffe89a; text-shadow: 0 1px 0 #140b06; }
+  .baitCell .baitCount { color: #ffd968; font-size: 12px; margin-left: 5px; }
+  .baitCell .baitEffect { margin-top: 2px; font-size: 11px; line-height: 1.42; color: #f2dfc0; }
   .baitCell.free { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
   .baitCell.free img { flex: none; }
   .baitCell.free .baitName { margin-top: 0; }
   #baitFoot { display: flex; align-items: center; gap: 10px; padding-top: 13px; }
-  #baitNote { flex: 1; font-size: 11.5px; line-height: 1.45; color: #9db98f; }
+  #baitNote { flex: 1; font-size: 11.5px; line-height: 1.45; color: #c7a97e; }
   #baitCancelBtn {
-    cursor: pointer; font: inherit; font-size: 14px; font-weight: 900;
-    letter-spacing: 0.1em; color: #cdeeb4; padding: 11px 16px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07); border: 1.5px solid rgba(190, 242, 160, 0.4);
+    cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 900;
+    letter-spacing: 0.08em; color: #f2dfc0; padding: 10px 15px; border-radius: 2px;
+    background: linear-gradient(180deg, #5e3d24 0%, #3a2414 100%);
+    border: 2px solid #9e7438;
+    box-shadow: 0 0 0 1px #140b06, 0 2px 0 rgba(12, 8, 4, 0.45);
   }
   #baitCastBtn {
-    cursor: pointer; font: inherit; font-size: 16px; font-weight: 900;
-    letter-spacing: 0.08em; color: #24351c; padding: 12px 22px; border-radius: 999px;
-    background: radial-gradient(circle at 35% 30%, #ffe89a, #f2c14e 80%);
-    border: 2px solid rgba(255, 243, 176, 0.95);
-    box-shadow: 0 6px 16px rgba(90, 60, 0, 0.45);
+    cursor: pointer; font: inherit; font-size: 15px; font-weight: 900;
+    letter-spacing: 0.08em; color: #2b1a0c; padding: 10px 22px; border-radius: 2px;
+    background: linear-gradient(180deg, #ffea9e 0%, #d99f36 100%);
+    border: 2px solid #fff0b8;
+    box-shadow: 0 0 0 1px #1a0f08, 0 3px 0 rgba(12, 8, 4, 0.5);
   }
-  #baitCastBtn:active, #baitCancelBtn:active { transform: scale(0.94); }
+  #baitCastBtn:active, #baitCancelBtn:active { transform: translateY(2px); }
   /* 丟生鏽的勇者之劍：騎士頭頂嘆氣泡泡 */
   #sighBubble {
     position: fixed; z-index: 26; left: 50%; top: 30%;
@@ -2022,6 +2175,7 @@
     }
     #heroStatsCol { gap: 2px; }
     #heroMetaRow { gap: 4px; }
+    #heroNameTag { font-size: 8.5px; max-width: 52px; }
     #levelLabel { font-size: 8.5px; }
     #hpNum { font-size: 8px; min-width: 0; }
     #hpRow { gap: 3px; }
@@ -2213,7 +2367,7 @@
   }
   #codexPanel { width: min(820px, calc(95vw / var(--panel-scale))); }
   #helpPanel { width: min(460px, calc(94vw / var(--panel-scale))); }
-  #musicPanel { width: min(340px, calc(94vw / var(--panel-scale))); }
+  #musicPanel { width: min(500px, calc(94vw / var(--panel-scale))); }
   #grillPanel { width: min(430px, calc(94vw / var(--panel-scale))); }
   #baitPanel { width: min(580px, calc(96vw / var(--panel-scale))); }
   #parchmentPanel { width: min(400px, calc(92vw / var(--panel-scale))); }
@@ -2464,7 +2618,7 @@
        安全區，不再置中 transform＋zoom＋模糊底——那組在手機
        捲動時會切掉格子文字與底部那排（魚餌畫面右欄說明被切、
        底部魚餌只剩一半）。面板內捲動，內容完整顯示。 */
-    #baitPanel, #helpPanel, #musicPanel, #grillPanel {
+    #baitPanel, #helpPanel, #grillPanel {
       left: 8px; right: 8px; width: auto; max-height: none;
       top: calc(8px + env(safe-area-inset-top, 0px));
       bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -2472,6 +2626,19 @@
       overflow-y: auto; overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
+    #musicPanel {
+      left: 50%; top: 50%; right: auto; bottom: auto;
+      width: min(94vw, 440px); height: auto; max-height: none;
+      aspect-ratio: 520 / 419;
+      transform: translate(-50%, -50%) scale(0.95); zoom: 1;
+      overflow: hidden;
+    }
+    #musicPanel.show { transform: translate(-50%, -50%) scale(1); }
+    #musicHead { font-size: 12.5px; }
+    #musicNow { font-size: 10.5px; }
+    .musicTrack { font-size: 11px; padding: 2px 7px; }
+    .musicTrack .musicStyle { font-size: 9px; }
+    .musicCtl { font-size: 9.5px; }
     #codexPanel {
       left: 8px; right: 8px; width: auto; height: auto; max-height: none;
       top: calc(8px + env(safe-area-inset-top, 0px));
@@ -2494,7 +2661,7 @@
     #baitHead {
       position: sticky; top: -12px; z-index: 2;
       margin: -12px -12px 0; padding: 12px 12px 8px;
-      font-size: 17px; background: rgba(14, 40, 34, 0.97);
+      font-size: 16px; background: #472e1b;
     }
     #equipRow { margin-top: 8px; gap: 6px; }
     #baitRodBar, #baitBobberBar { padding: 6px 8px; border-radius: 11px; }

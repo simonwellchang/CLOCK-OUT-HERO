@@ -728,7 +728,9 @@ var FREE_BAIT = { id: 'free', name: '免費基礎餌', isBait: true,
     '.obbboobbbo.......',
     'obbbbbo...........',
     '.oooo.............'
-  ] };
+  ],
+  sheet: 'assets/bait_free.png', sheetCols: 1, sheetCell: 64,
+  sheetCrop: [2, 2, 60, 60], sheetFrameMs: 143, keyColor: '#FF00FF' };
 function baitById(id) {
   if (id === 'free') return FREE_BAIT;
   for (var i = 0; i < BAITS.length; i++) if (BAITS[i].id === id) return BAITS[i];

@@ -1,0 +1,33 @@
+{
+  "name": "CLOCK OUT, HERO! — 下班吧！勇者",
+  "short_name": "下班吧！勇者",
+  "description": "下班後的療癒像素 RPG：在西岸森林釣魚、烤魚、打怪掉素材、升級釣竿與浮標。",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f2c3b",
+  "theme_color": "#331f13",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
