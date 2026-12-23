@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#331f13" />
+<meta name="theme-color" content="#181c24" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -48,7 +48,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
 }
 </script>
-<link rel="stylesheet" href="src/styles/main.css?v=30">
+<link rel="stylesheet" href="src/styles/main.css?v=32">
 </head>
 <body>
 <div id="game"></div>
@@ -1164,32 +1164,34 @@ function handleTitleKey(e, k) {
     if (!w || !h) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     ctx.clearRect(0, 0, w, h);
+    /* 暖金螢火微塵：放大一點亮度，手機高解析螢幕也一眼看得到 */
     for (var i = 0; i < motes.length; i++) {
       var m = motes[i];
       if (dt > 0) {
         m.x += m.vx * dt;
         m.y += m.vy * dt;
-        m.phase += dt * 1.8;
+        m.phase += dt * 2.0;
         if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
         if (m.x < -0.02) m.x = 1.02;
         if (m.x > 1.02) m.x = -0.02;
       }
-      var a = 0.22 + 0.38 * (0.5 + 0.5 * Math.sin(m.phase));
+      var a = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(m.phase));
       ctx.fillStyle = m.warm
-        ? 'rgba(255, 224, 145, ' + a.toFixed(3) + ')'
-        : 'rgba(185, 240, 210, ' + (a * 0.8).toFixed(3) + ')';
-      var size = Math.max(1, Math.ceil(m.r * dpr));
+        ? 'rgba(255, 228, 145, ' + a.toFixed(3) + ')'
+        : 'rgba(190, 245, 215, ' + (a * 0.85).toFixed(3) + ')';
+      var size = Math.max(2, Math.ceil(m.r * 1.35 * dpr));
       ctx.fillRect(Math.round(m.x * w), Math.round(m.y * h), size, size);
     }
+    /* 浮標處擴散水波紋（3 圈柔和節奏，手機直式維持清晰可見比例） */
     var bp = bobberPoint(w, h);
-    var ringScale = Math.max(0.6, Math.min(1.5, (w / dpr) / 1280)) * dpr;
-    for (var ring = 0; ring < 2; ring++) {
-      var rp = reduceMotion ? 0.45 : ((now / 2800) + ring * 0.5) % 1;
-      ctx.strokeStyle = 'rgba(255, 245, 215, ' + ((1 - rp) * 0.42).toFixed(3) + ')';
-      ctx.lineWidth = 1.4 * dpr;
+    var ringScale = Math.max(0.95, Math.min(1.6, (w / dpr) / 1020)) * dpr;
+    for (var ring = 0; ring < 3; ring++) {
+      var rp = ((now / 2600) + ring / 3) % 1;
+      ctx.strokeStyle = 'rgba(255, 246, 218, ' + ((1 - rp) * 0.68).toFixed(3) + ')';
+      ctx.lineWidth = 1.8 * dpr;
       ctx.beginPath();
       ctx.ellipse(bp[0], bp[1],
-        (6 + rp * 22) * ringScale, (2.5 + rp * 7) * ringScale,
+        (7 + rp * 28) * ringScale, (2.8 + rp * 9) * ringScale,
         0, 0, Math.PI * 2);
       ctx.stroke();
     }
@@ -1203,8 +1205,10 @@ function handleTitleKey(e, k) {
     requestAnimationFrame(tick);
   }
   window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
   resize();
-  if (!reduceMotion) requestAnimationFrame(tick);
+  /* 即使手機開啟低電量／減少動態效果，仍保留柔和水波紋與光點動畫 */
+  requestAnimationFrame(tick);
 })();
 applyTitleLang();
 setTitleActive(titleMenuIndex, 1);
