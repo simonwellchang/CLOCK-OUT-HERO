@@ -400,15 +400,52 @@
     border-radius: 12px; backdrop-filter: blur(4px);
     box-shadow: 0 4px 18px rgba(10, 30, 14, 0.35);
   }
-  #titlePlate { top: max(10px, env(safe-area-inset-top, 0px)); left: 10px; padding: 9px 13px 8px; max-width: min(78vw, 340px); }
-  #titlePlate h1 { margin: 0; font-size: 17px; letter-spacing: 0.06em; font-weight: 800; }
-  #titlePlate h1 .gold { color: #ffd968; }
-  #titlePlate .plateSub {
-    display: block; margin-top: 1px; font-size: 11.5px; font-weight: 700;
-    letter-spacing: 0.3em; color: #f0e2c6;
+  /* 左上狀態牌：暖橡木＋黃銅角框像素風格（移除毛玻璃網頁感與重複標題），
+     左側放像素頭像框，右側精簡顯示縮小版 HP 愛心 / 等級 / 星光碎片 */
+  #titlePlate {
+    top: max(10px, env(safe-area-inset-top, 0px));
+    left: max(10px, env(safe-area-inset-left, 0px));
+    display: block;
+    width: min(74vw, 296px);
+    aspect-ratio: 221 / 98;
+    padding: 0;
+    color: #fff3d6;
+    font-family: 'Silkscreen', 'DotGothic16', 'Noto Sans TC', monospace;
+    font-variant-numeric: tabular-nums;
+    background: url('../../assets/hero_plate_bg.png?v=1') center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    border: none;
+    border-radius: 0;
+    backdrop-filter: none;
+    box-shadow: none;
+    filter: drop-shadow(0 4px 0 rgba(12, 8, 4, 0.46));
   }
-  #shardCount { display: inline-block; margin-top: 5px; font-size: 13px; font-weight: 700; color: #ffe89a; }
-  #shardCount .star { color: #ffd23e; text-shadow: 0 0 6px rgba(255, 210, 62, 0.9); }
+  #heroTopRow {
+    position: static;
+  }
+  #heroAvatarBox {
+    position: absolute;
+    left: 6.33%; top: 16.33%; width: 22.17%; height: 50.00%;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex; align-items: flex-end; justify-content: center;
+    overflow: hidden;
+  }
+  #heroAvatarBox img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center bottom;
+    image-rendering: pixelated;
+  }
+  #heroStatsCol {
+    position: absolute;
+    left: 36.2%; top: 15.5%; right: 6.8%; height: 51.5%;
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+    min-width: 0;
+  }
+  #heroMetaRow {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+  }
 
   /* 目前區域名稱：畫面上方中央（照艾略特酒館截圖的牌子感覺，兩側
      金線 + 菱形），走進不同區域淡入，停留在該區維持顯示 */
@@ -443,13 +480,36 @@
   /* 主角血量：左上標題牌內，像素紅愛心（開局 3 顆 = HP 上限
      100，升級 +1 顆）+ 小字數字；每顆按 HP 比例部分填充，
      低於 30 最後一顆還有血的愛心紅色脈動提醒 */
-  #hpRow { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-  #hpLabel { font-size: 12px; font-weight: 900; letter-spacing: 0.1em; color: #ffb3b3; }
-  #hpHearts { display: flex; flex-wrap: wrap; gap: 3px; flex: 1; align-items: center; }
-  .hpHeart { position: relative; width: 27px; height: 24px; flex: none; }
-  .hpHeart svg { display: block; width: 27px; height: 24px; }
+  #hpRow { display: flex; align-items: center; gap: 6px; margin-top: 0; }
+  #hpLabel {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; color: #ffaaa2;
+    text-shadow: 0 2px 0 #1a0f08;
+  }
+  /* MP 魔力值條：鈷藍像素方條，預留給未來技能／魔法系統 */
+  #mpRow { display: flex; align-items: center; gap: 5px; margin-top: 0; }
+  #mpLabel {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; color: #8ad8ff;
+    text-shadow: 0 2px 0 #1a0f08; flex: none;
+  }
+  #mpBar {
+    position: relative; flex: 1; height: 7px; border-radius: 1px; overflow: hidden;
+    background: #101924; border: 1px solid #48779e;
+    box-shadow: 0 0 0 1px #140b06, inset 0 1px 0 rgba(0, 0, 0, 0.55);
+  }
+  #mpFill {
+    height: 100%; width: 100%; border-radius: 0;
+    background: linear-gradient(180deg, #98eeff 0%, #3aa3f2 52%, #1d5fb8 100%);
+    transition: width 0.25s ease;
+  }
+  #mpNum {
+    font-size: 8px; font-weight: 400; color: #d8f2ff; min-width: 0;
+    text-align: right; text-shadow: 0 1px 0 #140b06; flex: none; white-space: nowrap;
+  }
+  #hpHearts { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; align-items: center; }
+  .hpHeart { position: relative; width: 14px; height: 12px; flex: none; }
+  .hpHeart svg { display: block; width: 14px; height: 12px; }
   .hpHeart .heartFillWrap {
-    position: absolute; left: 0; top: 0; height: 24px; overflow: hidden;
+    position: absolute; left: 0; top: 0; height: 12px; overflow: hidden;
     transition: width 0.3s ease;
   }
   .hpHeart.lowPulse { animation: heartLowPulse 0.55s ease-in-out infinite alternate; }
@@ -464,38 +524,76 @@
     100% { transform: scale(1) rotate(0); }
   }
   #hpHearts.hit { animation: hpHitShake 0.32s ease-out; }
-  /* 等級列：Lv + 經驗條（升級 HP 上限 +50、愛心 +1、回滿） */
-  #levelRow { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
-  #levelLabel { font-size: 12.5px; font-weight: 900; letter-spacing: 0.06em; color: #ffd968; min-width: 40px; }
+  /* 經驗條：直接精準嵌進生圖橡木框底部的凹槽內（10 格像素分段） */
+  #levelRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 0; }
+  #levelLabel {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; color: #ffd968; min-width: 0;
+    text-shadow: 0 2px 0 #1a0f08;
+  }
+  #expStrip {
+    position: absolute;
+    left: 5.9%; right: 5.9%; top: 80.2%; height: 7.4%;
+    display: flex; align-items: center;
+    padding: 0;
+    border-top: none;
+  }
   #expBar {
-    flex: 1; height: 8px; border-radius: 999px; overflow: hidden;
-    background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 217, 104, 0.45);
+    position: absolute; inset: 0;
+    height: 100%; border-radius: 0; overflow: hidden;
+    background: transparent; border: none; box-shadow: none;
+  }
+  #expBar::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(10% - 1.5px),
+      rgba(20, 11, 6, 0.72) calc(10% - 1.5px),
+      rgba(20, 11, 6, 0.72) 10%
+    );
   }
   #expFill {
-    height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(180deg, #ffe89a, #f2b83e 55%, #d98a1e);
+    height: 100%; width: 0%; border-radius: 0;
+    background: linear-gradient(180deg, #ffeb99 0%, #f2b83e 55%, #c97a16 100%);
     transition: width 0.35s ease;
   }
-  #expNum { font-size: 11.5px; font-weight: 800; color: #ffe9b8; min-width: 52px; text-align: right; }
+  #expLabel {
+    position: relative; z-index: 2; margin-left: 6px;
+    font-size: 8.5px; font-weight: 700; letter-spacing: 0.06em; color: #fff2c2;
+    text-shadow: 0 1px 0 #140b06, 0 -1px 0 #140b06, 1px 0 0 #140b06, -1px 0 0 #140b06;
+    line-height: 1; flex: none;
+  }
+  #expNum {
+    position: relative; z-index: 2; margin-left: auto; margin-right: 6px;
+    font-size: 8.5px; font-weight: 700; color: #fff6dc;
+    text-shadow: 0 1px 0 #140b06, 0 -1px 0 #140b06, 1px 0 0 #140b06, -1px 0 0 #140b06;
+    line-height: 1; flex: none; min-width: 0; text-align: right;
+  }
   @keyframes hpHitShake {
     0% { transform: translateX(0); }
     25% { transform: translateX(-3px); }
     55% { transform: translateX(3px); }
     100% { transform: translateX(0); }
   }
-  #hpNum { font-size: 13px; font-weight: 900; color: #f4ffe9; min-width: 52px; text-align: right; }
+  #hpNum {
+    font-size: 10.5px; font-weight: 400; color: #fff6e0; min-width: 60px; text-align: right;
+    text-shadow: 0 2px 0 #1a0f08;
+  }
   #hpNum.low { color: #ff8a7a; }
 
   /* 戰鬥 HUD：格擋量表（三分格）+ 連殺 / DropBonus 分數，固定在畫面上方中央
      （區域名稱牌下方） */
   #combatHud {
     position: fixed; z-index: 12; top: calc(56px + env(safe-area-inset-top, 0px));
-    left: 50%; transform: translateX(-50%);
-    width: min(244px, 44vw); padding: 8px 11px 9px; pointer-events: none;
-    color: #f4ffe9; background: rgba(18, 42, 26, 0.72);
+    left: 50%; transform: translateX(-50%) translateY(-6px);
+    width: min(220px, 42vw); padding: 7px 11px 8px; pointer-events: none;
+    color: #f4ffe9; background: rgba(18, 42, 26, 0.78);
     border: 1px solid rgba(190, 242, 160, 0.35); border-radius: 12px;
     backdrop-filter: blur(4px); box-shadow: 0 4px 18px rgba(10, 30, 14, 0.35);
+    opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease;
   }
+  #combatHud.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #comboLine, #comboTimer { display: none !important; }
   #guardLabel {
     display: flex; justify-content: space-between; align-items: baseline;
     font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; color: #d9f2c4;
@@ -561,14 +659,30 @@
     display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
   }
   .hbtn {
-    min-height: 40px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
-    font: inherit; font-size: 13px; font-weight: 700; color: #f4ffe9;
-    background: rgba(18, 42, 26, 0.72); border: 1px solid rgba(190, 242, 160, 0.4);
-    backdrop-filter: blur(4px); box-shadow: 0 3px 12px rgba(10, 30, 14, 0.3);
+    min-height: 36px; padding: 6px 13px; border-radius: 2px; cursor: pointer;
+    font-family: 'Silkscreen', 'DotGothic16', 'Noto Sans TC', monospace;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #fff3d6;
+    text-shadow: 0 2px 0 #1a0f08;
+    background: linear-gradient(180deg, #4f3420 0%, #331f13 100%);
+    border: 2px solid #d29f50;
+    backdrop-filter: none;
+    box-shadow:
+      0 0 0 2px #1a0f08,
+      inset 2px 2px 0 rgba(255, 224, 152, 0.25),
+      inset -2px -2px 0 rgba(20, 10, 4, 0.58),
+      0 3px 0 rgba(12, 8, 4, 0.5);
+    transition: transform 0.08s ease, filter 0.12s ease, border-color 0.12s ease;
   }
-  .hbtn:active { transform: scale(0.96); }
+  .hbtn:hover { border-color: #f0c36d; filter: brightness(1.08); }
+  .hbtn:active {
+    transform: translateY(2px);
+    box-shadow:
+      0 0 0 2px #1a0f08,
+      inset 2px 2px 0 rgba(20, 10, 4, 0.55),
+      0 1px 0 rgba(12, 8, 4, 0.5);
+  }
   .hbtn .on { color: #ffd968; }
-  .hbtn .off { color: #a9c79b; }
+  .hbtn .off { color: #a58f74; }
 
   #toast {
     position: fixed; z-index: 11; left: 50%; top: max(17%, 176px); transform: translate(-50%, -8px);
@@ -711,19 +825,50 @@
     display: flex; gap: 8px; align-items: stretch;
   }
   .slot {
-    display: flex; align-items: center; gap: 8px; cursor: pointer;
-    padding: 7px 12px 7px 9px; border-radius: 12px; font: inherit; text-align: left;
-    color: #f4ffe9; background: rgba(18, 42, 26, 0.78);
-    border: 1.5px solid rgba(255, 217, 104, 0.75);
-    box-shadow: 0 4px 14px rgba(10, 30, 14, 0.4); backdrop-filter: blur(4px);
+    display: flex; align-items: center; gap: 9px; cursor: pointer;
+    padding: 6px 10px 6px 6px; border-radius: 2px; text-align: left;
+    font-family: 'Silkscreen', 'DotGothic16', 'Noto Sans TC', monospace;
+    color: #fff3d6;
+    background: linear-gradient(180deg, #4f3420 0%, #331f13 100%);
+    border: 2px solid #d29f50;
+    backdrop-filter: none;
+    box-shadow:
+      0 0 0 2px #1a0f08,
+      inset 2px 2px 0 rgba(255, 224, 152, 0.28),
+      inset -2px -2px 0 rgba(20, 10, 4, 0.58),
+      0 4px 0 rgba(12, 8, 4, 0.52);
+    transition: transform 0.08s ease, filter 0.12s ease, border-color 0.12s ease;
   }
-  .slot:active { transform: scale(0.95); }
-  .slot .sicon { width: 30px; height: 30px; flex: none; }
-  .slot .sname { display: block; font-size: 14.5px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.15; white-space: nowrap; }
-  .slot .sdetail { display: block; font-size: 11px; font-weight: 700; color: #cdeeb4; line-height: 1.25; white-space: nowrap; }
+  .slot:hover { border-color: #f0c36d; filter: brightness(1.07); }
+  .slot:active {
+    transform: translateY(2px);
+    box-shadow:
+      0 0 0 2px #1a0f08,
+      inset 2px 2px 0 rgba(20, 10, 4, 0.55),
+      0 2px 0 rgba(12, 8, 4, 0.52);
+  }
+  .slot .sicon {
+    width: 36px; height: 36px; flex: none; padding: 4px; box-sizing: border-box;
+    background: radial-gradient(circle at 50% 45%, #2a3a4f 0%, #19222e 100%);
+    border: 2px solid #9e7438; border-radius: 1px;
+    box-shadow: 0 0 0 1px #140b06, inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .slot .sname {
+    display: block; font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em;
+    line-height: 1.2; white-space: nowrap; color: #fff3d6;
+    text-shadow: 0 2px 0 #1a0f08;
+  }
+  .slot .sdetail {
+    display: block; font-size: 10.5px; font-weight: 400; color: #e2c388;
+    line-height: 1.25; white-space: nowrap;
+    text-shadow: 0 1px 0 #1a0f08;
+  }
   .slot .skey {
-    align-self: flex-start; font-size: 10px; font-weight: 900; color: #2b3a1e;
-    background: #ffd968; border-radius: 4px; padding: 1px 5px; margin-left: 2px;
+    align-self: flex-start; font-size: 10px; font-weight: 700; color: #2b1a0c;
+    background: linear-gradient(180deg, #ffea9e 0%, #d99f36 100%);
+    border: 1px solid #1a0f08; border-radius: 1px;
+    padding: 1px 5px; margin-left: 2px;
+    box-shadow: 0 2px 0 #1a0f08;
   }
 
   /* 烤魚提示：走近小屋旁營火出現，點按或按 E 開烤魚面板 */
@@ -844,7 +989,7 @@
     position: fixed; z-index: 14; left: 50%;
     bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     transform: translate(-50%, 8px) scale(0.96);
-    width: min(560px, 68vw); pointer-events: none;
+    width: min(420px, 56vw); pointer-events: none;
     opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease;
   }
   #fishBarWrap.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -1212,8 +1357,15 @@
      放射光芒，分離疊層 canvas，見 drawCatchCelebration）+
      魚名 + 體長 + 一句吐槽；右上角打叉可關閉，點卡片空白處
      或按空白鍵/Enter 也能關 */
+  #catchBackdrop {
+    position: fixed; inset: 0; z-index: 15;
+    background: rgba(6, 16, 24, 0.28);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  #catchBackdrop.show { opacity: 1; pointer-events: auto; }
   #catchCard {
-    position: fixed; z-index: 15; left: 50%;
+    position: fixed; z-index: 16; left: 50%;
     bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     transform: translate(-50%, 14px) scale(0.94);
     display: flex; align-items: center; gap: 18px;
@@ -1264,54 +1416,94 @@
     text-shadow: 0 2px 0 #14506e, 0 0 18px rgba(110, 200, 240, 0.85), 0 4px 12px rgba(6, 40, 60, 0.55);
   }
   #freshPop.show { animation: healPopAnim 1.15s ease-out forwards; }
-  /* 釣魚圖鑑面板 */
+  /* 釣魚圖鑑面板：攤開的老舊皮革筆記本（雙頁手記排版） */
   #codexPanel {
     position: fixed; z-index: 28; left: 50%; top: 50%;
     transform: translate(-50%, -50%) scale(0.95);
-    width: min(430px, 92vw); max-height: 86vh; overflow-y: auto;
-    padding: 16px 18px 13px; border-radius: 18px;
-    color: #f4ffe9; background: rgba(14, 40, 34, 0.94);
-    border: 1.5px solid rgba(255, 217, 104, 0.7);
-    box-shadow: 0 16px 44px rgba(6, 30, 20, 0.65); backdrop-filter: blur(5px);
+    display: flex; flex-direction: column;
+    width: min(820px, 94vw);
+    height: min(611px, 88vh);
+    max-height: 90vh;
+    overflow: hidden;
+    padding: 5.8% 8.2% 6.8% 8.2%;
+    box-sizing: border-box;
+    border-radius: 0;
+    color: #2e1b0d;
+    background: url('../../assets/codex_book_bg.png?v=1') center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    filter: drop-shadow(0 18px 34px rgba(10, 8, 4, 0.58));
     opacity: 0; pointer-events: none;
     transition: opacity 0.22s ease, transform 0.22s ease;
   }
   #codexPanel.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
   #codexHead {
+    flex: none;
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 19px; font-weight: 900; letter-spacing: 0.14em; color: #ffe89a;
-    padding-bottom: 10px; border-bottom: 1px solid rgba(190, 242, 160, 0.3);
+    font-family: 'Noto Serif TC', 'DotGothic16', serif;
+    font-size: 20px; font-weight: 900; letter-spacing: 0.16em; color: #3a210f;
+    text-shadow: 0 1px 0 rgba(255, 244, 214, 0.65);
+    padding: 0 2px 6px;
+    border-bottom: 1.5px solid rgba(92, 58, 28, 0.38);
   }
   #codexClose {
-    width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
-    font: inherit; font-size: 15px; font-weight: 900; color: #f4ffe9;
-    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(190, 242, 160, 0.45);
+    width: 30px; height: 30px; border-radius: 2px; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 900; color: #fff3d6;
+    background: linear-gradient(180deg, #9c382c 0%, #6e221a 100%);
+    border: 2px solid #d29f50;
+    box-shadow: 0 0 0 1px #24120a, 0 2px 0 rgba(20, 10, 4, 0.45);
+    line-height: 1;
   }
+  #codexClose:hover { filter: brightness(1.08); }
+  #codexList {
+    flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 9%;
+    row-gap: 2px;
+    align-content: start;
+    padding: 6px 4px 6px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(110, 74, 38, 0.55) transparent;
+  }
+  #codexList::-webkit-scrollbar { width: 6px; }
+  #codexList::-webkit-scrollbar-thumb { background: rgba(110, 74, 38, 0.55); border-radius: 3px; }
+  #codexList::-webkit-scrollbar-track { background: transparent; }
   .codexRow {
-    display: flex; align-items: center; gap: 14px;
-    padding: 11px 2px; border-bottom: 1px solid rgba(190, 242, 160, 0.16);
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 4px;
+    border-bottom: 1px dashed rgba(96, 62, 30, 0.36);
   }
-  .codexRow img { width: 76px; flex: none; image-rendering: pixelated; }
-  .codexRow img.locked { filter: brightness(0) opacity(0.4); }
-  .codexName { font-size: 16.5px; font-weight: 900; letter-spacing: 0.05em; }
-  .codexName .rarity { font-size: 11.5px; color: #aee6f5; margin-left: 7px; letter-spacing: 0.1em; }
-  .codexName .count { font-size: 12.5px; color: #ffd968; margin-left: 7px; white-space: nowrap; }
-  .codexName .maxSize { font-size: 12.5px; color: #8ff3ff; margin-left: 7px; white-space: nowrap; }
-  .codexQuip { margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: #cdeeb4; }
+  .codexRow img { width: 60px; flex: none; image-rendering: pixelated; }
+  .codexRow img.locked { filter: brightness(0) sepia(0.6) opacity(0.32); }
+  .codexName { font-size: 14.5px; font-weight: 900; letter-spacing: 0.03em; color: #2b180a; }
+  .codexName .rarity { font-size: 10.5px; color: #2c647d; margin-left: 5px; letter-spacing: 0.06em; }
+  .codexName .count { font-size: 11.5px; color: #9c4a0c; margin-left: 5px; white-space: nowrap; }
+  .codexName .maxSize { font-size: 11.5px; color: #1b6578; margin-left: 5px; white-space: nowrap; }
+  .codexQuip { margin-top: 2px; font-size: 11.5px; line-height: 1.42; color: #4f351e; }
   .codexRow .codexText { flex: 1; min-width: 0; }
-  .codexName .released { font-size: 12px; color: #aee6f5; margin-left: 7px; }
-  /* 丟回河裡（發洩機制）：釣到的魚可以丟回，紀錄保留 */
+  .codexName .released { font-size: 11px; color: #2c647d; margin-left: 5px; }
+  /* 丟回河裡（印章風格按鈕） */
   .codexReleaseBtn {
     flex: none; cursor: pointer; font: inherit;
-    font-size: 12.5px; font-weight: 900; letter-spacing: 0.06em; color: #eaf9ff;
-    padding: 7px 12px; border-radius: 999px;
-    background: radial-gradient(circle at 35% 30%, #4fc3d9, #1f7fa8 78%);
-    border: 1.5px solid rgba(215, 245, 255, 0.8);
-    box-shadow: 0 4px 10px rgba(6, 60, 90, 0.45);
+    font-size: 11px; font-weight: 900; letter-spacing: 0.04em; color: #fff6e6;
+    padding: 5px 9px; border-radius: 3px;
+    background: linear-gradient(180deg, #327a96 0%, #1f556e 100%);
+    border: 1.5px solid #163b4c;
+    box-shadow: 0 2px 0 rgba(20, 40, 50, 0.35);
+    white-space: nowrap;
   }
-  .codexReleaseBtn:active { transform: scale(0.93); }
-  .codexReleaseBtn:disabled { opacity: 0.45; cursor: default; }
-  #codexFoot { padding-top: 10px; font-size: 12px; color: #9db98f; text-align: center; letter-spacing: 0.06em; }
+  .codexReleaseBtn:active { transform: translateY(1px); }
+  .codexReleaseBtn:disabled { opacity: 0.42; cursor: default; }
+  #codexFoot {
+    flex: none;
+    padding-top: 6px;
+    border-top: 1px solid rgba(92, 58, 28, 0.25);
+    font-size: 10.5px; font-weight: 700; color: #614122;
+    text-align: center; letter-spacing: 0.03em; line-height: 1.35;
+  }
   /* 使用說明面板：圖文並茂，每行左邊小圖（遊戲現有的圖，
      動畫表裁第一格）、右邊一句短文字，手機桌面都完整顯示 */
   #helpPanel {
@@ -1477,70 +1669,84 @@
   .grillCookBtn:active { transform: scale(0.93); }
   #grillEmpty { padding: 20px 4px 8px; font-size: 14.5px; line-height: 1.7; color: #f2d9ae; text-align: center; }
   #grillFoot { padding-top: 10px; font-size: 12.5px; color: #d9b98a; text-align: center; letter-spacing: 0.06em; }
-  /* 圖鑑分頁：魚圖鑑 / 雜物分開，共 20 種（森林小溪只釣 5 種） */
-  #codexTabs { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
+  /* 圖鑑分頁：老舊筆記本紙書籤標籤 */
+  #codexTabs { flex: none; display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 0 4px; }
   .codexTab {
     flex: 1; cursor: pointer; font: inherit;
-    font-size: 13px; font-weight: 900; letter-spacing: 0.06em; color: #cdeeb4;
-    padding: 8px 6px; white-space: nowrap; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1.5px solid rgba(190, 242, 160, 0.35);
+    font-size: 12px; font-weight: 900; letter-spacing: 0.06em; color: #472c15;
+    padding: 6px 5px; white-space: nowrap; border-radius: 2px;
+    background: linear-gradient(180deg, #dfc594 0%, #c6a56e 100%);
+    border: 1.5px solid #7d572c;
+    box-shadow: 0 2px 0 rgba(56, 34, 14, 0.25);
   }
   .codexTab.active {
-    color: #24351c;
-    background: radial-gradient(circle at 35% 30%, #ffe89a, #f2c14e 80%);
-    border-color: rgba(255, 243, 176, 0.95);
+    color: #fff6e0;
+    background: linear-gradient(180deg, #a63a2c 0%, #78231a 100%);
+    border-color: #d4a14d;
+    box-shadow: 0 2px 0 rgba(36, 16, 8, 0.45);
   }
-  .codexRow img.baitCodexImg { width: 58px; }
+  .codexRow img.baitCodexImg { width: 50px; }
   /* 釣竿分頁：當前裝備大列、三階一覽、素材與升級按鈕 */
-  .codexRow img.rodCodexImg { width: 64px; height: 64px; }
+  .codexRow img.rodCodexImg { width: 54px; height: 54px; }
   .codexRow.rodCurrent {
-    background: rgba(255, 217, 104, 0.13); border-radius: 13px;
-    border: 1.5px solid rgba(255, 217, 104, 0.65); padding: 11px 12px;
+    background: rgba(196, 142, 46, 0.18); border-radius: 4px;
+    border: 1.5px solid rgba(150, 96, 24, 0.55); padding: 9px 10px;
   }
-  .codexRow.rodLocked img { filter: grayscale(0.85); opacity: 0.55; }
-  .rodMatRow { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 2px 2px; }
+  .codexRow.rodLocked img { filter: grayscale(0.85); opacity: 0.52; }
+  .rodMatRow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 2px 2px; }
   .rodMat {
-    display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 900;
-    padding: 6px 11px 6px 7px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(190, 242, 160, 0.3);
+    display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 900; color: #362010;
+    padding: 5px 10px 5px 6px; border-radius: 3px;
+    background: rgba(120, 78, 36, 0.12); border: 1px solid rgba(110, 70, 30, 0.42);
   }
-  .rodMat img { width: 30px; height: 30px; image-rendering: pixelated; }
-  .rodMat .n { color: #ffd968; }
-  .rodMat.need { border-color: rgba(255, 154, 62, 0.75); }
+  .rodMat img { width: 26px; height: 26px; image-rendering: pixelated; }
+  .rodMat .n { color: #8c4808; }
+  .rodMat.need { border-color: #b54518; }
+  .rodUpgradeBtn, .shardCraftRow, .shardExchRow, .rodSectionTitle { grid-column: 1 / -1; }
+  .codexSource { margin-top: 2px; font-size: 10.5px; line-height: 1.38; color: #69492a; }
   /* 星光碎片兌換區（釣竿分頁）：1 碎片換 1 升級素材 */
+  .shardCraftRow {
+    background: rgba(168, 114, 34, 0.14);
+    border: 1.5px dashed rgba(130, 82, 24, 0.55);
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
   .shardExchangeHead {
+    grid-column: 1 / -1;
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    margin-top: 14px; padding: 10px 14px; border-radius: 13px;
-    font-size: 14.5px; font-weight: 900; color: #ffe89a;
-    background: rgba(255, 217, 104, 0.12); border: 1.5px solid rgba(255, 217, 104, 0.55);
+    margin-top: 10px; padding: 8px 12px; border-radius: 4px;
+    font-size: 13px; font-weight: 900; color: #3a220e;
+    background: rgba(150, 100, 38, 0.16); border: 1px solid rgba(120, 76, 28, 0.42);
   }
-  .shardExchangeHead .shardBalance { color: #f4ffe9; white-space: nowrap; }
-  .shardExchangeHead .shardBalance b { color: #ffd968; }
+  .shardExchangeHead .shardBalance { color: #4a2e16; white-space: nowrap; }
+  .shardExchangeHead .shardBalance b { color: #9c4a0c; }
   .shardExchangeRow {
+    grid-column: 1 / -1;
     display: flex; align-items: center; gap: 10px;
-    padding: 8px 2px; border-bottom: 1px solid rgba(190, 242, 160, 0.16);
+    padding: 6px 2px; border-bottom: 1px dashed rgba(96, 62, 30, 0.32);
   }
-  .shardExchangeRow img { width: 38px; height: 38px; image-rendering: pixelated; flex: none; }
-  .shardExchangeRow .shardMatName { flex: 1; min-width: 0; font-size: 14px; font-weight: 900; }
-  .shardExchangeRow .shardMatName .n { color: #ffd968; margin-left: 6px; }
+  .shardExchangeRow img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+  .shardExchangeRow .shardMatName { flex: 1; min-width: 0; font-size: 13px; font-weight: 900; color: #2b180a; }
+  .shardExchangeRow .shardMatName .n { color: #9c4a0c; margin-left: 6px; }
   .shardExchangeBtn {
     flex: none; cursor: pointer; font: inherit;
-    font-size: 12.5px; font-weight: 900; letter-spacing: 0.04em; color: #24351c;
-    padding: 8px 13px; border-radius: 999px;
-    background: radial-gradient(circle at 35% 30%, #ffe89a, #f2c14e 80%);
-    border: 1.5px solid rgba(255, 243, 176, 0.95);
-    box-shadow: 0 4px 10px rgba(90, 60, 0, 0.4);
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.04em; color: #2b1a0c;
+    padding: 6px 11px; border-radius: 3px;
+    background: linear-gradient(180deg, #ffea9e 0%, #d99f36 100%);
+    border: 1.5px solid #5a3818;
+    box-shadow: 0 2px 0 rgba(40, 22, 10, 0.35);
   }
-  .shardExchangeBtn:active { transform: scale(0.94); }
+  .shardExchangeBtn:active { transform: translateY(1px); }
   .shardExchangeBtn.disabled { opacity: 0.45; filter: grayscale(0.85); cursor: default; box-shadow: none; }
   #rodUpgradeBtn {
-    display: block; width: 100%; margin-top: 13px; cursor: pointer; font: inherit;
-    font-size: 16px; font-weight: 900; letter-spacing: 0.06em; color: #24351c;
-    padding: 13px 18px; border-radius: 999px;
-    background: radial-gradient(circle at 35% 30%, #ffe89a, #f2c14e 80%);
-    border: 2px solid rgba(255, 243, 176, 0.95);
-    box-shadow: 0 6px 16px rgba(90, 60, 0, 0.45);
+    grid-column: 1 / -1;
+    display: block; width: 100%; margin-top: 10px; cursor: pointer; font: inherit;
+    font-size: 14px; font-weight: 900; letter-spacing: 0.06em; color: #2b1a0c;
+    padding: 10px 16px; border-radius: 3px;
+    background: linear-gradient(180deg, #ffea9e 0%, #d99f36 100%);
+    border: 2px solid #5a3818;
+    box-shadow: 0 3px 0 rgba(40, 22, 10, 0.38);
   }
   #rodUpgradeBtn:active { transform: scale(0.97); }
   #rodUpgradeBtn:disabled {
@@ -1614,11 +1820,11 @@
   .bobberCell.locked .bobberState { color: #9db98f; }
   #bobberNote { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #aee6f5; }
   /* 圖鑑浮標分頁 */
-  .codexRow img.bobberCodexImg { width: 62px; height: 62px; }
+  .codexRow img.bobberCodexImg { width: 60px; height: 60px; object-fit: contain; }
   .codexRow.bobberLocked img.bobberCodexImg { filter: grayscale(0.85); opacity: 0.55; }
   .codexRow.bobberCurrent {
-    background: rgba(140, 220, 240, 0.13); border-radius: 13px;
-    border: 1.5px solid rgba(140, 220, 240, 0.65); padding: 11px 12px;
+    background: rgba(196, 142, 46, 0.18); border-radius: 4px;
+    border: 1.5px solid rgba(150, 96, 24, 0.55); padding: 9px 10px;
   }
   .bobberEquipBtn {
     flex: none; cursor: pointer; font: inherit;
@@ -1631,7 +1837,7 @@
   .bobberEquipBtn:active { transform: scale(0.94); }
   .bobberEquipBtn:disabled { opacity: 0.45; filter: grayscale(0.85); cursor: default; box-shadow: none; }
   .codexRow img.baitEmpty { filter: grayscale(0.85); opacity: 0.5; }
-  .codexSource { margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: #9db98f; }
+  .codexSource { margin-top: 2px; font-size: 10.5px; line-height: 1.38; color: #69492a; }
   /* 選魚餌面板：點釣魚鈕/F 先開面板選餌，再拋竿（免費基礎餌一列
      在上、9 格魚餌在下；0 個的格子變灰不能選） */
   #baitBackdrop {
@@ -1794,12 +2000,68 @@
   @media (max-height: 560px) {
     /* 橫向矮螢幕：右上三鈕改橫排，小地圖縮小一點排在三鈕
        下方（右上方），不蓋右下盾鈕；放大也開在右上方 */
-    #topBtns { flex-direction: row; }
+    #topBtns {
+      flex-direction: row; gap: 4px;
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      right: max(8px, env(safe-area-inset-right, 0px));
+    }
+    html.mobileMode #topBtns .hbtn {
+      min-height: 32px; padding: 4px 8px;
+      font-size: 11px; letter-spacing: 0.02em; white-space: nowrap;
+    }
     #minimapWrap { width: 84px; top: calc(60px + env(safe-area-inset-top, 0px)); }
     #minimap { width: 84px; height: 84px; border-width: 2px; }
     #minimapLabel { font-size: 11px; margin-top: 4px; padding: 2px 10px 2px 7px; }
     #minimapWrap.expanded { top: calc(60px + env(safe-area-inset-top, 0px)); width: min(80vmin, 540px, calc(100vh - 115px)); }
     #minimapWrap.expanded #minimap { width: min(80vmin, 540px, calc(100vh - 115px)); height: min(80vmin, 540px, calc(100vh - 115px)); }
+    /* 手機橫式：生圖主角欄縮小到 224px 寬，不再壓到小屋屋頂 */
+    #titlePlate {
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      left: max(8px, env(safe-area-inset-left, 0px));
+      width: 224px;
+    }
+    #heroStatsCol { gap: 2px; }
+    #heroMetaRow { gap: 4px; }
+    #levelLabel { font-size: 8.5px; }
+    #hpNum { font-size: 8px; min-width: 0; }
+    #hpRow { gap: 3px; }
+    #hpLabel { font-size: 8px; }
+    #hpHearts { gap: 1px; }
+    .hpHeart, .hpHeart svg { width: 10px; height: 9px; }
+    .hpHeart .heartFillWrap { height: 9px; }
+    #mpRow { gap: 3px; }
+    #mpLabel { font-size: 7.5px; }
+    #mpBar { height: 5px; }
+    #mpNum { font-size: 7px; }
+    #expLabel, #expNum { font-size: 7px; margin-left: 4px; margin-right: 4px; }
+    /* 手機橫式：老舊筆記本圖鑑緊湊雙頁排版，把捲動區高度撐開超過 2 倍 */
+    #codexPanel {
+      width: min(92vw, 760px);
+      height: min(92vh, 500px);
+      padding: 20px 8.5% 24px 8.5%;
+    }
+    #codexHead { font-size: 14.5px; letter-spacing: 0.12em; padding: 0 2px 3px; }
+    #codexClose { width: 24px; height: 24px; font-size: 12px; }
+    #codexTabs { padding: 4px 0 3px; gap: 4px; flex-wrap: nowrap; }
+    .codexTab { font-size: 10.5px; padding: 3px 4px; letter-spacing: 0.02em; }
+    #codexList { padding: 4px 4px 4px 2px; column-gap: 8%; row-gap: 0; }
+    .codexRow { gap: 7px; padding: 5px 4px; align-items: flex-start; }
+    .codexRow.rodCurrent, .codexRow.bobberCurrent { padding: 5px 6px; }
+    .codexRow img,
+    .codexRow img.baitCodexImg,
+    .codexRow img.rodCodexImg,
+    .codexRow img.bobberCodexImg { width: 40px; height: 40px; object-fit: contain; }
+    .codexName { font-size: 12px; line-height: 1.25; }
+    .codexName .rarity, .codexName .count, .codexName .maxSize, .codexName .released {
+      font-size: 9.5px; margin-left: 4px;
+    }
+    .codexQuip { font-size: 10px; line-height: 1.3; margin-top: 1px; }
+    .codexSource { font-size: 9px; line-height: 1.25; margin-top: 1px; }
+    .codexReleaseBtn { font-size: 9.5px; padding: 3px 6px; }
+    #codexFoot {
+      font-size: 8.5px; padding-top: 3px; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     #fishModeBtn { top: calc(60px + env(safe-area-inset-top, 0px)); right: calc(110px + env(safe-area-inset-right, 0px)); }
     /* 橫向矮螢幕烤魚：下半特寫高度有限，按鈕縮小、提示收起 */
     .grillHoldBtn { width: 62px; height: 62px; font-size: 14px; }
@@ -1829,8 +2091,8 @@
     #combatHud { top: calc(52px + env(safe-area-inset-top, 0px)); width: min(216px, 62vw); padding: 6px 9px 7px; }
     /* 武器欄在搖桿/揮劍鈕上方，略往左讓開盾鈕 */
     #equipBar { left: 44%; bottom: calc(148px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); gap: 6px; }
-    .slot { padding: 6px 9px 6px 7px; gap: 6px; border-radius: 10px; }
-    .slot .sicon { width: 26px; height: 26px; }
+    .slot { padding: 5px 8px 5px 5px; gap: 6px; border-radius: 2px; }
+    .slot .sicon { width: 30px; height: 30px; padding: 3px; }
     .slot .sname { font-size: 13.5px; }
     .slot .sdetail { font-size: 10.5px; }
     .slot .skey { display: none; }
@@ -1847,7 +2109,7 @@
        不擋中央的主角與魚竿，右緣跟收線鈕（right 104px）留空隙 */
     #fishBtn { right: 92px; min-width: 76px; height: 44px; font-size: 15px; bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     /* 手機力量條：68% 寬置中，外框等比縮小不溢出 */
-    #fishBarWrap { width: 68vw; }
+    #fishBarWrap { width: min(48vw, 360px); }
     #catchCard { bottom: calc(196px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); padding: 13px 42px 13px 14px; gap: 14px; max-width: 94vw; }
     #catchCanvas { width: 118px; height: 151px; }
     #catchName { font-size: 22px; }
@@ -1884,9 +2146,19 @@
     #baitNote { display: none; }
     #baitCastBtn { flex: 1; padding: 12px 10px; }
     .baitModeBtn { font-size: 13.5px; padding: 7px 6px; }
-    /* 手機水底：橫條跟桌面一樣在畫面底部中央 68vw 置中，整組在
-       右下收線鈕下方，右端不碰收線鈕、不擋主角魚竿與水裡的魚 */
-    #fishBarWrap { width: 68vw; }
+    /* 手機橫式水底：進一步縮小並貼底中央，不遮住水裡游動的魚與右下按鈕 */
+    #fishBarWrap {
+      width: min(46vw, 310px);
+      bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    }
+    #fishBarHint {
+      display: inline-block;
+      font-size: 11px;
+      margin-top: 2px;
+      padding: 1px 9px;
+      border-radius: 999px;
+      background: rgba(8, 22, 34, 0.62);
+    }
     /* 手機烤魚：吹氣/轉動鈕縮小、轉速條置中，HUD 不壓取消鈕 */
     .grillHoldBtn { width: 70px; height: 70px; font-size: 15px; }
     #grillControls { gap: 10px; }
@@ -1939,7 +2211,7 @@
     max-height: calc(92vh / var(--panel-scale));
     max-height: calc(92dvh / var(--panel-scale));
   }
-  #codexPanel { width: min(430px, calc(94vw / var(--panel-scale))); }
+  #codexPanel { width: min(820px, calc(95vw / var(--panel-scale))); }
   #helpPanel { width: min(460px, calc(94vw / var(--panel-scale))); }
   #musicPanel { width: min(340px, calc(94vw / var(--panel-scale))); }
   #grillPanel { width: min(430px, calc(94vw / var(--panel-scale))); }
@@ -1974,7 +2246,15 @@
      把直式用的高位置拉回來——右上鈕橫排、小地圖縮小排其下、
      武器欄回底部中央、烤魚/撫摸/釣魚鈕不疊小地圖與盾鈕 */
   @media (max-height: 560px) {
-    #topBtns { flex-direction: row; }
+    #topBtns {
+      flex-direction: row; gap: 4px;
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      right: max(8px, env(safe-area-inset-right, 0px));
+    }
+    html.mobileMode #topBtns .hbtn {
+      min-height: 32px; padding: 4px 8px;
+      font-size: 11px; letter-spacing: 0.02em; white-space: nowrap;
+    }
     #minimapWrap { width: 84px; top: calc(60px + env(safe-area-inset-top, 0px)); }
     #minimap { width: 84px; height: 84px; border-width: 2px; }
     #minimapLabel { font-size: 11px; margin-top: 4px; padding: 2px 10px 2px 7px; }
@@ -1982,8 +2262,9 @@
     #minimapWrap.expanded #minimap { width: min(80vmin, 540px, calc(100dvh - 115px)); height: min(80vmin, 540px, calc(100dvh - 115px)); }
     #equipBar { left: 50%; bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     #grillBtn { left: 50%; bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    #petBtn { right: 196px; bottom: calc(126px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    #fishBtn { right: 288px; bottom: calc(126px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    /* 撫摸／釣魚改成上下堆疊（留 12px 乾淨間距），避免緊貼誤觸 */
+    #fishBtn { right: calc(168px + env(safe-area-inset-right, 0px)); bottom: calc(114px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #petBtn  { right: calc(168px + env(safe-area-inset-right, 0px)); bottom: calc(170px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     #fishModeBtn { top: calc(60px + env(safe-area-inset-top, 0px)); left: auto; right: calc(110px + env(safe-area-inset-right, 0px)); }
     #toast { top: max(13%, 118px); }
     .grillHoldBtn { width: 62px; height: 62px; font-size: 14px; }
@@ -2003,22 +2284,23 @@
        HP/等級/星光碎片一列一列排清楚不被蓋住 */
     #titlePlate {
       top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px;
-      width: min(57vw, 228px); max-width: none;
-      padding: 7px 9px 6px; border-radius: 11px;
+      width: min(64vw, 258px); max-width: none;
+      padding: 0; border-radius: 0;
     }
-    #titlePlate h1 { font-size: 13.5px; letter-spacing: 0.04em; white-space: nowrap; }
-    #titlePlate .plateSub { display: none; }
-    #hpRow { margin-top: 5px; gap: 6px; }
-    #hpLabel { font-size: 11px; }
-    #hpHearts { gap: 2px; }
-    .hpHeart, .hpHeart svg { width: 19px; height: 17px; }
-    .hpHeart .heartFillWrap { height: 17px; }
-    #hpNum { font-size: 11px; min-width: 40px; }
-    #levelRow { margin-top: 4px; gap: 6px; }
-    #levelLabel { font-size: 11.5px; min-width: 34px; }
-    #expBar { height: 7px; }
-    #expNum { font-size: 10.5px; min-width: 44px; }
-    #shardCount { margin-top: 4px; font-size: 12px; }
+    #heroStatsCol { gap: 4px; }
+    #heroMetaRow { gap: 4px; }
+    #hpRow { gap: 3px; }
+    #hpLabel { font-size: 8.5px; }
+    #hpHearts { gap: 1px; }
+    .hpHeart, .hpHeart svg { width: 12px; height: 11px; }
+    .hpHeart .heartFillWrap { height: 11px; }
+    #hpNum { font-size: 8.5px; min-width: 0; }
+    #mpRow { gap: 3px; }
+    #mpLabel { font-size: 8px; }
+    #mpBar { height: 6px; }
+    #mpNum { font-size: 7.5px; }
+    #levelLabel { font-size: 9px; min-width: 0; }
+    #expLabel, #expNum { font-size: 7.5px; margin-left: 4px; margin-right: 4px; }
     /* 左欄 2：區域牌改靠左排在狀態牌下方，不再置中壓標題 */
     #regionBanner {
       top: calc(112px + env(safe-area-inset-top, 0px)); left: 8px;
@@ -2036,8 +2318,9 @@
     /* 左欄 3：格擋/連殺面板靠左排在區域牌下方，寬度跟狀態牌齊 */
     #combatHud {
       top: calc(150px + env(safe-area-inset-top, 0px)); left: 8px;
-      transform: none; width: min(57vw, 228px); padding: 6px 9px 7px;
+      transform: translateY(-6px); width: min(57vw, 228px); padding: 6px 9px 7px;
     }
+    #combatHud.show { transform: translateY(0); }
     #guardLabel { font-size: 11px; }
     #guardBar { height: 10px; margin-top: 3px; }
     #comboLine { margin-top: 5px; font-size: 12.5px; }
@@ -2138,10 +2421,27 @@
       right: calc(102px + env(safe-area-inset-right, 0px));
     }
     #letOutBtn { bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    #reelInBtn { bottom: calc(86px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #reelInBtn { bottom: calc(98px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     #fishBarWrap {
-      width: min(86vw, 360px);
-      bottom: calc(154px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      left: 10px;
+      width: min(68vw, 272px);
+      transform: translate(0, 8px) scale(0.96);
+      bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      text-align: center;
+    }
+    #fishBarWrap.show { transform: translate(0, 0) scale(1); }
+    #fishBarProg {
+      width: 82%;
+      margin: 4px auto 0;
+    }
+    #fishBarHint {
+      display: inline-block;
+      font-size: 11.5px;
+      margin-top: 3px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(8, 22, 34, 0.62);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
     }
     /* 釣起卡片縮小抬高，並明確給足寬度避免 left:50% 收縮到只剩兩字寬 */
     #catchCard {
@@ -2164,7 +2464,7 @@
        安全區，不再置中 transform＋zoom＋模糊底——那組在手機
        捲動時會切掉格子文字與底部那排（魚餌畫面右欄說明被切、
        底部魚餌只剩一半）。面板內捲動，內容完整顯示。 */
-    #baitPanel, #codexPanel, #helpPanel, #musicPanel, #grillPanel {
+    #baitPanel, #helpPanel, #musicPanel, #grillPanel {
       left: 8px; right: 8px; width: auto; max-height: none;
       top: calc(8px + env(safe-area-inset-top, 0px));
       bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -2172,6 +2472,20 @@
       overflow-y: auto; overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
+    #codexPanel {
+      left: 8px; right: 8px; width: auto; height: auto; max-height: none;
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      transform: none; zoom: 1; backdrop-filter: none;
+      overflow-y: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 14px 12px;
+      background: linear-gradient(180deg, #f0dfb8 0%, #dfc594 100%);
+      border: 4px solid #6b4322;
+      border-radius: 6px;
+      box-shadow: 0 0 0 2px #2b180a, inset 0 0 18px rgba(120, 78, 34, 0.25);
+    }
+    #codexList { grid-template-columns: 1fr; column-gap: 0; }
     #baitPanel.show, #codexPanel.show, #helpPanel.show,
     #musicPanel.show, #grillPanel.show { transform: none; }
     /* 魚餌面板直式緊湊排版：標題與拋竿列固定在面板上下，

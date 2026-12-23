@@ -8,7 +8,7 @@
 <title>CLOCK OUT, HERO! — 下班吧！勇者</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=DotGothic16&family=Noto+Serif+TC:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
 <script>
 /* ================= 顯示模式＋等比縮放（先於 CSS 執行，避免閃爍） =================
    手機模式不只看觸控偵測：觸控裝置、或視窗直式、或寬度
@@ -34,7 +34,7 @@ window.updateDisplayMode();
 window.addEventListener('resize', window.updateDisplayMode);
 window.addEventListener('orientationchange', window.updateDisplayMode);
 </script>
-<link rel="stylesheet" href="src/styles/main.css">
+<link rel="stylesheet" href="src/styles/main.css?v=21">
 </head>
 <body>
 <div id="game"></div>
@@ -187,18 +187,29 @@ window.addEventListener('orientationchange', window.updateDisplayMode);
 </div>
 
 <div class="plate" id="titlePlate">
-  <h1>CLOCK OUT, <span class="gold">HERO!</span><span class="plateSub">下班吧！勇者</span></h1>
-  <div id="hpRow">
-    <span id="hpLabel">HP</span>
-    <div id="hpHearts" aria-label="HP 愛心"></div>
-    <span id="hpNum">100 / 100</span>
+  <div id="heroTopRow">
+    <div id="heroAvatarBox"><img src="assets/hero_avatar.png?v=2" alt="" /></div>
+    <div id="heroStatsCol">
+      <div id="heroMetaRow">
+        <span id="levelLabel">Lv.1</span>
+        <span id="hpNum">100 / 100</span>
+      </div>
+      <div id="hpRow">
+        <span id="hpLabel">HP</span>
+        <div id="hpHearts" aria-label="HP 愛心"></div>
+      </div>
+      <div id="mpRow" aria-label="MP 魔力值">
+        <span id="mpLabel">MP</span>
+        <div id="mpBar"><div id="mpFill"></div></div>
+        <span id="mpNum">100 / 100</span>
+      </div>
+    </div>
   </div>
-  <div id="levelRow">
-    <span id="levelLabel">Lv.1</span>
+  <div id="expStrip">
+    <span id="expLabel">EXP</span>
     <div id="expBar"><div id="expFill"></div></div>
     <span id="expNum">0 / 50</span>
   </div>
-  <span id="shardCount"><span class="star">✦</span> 星光碎片 <span id="shardNum">0 / 6</span></span>
 </div>
 
 <div id="regionBanner" aria-live="polite">
@@ -313,6 +324,7 @@ window.addEventListener('orientationchange', window.updateDisplayMode);
 </div>
 <div id="perfectPop">PERFECT!</div>
 <div id="freshPop"></div>
+<div id="catchBackdrop" aria-hidden="true"></div>
 <div id="catchCard" role="status">
   <canvas id="catchCanvas" width="288" height="368" aria-label="騎士高舉釣起的戰利品"></canvas>
   <div id="catchText">
@@ -350,7 +362,7 @@ window.addEventListener('orientationchange', window.updateDisplayMode);
     <span class="helpText"><b>K／右鍵／盾鈕</b>按住格擋，史萊姆撲到前瞬間按是完美格擋</span>
   </div>
   <div class="helpRow">
-    <span class="helpIcon"><img class="avatar" src="assets/hero_avatar.png" alt="" /></span>
+    <span class="helpIcon"><img class="avatar" src="assets/hero_avatar.png?v=2" alt="" /></span>
     <span class="helpText"><b>J／跳躍鈕</b>跳躍，空中揮劍是跳斬</span>
   </div>
   <div class="helpRow">
@@ -835,7 +847,7 @@ function resetNewGameProgress() {
   bobberOwned = { bobber_wooden_starter: true };
   selectedBobberId = 'bobber_wooden_starter';
   fishBag = []; grilledBag = [];
-  playerLevel = 1; playerExp = 0; shardsGot = 0;
+  playerLevel = 1; playerExp = 0; shardsGot = 0; starGranules = 0;
   fishingMode = 'underwater'; fishingModeChosen = false;
   if (typeof playerState !== 'undefined' && playerState) {
     playerState.maxHp = 100; playerState.hp = 100;
@@ -1124,7 +1136,7 @@ function handleTitleKey(e, k) {
     });
     var ox = (w - dw) * (parts[0] == null ? 0.5 : parts[0]);
     var oy = (h - dh) * (parts[1] == null ? 0.5 : parts[1]);
-    return [ox + dw * 0.586, oy + dh * 0.852];
+    return [ox + dw * 0.573, oy + dh * 0.883];
   }
   function draw(now, dt) {
     var w = cv.width, h = cv.height;
@@ -1285,7 +1297,9 @@ var LOAD_ASSETS = [
   'assets/mat_crab_shell.png',
   'assets/mat_heatproof_ore.png',
   'assets/mat_starlight_essence.png',
-  'assets/hero_avatar.png',
+  'assets/hero_avatar.png?v=2',
+  'assets/hero_plate_bg.png?v=1',
+  'assets/codex_book_bg.png?v=1',
   'assets/fishing_bar_frame.png',
   'assets/pointer_bobber.png',
   'assets/pointer_arrow.png',
@@ -5812,6 +5826,9 @@ var comboTimerFillEl = document.getElementById('comboTimerFill');
 var bonusScoreEl = document.getElementById('bonusScore');
 var critPopEl = document.getElementById('critPop');
 
+var combatHudEl = document.getElementById('combatHud');
+var combatHudHoldUntil = -99;
+
 function updateCombatHud() {
   guardFillEl.style.width = Math.round(playerState.guard * 100) + '%';
   guardBarEl.classList.toggle('low', playerState.guard > 0 && playerState.guard <= 1 / 3 + 0.001);
@@ -5819,6 +5836,10 @@ function updateCombatHud() {
   guardStateEl.textContent = playerState.guardBreakT > 0 ? '破防！'
     : playerState.blocking ? '格擋中'
     : playerState.guard <= 1 / 3 + 0.001 ? '量表低' : 'K / 盾';
+  /* 平常（未格擋且量表滿）自動隱藏；使用格擋／消耗／破防時浮現，回滿 2 秒後淡出 */
+  var guardActive = !!(playerState.blocking || playerState.guardBreakT > 0 || playerState.guard < 0.999);
+  if (guardActive) combatHudHoldUntil = elapsed + 2.0;
+  if (combatHudEl) combatHudEl.classList.toggle('show', guardActive || elapsed < combatHudHoldUntil);
   comboTextEl.textContent = combat.combo > 0 ? '連殺 x' + combat.combo : '連殺 —';
   bonusScoreEl.textContent = '★ 分數 ' + combat.bonusScore;
   var remain = combat.combo > 0 ? Math.max(0, COMBO_WINDOW - (elapsed - combat.lastKillAt)) : 0;
@@ -6179,6 +6200,7 @@ var shards = [];
   });
 })();
 var shardsGot = 0;
+var starGranules = 0;
 
 /* ================= 血量 / 武器 / 區域 / 小地圖 / 營火烤魚 =================
    HUD 位置照艾略特酒館截圖：血量左上（標題牌內愛心+數字）、目前
@@ -7395,7 +7417,7 @@ function loadKnightAvatar(attempt) {
     clearTimeout(watchdog);
     fail();
   };
-  img.src = 'assets/hero_avatar.png';
+  img.src = 'assets/hero_avatar.png?v=2';
 }
 loadKnightAvatar();
 function mapHash(x, y) {
@@ -8202,6 +8224,11 @@ window.addEventListener('keydown', function (e) {
     }
     return;
   }
+  if (gameStarted && typeof catchCardEl !== 'undefined' && catchCardEl &&
+      catchCardEl.classList.contains('show')) {
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) >= 0) e.preventDefault();
+    return;   /* 釣起卡片顯示中：鎖定所有移動與操作鍵，必須點右上 ✕ 關閉 */
+  }
   keys[k] = true;
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) >= 0) e.preventDefault();
   if (!gameStarted) {
@@ -8246,7 +8273,7 @@ window.addEventListener('keydown', function (e) {
   }
   if ((k === ' ' || k === 'enter') && !e.repeat &&
       catchCardEl.classList.contains('show')) {
-    return;   /* 釣起卡片顯示中：空白/Enter 不關閉卡片，也不誤揮劍（改由右上 ✕ / 點卡片關閉） */
+    return;   /* 釣起卡片顯示中：空白/Enter 不關閉卡片，也不誤揮劍（僅能點右上 ✕ 關閉） */
   }
   if (k === ' ' && !e.repeat) attackPress('key');       /* 空白鍵：點按揮劍、按住蓄力 */
   else if (k === 'k' && !e.repeat) blockPress('key');   /* K 鍵：按住格擋 */
@@ -9013,14 +9040,44 @@ var fishingModeChosen = !!(savedGame && savedGame.fishingModeChosen);
 var fishingMode = (fishingModeChosen && savedGame.fishingMode === 'surface')
   ? 'surface' : 'underwater';
 function isUnderwater() { return fishingMode === 'underwater'; }
-/* 星光碎片是可花的貨幣（釣竿分頁 1 顆換 1 升級素材）：
-   存檔還原目前剩幾顆，上限 6；左上顯示剩餘顆數 */
+/* 星光碎片與星光顆粒：5 顆碎片合成 1 顆星光顆粒，
+   1 顆星光顆粒可兌換 1 個升級素材（舊存檔無 starGranules 時預設 0） */
 shardsGot = Math.max(0, Math.min(6,
   (savedGame && Math.floor(savedGame.shardsGot)) || 0));
+starGranules = Math.max(0,
+  (savedGame && Math.floor(savedGame.starGranules)) || 0);
 function updateShardHud() {
-  document.getElementById('shardNum').textContent = shardsGot + ' / 6';
+  var el = document.getElementById('shardNum');
+  if (!el) return;
+  el.textContent = shardsGot + ' / 6' +
+    (starGranules > 0 ? '（顆粒 ×' + starGranules + '）' : '');
 }
 updateShardHud();
+/* 魔力值（MP）預留介面：目前固定滿值 100 / 100，未來技能與魔法可直接呼叫
+   spendMp(n) / restoreMp(n) / updateMpHud() 連動 HUD 與存檔 */
+var playerMpMax = Math.max(1, (savedGame && Number(savedGame.mpMax)) || 100);
+var playerMp = savedGame && Number.isFinite(savedGame.mp)
+  ? Math.max(0, Math.min(playerMpMax, Number(savedGame.mp)))
+  : playerMpMax;
+function updateMpHud() {
+  var fill = document.getElementById('mpFill');
+  var num = document.getElementById('mpNum');
+  if (fill) fill.style.width = Math.max(0, Math.min(100, (playerMp / playerMpMax) * 100)) + '%';
+  if (num) num.textContent = Math.floor(playerMp) + ' / ' + Math.floor(playerMpMax);
+}
+function spendMp(cost) {
+  if (cost <= 0) return true;
+  if (playerMp < cost) return false;
+  playerMp = Math.max(0, playerMp - cost);
+  updateMpHud();
+  return true;
+}
+function restoreMp(amount) {
+  if (amount <= 0) return;
+  playerMp = Math.min(playerMpMax, playerMp + amount);
+  updateMpHud();
+}
+updateMpHud();
 /* 拿到碎片（撿到/PERFECT/星光碎片瓶共用）：上限 6 顆，
    +20 經驗在各來源照舊；拿到就存檔 */
 function addShard() {
@@ -9040,6 +9097,7 @@ function saveGame() {
       baitStock: baitStock, selectedBaitId: selectedBaitId,
       fishingMode: fishingMode, fishingModeChosen: fishingModeChosen,
       rodTier: rodTier, materialStock: materialStock, shardsGot: shardsGot,
+      starGranules: starGranules,
       bobberOwned: bobberOwned, selectedBobberId: selectedBobberId,
       fishBag: Array.isArray(fishBag) ? fishBag : [],
       grilledBag: Array.isArray(grilledBag) ? grilledBag : [],
@@ -10815,6 +10873,7 @@ var fishBarInkEl = document.getElementById('fishBarInk');
 var fishBarDecoyEl = document.getElementById('fishBarDecoy');
 var perfectPopEl = document.getElementById('perfectPop');
 var catchCardEl = document.getElementById('catchCard');
+var catchBackdropEl = document.getElementById('catchBackdrop');
 
 /* ================= 釣魚模式：水面 / 水底 =================
    水底釣法選餌面板可切換、選了存本地存檔；等魚與拉桿時畫面
@@ -11777,19 +11836,19 @@ function drawUnderwater(dt) {
         uwSpawnBubble(ap.x, ap.y - 0.03);
       }
     }
-    var baitImg = uwArtImg(baitById(fishing.baitId));
-    if (baitImg) {
-      ctx.drawImage(baitImg, hx - 17 * k, hy - 17 * k, 34 * k, 34 * k);
-    }
-    /* 像素魚鉤 */
+    /* 像素魚鉤：先畫魚鉤，再把魚餌掛在鉤彎上（魚餌蓋在鉤前面） */
     var hook = ['..g', '..g', '..g', 'g.g', '.gg'];
     hook.forEach(function (rowStr, r2) {
       for (var c2 = 0; c2 < rowStr.length; c2++) {
         if (rowStr[c2] === 'g') {
-          px(hx + 1 + c2 - 1, hy + 9 + r2, 1, 1, 'rgba(240,250,255,0.9)');
+          px(hx + c2 - 1, hy + 1 + r2, 1, 1, 'rgba(240,250,255,0.92)');
         }
       }
     });
+    var baitImg = uwArtImg(baitById(fishing.baitId));
+    if (baitImg) {
+      ctx.drawImage(baitImg, hx - 17 * k, hy - 13 * k, 34 * k, 34 * k);
+    }
     /* 裝備中的浮標真圖（4 格晃動、關閉平滑）：跟裝備欄同一張
        表、同一速度；咬鉤時加速播放（bobberAnimT 在 updateFishing
        累計）＋下沉偏移（bite 的 bobY 已 +20）＋水波紋。打卡
@@ -12650,6 +12709,7 @@ function catchCelebLoop(now) {
 }
 function hideCatchCard() {
   catchCardEl.classList.remove('show');
+  if (catchBackdropEl) catchBackdropEl.classList.remove('show');
   if (catchCeleb.raf) cancelAnimationFrame(catchCeleb.raf);
   catchCeleb.raf = 0;
   catchCeleb.sp = null;
@@ -12675,11 +12735,12 @@ function showCatchCard(sp, perfect, sizeInfo) {
     (sp.heroNote ? '<br>' + sp.heroNote : '');
   catchCardEl.classList.toggle('golden', !!sp.goldenBite);
   catchCardEl.classList.add('show');
+  if (catchBackdropEl) catchBackdropEl.classList.add('show');
+  for (var ck in keys) keys[ck] = false;   /* 打開卡片立即停止移動 */
   if (!catchCeleb.raf) {
     catchCeleb.raf = requestAnimationFrame(catchCelebLoop);
   }
-  /* 卡片不自動關閉：一直停留、慶祝演出 f2↔f3 循環續播，
-     直到玩家手動關閉（右上打叉／點卡片）；空白鍵與 Enter 不關閉 */
+  /* 卡片不自動關閉、不可點卡片外部或背景關閉：必須點右上 ✕ 按鈕才能關閉並繼續操作 */
 }
 function catchFish() {
   var sp = fishing.species;
@@ -13465,23 +13526,6 @@ function renderCodex() {
       '<span class="rarity">' + cur.area + '</span></div>' +
       '<div class="codexQuip">' + cur.bonus + '。' + cur.effect + '</div>' +
       '</div></div>';
-    rodHtml += '<div id="rodPreviewWrap">' +
-      '<canvas id="rodPreview" width="280" height="200" aria-label="釣竿動作預覽"></canvas>' +
-      '<div class="rodPreviewBtns">' +
-      [['cast', '拋竿 cast'], ['wait', '等魚 wait'], ['reel', '拉桿 reel']].map(function (a) {
-        return '<button class="rodPreviewBtn' + (rodPreview.anim === a[0] ? ' active' : '') +
-          '" type="button" data-rod-preview="anim:' + a[0] + '">' + a[1] + '</button>';
-      }).join('') + '</div>' +
-      '<div class="rodPreviewBtns">' +
-      RODS.map(function (r) {
-        return '<button class="rodPreviewBtn' + (rodPreview.tier === r.tier ? ' active' : '') +
-          '" type="button" data-rod-preview="tier:' + r.tier + '">Lv.' + r.tier + ' ' +
-          r.name.replace('削尖的', '').replace('碳纖維', '').replace('耐高溫', '') + '</button>';
-      }).join('') +
-      [['right', '朝右'], ['left', '朝左']].map(function (d) {
-        return '<button class="rodPreviewBtn' + (rodPreview.dir === d[0] ? ' active' : '') +
-          '" type="button" data-rod-preview="dir:' + d[0] + '">' + d[1] + '</button>';
-      }).join('') + '</div></div>';
     RODS.forEach(function (r) {
       var owned = r.tier <= rodTier;
       var upCost = ROD_UPGRADES[r.tier - 1];
@@ -13513,19 +13557,25 @@ function renderCodex() {
         m.name + ' <span class="n">×' + (materialStock[m.id] || 0) + '</span></span>';
     });
     rodHtml += '</div>';
-    /* 星光碎片兌換區：1 顆換 1 個升級素材（四種都可換）；
-       上方顯示目前剩幾顆，0 顆按鈕變灰、按了提示不夠 */
-    rodHtml += '<div class="shardExchangeHead"><span>✦ 星光碎片兌換素材</span>' +
-      '<span class="shardBalance">目前 <b>✦ ' + shardsGot + ' / 6</b></span></div>';
+    /* 星光合成＆兌換區：5 顆星光碎片合成 1 個星光顆粒，
+       1 個星光顆粒兌換 1 個升級素材（四種都可換） */
+    rodHtml += '<div class="shardExchangeHead"><span>✦ 星光碎片合成＆兌換</span>' +
+      '<span class="shardBalance">碎片 <b>✦ ' + shardsGot + ' / 6</b> · 顆粒 <b>✧ ' + starGranules + '</b></span></div>';
+    rodHtml += '<div class="shardExchangeRow shardCraftRow">' +
+      '<span class="shardMatName">✧ 星光顆粒 <span class="n">×' + starGranules + '</span></span>' +
+      '<button class="shardExchangeBtn' + (shardsGot < 5 ? ' disabled' : '') +
+      '" type="button" data-shard-craft="1"' +
+      (shardsGot < 5 ? ' aria-disabled="true"' : '') +
+      ' aria-label="用 5 星光碎片合成 1 星光顆粒">5 碎片 → 1 顆粒</button></div>';
     MATERIALS.filter(function (m) { return !m.isBobberMat; }).forEach(function (m) {
       rodHtml += '<div class="shardExchangeRow">' +
         '<img src="' + fishArtSrc(m) + '" data-fish-art="' + m.id + '" alt="" />' +
         '<span class="shardMatName">' + m.name +
         '<span class="n">×' + (materialStock[m.id] || 0) + '</span></span>' +
-        '<button class="shardExchangeBtn' + (shardsGot <= 0 ? ' disabled' : '') +
+        '<button class="shardExchangeBtn' + (starGranules <= 0 ? ' disabled' : '') +
         '" type="button" data-shard-exchange="' + m.id + '"' +
-        (shardsGot <= 0 ? ' aria-disabled="true"' : '') +
-        ' aria-label="用 1 星光碎片兌換' + m.name + '">用 1 星光碎片兌換</button></div>';
+        (starGranules <= 0 ? ' aria-disabled="true"' : '') +
+        ' aria-label="用 1 星光顆粒兌換' + m.name + '">用 1 星光顆粒兌換</button></div>';
     });
     if (rodTier >= 3) {
       rodHtml += '<button id="rodUpgradeBtn" type="button" disabled>已是最高階釣竿</button>';
@@ -13545,6 +13595,16 @@ function renderCodex() {
        與來源；已持有可換裝、材料夠可製作、未持有上鎖顯示
        （材料來源怪/水域還沒進遊戲的先等材料到來） */
     var bobHtml = '';
+    var curBob = bobberById(selectedBobberId) || BOBBERS[0];
+    if (curBob) {
+      bobHtml += '<div class="codexRow bobberCurrent">' +
+        '<img class="bobberCodexImg" src="' + fishArtSrc(curBob) +
+        '" data-fish-art="' + curBob.id + '" alt="' + curBob.name + '" />' +
+        '<div class="codexText"><div class="codexName">當前裝備：' + curBob.name +
+        '<span class="rarity">' + curBob.area + '</span></div>' +
+        '<div class="codexQuip">' + curBob.effect + '</div>' +
+        '</div></div>';
+    }
     BOBBERS.forEach(function (b) {
       var owned = !!bobberOwned[b.id];
       var equipped = selectedBobberId === b.id;
@@ -13554,7 +13614,7 @@ function renderCodex() {
         recipeParts.push(materialById(mk).name + ' ×' + b.recipe[mk] +
           '（持有 ' + (materialStock[mk] || 0) + '）');
       }
-      bobHtml += '<div class="codexRow' + (equipped ? ' bobberCurrent' : '') +
+      bobHtml += '<div class="codexRow' +
         (owned ? '' : ' bobberLocked') + '">' +
         '<img class="bobberCodexImg" src="' + fishArtSrc(b) +
         '" data-fish-art="' + b.id + '" alt="' + b.name + '" />' +
@@ -13788,19 +13848,36 @@ function upgradeRod() {
 /* 星光碎片兌換升級素材：1 顆換 1 個（強化纖維/蟹殼素材/
    耐高溫礦石/星光精華）；碎片 -1、素材 +1、存檔，左上
    顯示剩餘顆數。0 顆按鈕變灰，按了提示碎片不夠 */
+function craftStarGranule() {
+  if (shardsGot < 5) {
+    toast('星光碎片不夠（需要 5 個才能合成 1 個星光顆粒）', 2200);
+    return;
+  }
+  shardsGot -= 5;
+  starGranules++;
+  updateShardHud();
+  saveGame();
+  initAudio();
+  sfxCollect();
+  toast('成功合成 1 個星光顆粒！（目前 ×' + starGranules + '，碎片剩 ' + shardsGot + ' / 6）', 2600);
+  renderCodex();
+}
 function exchangeShardForMaterial(id) {
   var mat = null;
   MATERIALS.forEach(function (m) { if (m.id === id) mat = m; });
   if (!mat) return;
-  if (shardsGot <= 0) { toast('星光碎片不夠', 2000); return; }
-  shardsGot--;
+  if (starGranules <= 0) {
+    toast('星光顆粒不夠（先用 5 個星光碎片合成 1 個顆粒）', 2200);
+    return;
+  }
+  starGranules--;
   materialStock[id] = (materialStock[id] || 0) + 1;
   updateShardHud();
   saveGame();
   initAudio();
   sfxCollect();
-  toast('用 1 星光碎片換到' + mat.name + '（持有 ×' + materialStock[id] +
-    '，碎片剩 ' + shardsGot + ' 顆）', 2600);
+  toast('用 1 星光顆粒換到' + mat.name + '（持有 ×' + materialStock[id] +
+    '，顆粒剩 ' + starGranules + ' 個）', 2600);
   renderCodex();
 }
 document.getElementById('parchmentClose').addEventListener('click', function () {
@@ -13840,6 +13917,11 @@ document.getElementById('codexList').addEventListener('click', function (e) {
   var rodBtn = e.target.closest ? e.target.closest('[data-rod-upgrade]') : null;
   if (rodBtn) {
     if (!rodBtn.disabled) upgradeRod();
+    return;
+  }
+  var craftBtn = e.target.closest ? e.target.closest('[data-shard-craft]') : null;
+  if (craftBtn) {
+    craftStarGranule();
     return;
   }
   var shardBtn = e.target.closest ? e.target.closest('[data-shard-exchange]') : null;
@@ -13911,7 +13993,7 @@ document.getElementById('helpBtn').addEventListener('click', function () {
   helpPanelEl.classList.add('show');
 });
 document.getElementById('helpClose').addEventListener('click', closeHelp);
-catchCardEl.addEventListener('click', hideCatchCard);
+/* 只允許點擊右上 ✕ 按鈕關閉釣起卡片 */
 document.getElementById('catchClose').addEventListener('click', function (e) {
   e.stopPropagation();
   hideCatchCard();
@@ -15492,26 +15574,44 @@ function animate() {
 try { updateCamera(1); } catch (e) { showErr(e.message || String(e)); }
 animate();   /* 移動提示改在按開始遊戲後跳（見 startGame） */
 
-window.addEventListener('resize', function () {
-  var w = window.innerWidth, h = window.innerHeight;
+var _lastVpW = 0, _lastVpH = 0, _vpTimers = [];
+function syncViewportSize(force) {
+  var vv = window.visualViewport;
+  var w = Math.round((vv && vv.width > 0) ? vv.width : window.innerWidth);
+  var h = Math.round((vv && vv.height > 0) ? vv.height : window.innerHeight);
   if (window.updateDisplayMode) window.updateDisplayMode();   /* 手機/桌面模式＋UI 等比縮放 */
   if (!(w > 0) || !(h > 0)) return;   /* 尺寸瞬間異常不毒化投影/畫布 */
+  if (!force && w === _lastVpW && h === _lastVpH) return;
+  _lastVpW = w;
+  _lastVpH = h;
   camera.aspect = w / h;
   /* FOV 依長寬比平滑調整：寬螢幕 43、直式 50，中間線性過渡，
      窄視窗左右視野不被切掉、騎士大小不跳 */
   camera.fov = Math.max(43, Math.min(50, 43 + (1.55 - w / h) / 0.8 * 7));
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var pr = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(pr);
   renderer.setSize(w, h);
   if (composer) {
-    if (composer.setPixelRatio) {
-      composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    }
+    if (composer.setPixelRatio) composer.setPixelRatio(pr);
     composer.setSize(w, h);
   }
   if (tiltPass) tiltPass.uniforms.uAspect.value = w / h;
-});
-window.dispatchEvent(new Event('resize'));
+  if (typeof resizeMinimap === 'function') { resizeMinimap(); drawMinimap(); }
+}
+function scheduleViewportSync() {
+  for (var i = 0; i < _vpTimers.length; i++) clearTimeout(_vpTimers[i]);
+  _vpTimers = [];
+  syncViewportSize(true);
+  _vpTimers.push(setTimeout(function () { syncViewportSize(true); }, 120));
+  _vpTimers.push(setTimeout(function () { syncViewportSize(true); }, 380));
+}
+window.addEventListener('resize', function () { syncViewportSize(false); });
+window.addEventListener('orientationchange', scheduleViewportSync);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', function () { syncViewportSize(false); });
+}
+syncViewportSize(true);
 window.__gameBooted = true;   /* 開機看門狗：初始化完整跑完 */
 })();
 </script>
