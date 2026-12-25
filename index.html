@@ -48,7 +48,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
 }
 </script>
-<link rel="stylesheet" href="src/styles/main.css?v=32">
+<link rel="stylesheet" href="src/styles/main.css?v=36">
 </head>
 <body>
 <div id="game"></div>
@@ -261,6 +261,21 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     <span><span class="sname" id="weaponName">鐵劍</span><span class="sdetail">武器</span></span>
     <span class="skey">2</span>
   </button>
+  <button class="slot actionSlot" id="sitSlot" type="button" aria-label="坐下休息，快速鍵 Z">
+    <img class="sicon actionImg" src="assets/icon_action_sit.png?v=1" alt="" />
+    <span><span class="sname">坐下</span><span class="sdetail">休息</span></span>
+    <span class="skey">Z</span>
+  </button>
+  <button class="slot actionSlot" id="petSlot" type="button" aria-label="撫摸小狗，快速鍵 E">
+    <img class="sicon actionImg" src="assets/icon_action_pet.png?v=1" alt="" />
+    <span><span class="sname">摸狗</span><span class="sdetail">互動</span></span>
+    <span class="skey">E</span>
+  </button>
+  <button class="slot actionSlot" id="boneSlot" type="button" aria-label="丟骨頭跟小狗玩你丟我撿，快速鍵 B">
+    <img class="sicon actionImg" src="assets/icon_action_bone.png?v=1" alt="" />
+    <span><span class="sname">丟骨頭</span><span class="sdetail">玩耍</span></span>
+    <span class="skey">B</span>
+  </button>
 </div>
 <div id="minimapWrap" role="button" aria-label="小地圖，北在上方，點按放大或收回" tabindex="0">
   <canvas id="minimap"></canvas>
@@ -386,7 +401,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   </div>
   <div class="helpRow">
     <span class="helpIcon"><img class="frame" src="assets/shiba_puppy_walk.png" alt="" /></span>
-    <span class="helpText">靠近小狗按 <b>E／撫摸鈕</b>撫摸</span>
+    <span class="helpText">靠近小狗按 <b>E／撫摸鈕</b>撫摸；釣到<b>骨頭</b>後直接按 <b>B 鍵</b>就能丟骨頭跟小狗玩<b>你丟我撿</b>（可重複玩，叼回來加好感＋經驗）</span>
   </div>
   <div class="helpRow">
     <span class="helpIcon"><img class="frame" src="assets/rod_twig_starter.png" alt="" /></span>
@@ -399,6 +414,14 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   <div class="helpRow">
     <span class="helpIcon"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 C19 8 23 11 23 17 a7 7 0 1 1 -14 0 C9 12 13 8 16 3 Z" fill="#f59b23"/><path d="M16 10 C18 13 20 15 20 18.5 a4 4 0 1 1 -8 0 C12 15.5 14 13 16 10 Z" fill="#ffd23e"/><rect x="6" y="25" width="20" height="3.4" rx="1.7" fill="#6e4525" transform="rotate(-8 16 27)"/><rect x="6" y="25" width="20" height="3.4" rx="1.7" fill="#8a5c33" transform="rotate(8 16 27)"/></svg></span>
     <span class="helpText">釣到的魚拿到小屋旁營火按 <b>E／烤魚鈕</b>烤：按住<b>轉動</b>（或空白鍵）保持綠區、按住<b>吹氣</b>（或 C）控火；烤好的魚進圖鑑「烤魚」分頁，隨時按<b>吃</b>回 HP</span>
+  </div>
+  <div class="helpRow">
+    <span class="helpIcon"><img class="frame" src="assets/blue_knight_sit_S.png?v=1" alt="" /></span>
+    <span class="helpText"><b>Z 鍵</b>隨時坐下休息（慢慢回復 <b>HP／MP</b>），移動或揮劍會自動起身</span>
+  </div>
+  <div class="helpRow">
+    <span class="helpIcon"><img class="frame" src="assets/goblin_sneak.png?v=3" alt="" /></span>
+    <span class="helpText"><b>夜晚（19:15～05:00）</b>哥布林會在河岸與橋邊偷襲，小心背刺與<b>弓箭哥布林</b>遠程射箭！正面普攻牠可能會閃躲，<b>舉盾／蓄力斬</b>可克制；<b>小屋營火旁</b>是安全區</span>
   </div>
   <div class="helpRow">
     <span class="helpIcon"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#2e5c2a" stroke="#e8b84b" stroke-width="2.4"/><polygon points="16,5 19.5,16 12.5,16" fill="#e5484d"/><polygon points="16,27 19.5,16 12.5,16" fill="#f4ecd8"/><circle cx="16" cy="16" r="2" fill="#e8b84b"/></svg></span>
@@ -483,7 +506,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 })();
 </script>
 <script src="assets/three.min.js"></script>
-<script src="src/data/fishing_data.js?v=3"></script>
+<script src="src/data/fishing_data.js?v=9"></script>
 <script src="src/systems/save.js"></script>
 <script>
 (function () {
@@ -1268,6 +1291,19 @@ var LOAD_ASSETS = [
   'assets/shiba_puppy_walk.png',
   'assets/fawn_deer_idle.png',
   'assets/fawn_deer_walk.png',
+  'assets/fawn_deer_sleep.png',
+  'assets/blue_knight_sit_S.png',
+  'assets/blue_knight_sit_E.png',
+  'assets/blue_knight_doze_S.png',
+  'assets/blue_knight_doze_E.png',
+  'assets/blue_knight_guard_S.png',
+  'assets/blue_knight_guard_E.png',
+  'assets/blue_knight_guard_N.png',
+  'assets/blue_knight_grill_spin.png',
+  'assets/blue_knight_grill_blow.png',
+  'assets/shiba_puppy_bark.png',
+  'assets/shiba_puppy_sleep.png',
+  'assets/shiba_puppy_zoomies.png',
   'assets/heart_float_fx.png',
   'assets/mimic_crab_idle.png',
   'assets/mimic_crab_attack.png',
@@ -1330,6 +1366,15 @@ var LOAD_ASSETS = [
   'assets/fish_insomniac_lantern.png',
   'assets/fish_midnight_shrimp.png',
   'assets/fish_moonlight_koi.png',
+  'assets/goblin_sneak.png',
+  'assets/goblin_attack.png',
+  'assets/goblin_hurt.png',
+  'assets/goblin_death.png',
+  'assets/goblin_dodge.png',
+  'assets/goblin_archer_sneak.png',
+  'assets/goblin_archer_attack.png',
+  'assets/goblin_archer_hurt.png',
+  'assets/goblin_archer_death.png',
   'assets/fishing_bar_frame.png',
   'assets/pointer_bobber.png',
   'assets/pointer_arrow.png',
@@ -2519,8 +2564,8 @@ function addTree(x, z, scale, kind, seed, collide) {
 }
 (function plantForest() {
   var trees = [
-    /* 左岸 */
-    [-7.5, -4.6, 1.25, 'oak', 11], [-11, -2.2, 1.05, 'oak', 23], [-6.2, -8.6, 1.15, 'oak', 37],
+    /* 左岸（已移除小屋正後方的 [-7.5, -4.6] 橡樹，讓屋後視野開闊） */
+    [-11, -2.2, 1.05, 'oak', 23], [-6.2, -8.6, 1.15, 'oak', 37],
     [-10.5, -7.5, 1.3, 'oak', 41], [-13.5, -5, 1.1, 'pine', 53], [-8.8, 4.8, 1.2, 'oak', 67],
     [-12, 2.6, 1.0, 'oak', 71], [-6.4, 8.2, 1.05, 'pine', 83], [-11.5, 7.8, 1.25, 'oak', 97],
     [-15, 0.5, 1.35, 'oak', 103], [-14.5, -9.5, 1.2, 'oak', 109],
@@ -2915,13 +2960,13 @@ function radialGlowCanvas(inner, outer) {
   plateau.castShadow = true; plateau.receiveShadow = true;
   scene.add(plateau);
   /* 洞口前空地的踩踏土面 */
-  var dirtMat = new THREE.MeshBasicMaterial({ color: 0xdcc08a, transparent: true, opacity: 0.45, depthWrite: false });
-  [[5.9, -6.8, 1.45, 1.35], [5.6, -5.35, 0.95, 1.2]].forEach(function (d) {
+  var dirtMat = new THREE.MeshStandardMaterial({ color: 0xc7a774, roughness: 1, metalness: 0, transparent: true, opacity: 0.5, depthWrite: false });
+  [[5.9, -6.95, 1.05, 1.15], [5.55, -5.85, 0.62, 0.85]].forEach(function (d) {
     var m = new THREE.Mesh(new THREE.CircleGeometry(d[2], 22), dirtMat);
     m.rotation.x = -Math.PI / 2;
     m.scale.set(1, d[3], 1);
     m.position.set(d[0], PLATEAU.h + 0.012, d[1]);
-    m.renderOrder = 2;
+    m.renderOrder = 0;
     scene.add(m);
   });
   /* 高地邊緣石牆（南邊留石階口）：站在高地上往下看得到橋與河，
@@ -3014,6 +3059,7 @@ function radialGlowCanvas(inner, outer) {
   place(makeBillboard(bushTex2, 1.2, 0.82, { blob: 0.95 }), 12.6, -9.05, 2.49);
 
   /* ---- 冒險者小屋 ---- */
+  var hutFadeStart = scene.children.length;
   var hutCx = (HUT.minX + HUT.maxX) / 2, hutCz = (HUT.minZ + HUT.maxZ) / 2;
   box(2.48, 0.36, 2.03, stoneDarkMat, hutCx, 0.18, hutCz);          /* 石基 */
   box(2.3, 1.36, 1.85, logMat, hutCx, 1.04, hutCz);                  /* 木牆 */
@@ -3079,6 +3125,16 @@ function radialGlowCanvas(inner, outer) {
   lanternLight.position.set(-7.7, 1.55, HUT.maxZ + 0.45);
   scene.add(lanternLight);
   lanternFx = { glow: lanternGlow, light: lanternLight };
+  /* 收集小屋所有結構網格並複製材質，讓主角走到屋後時可獨立淡出（不影響地圖其他石頭/木頭） */
+  if (typeof window.hutOccluderMeshes === 'undefined') window.hutOccluderMeshes = [];
+  for (var hi = hutFadeStart; hi < scene.children.length; hi++) {
+    var ho = scene.children[hi];
+    if (ho && ho.isMesh && ho.material && !Array.isArray(ho.material)) {
+      ho.material = ho.material.clone();
+      ho.material.transparent = true;
+      window.hutOccluderMeshes.push(ho);
+    }
+  }
   /* 屋前小路連到橋頭小徑 */
   var hutPath = new THREE.Mesh(new THREE.CircleGeometry(0.78, 20), dirtMat);
   hutPath.rotation.x = -Math.PI / 2;
@@ -3738,18 +3794,69 @@ mimic.dir = -1;   /* meta facing_default：頭朝左 */
 mimic.g.visible = false;
 mimic.g.userData.mesh.frustumCulled = false;
 /* 寶箱金光：打贏生出寶箱時在寶箱上發光（additive 光暈紙片） */
-var mimicGlow = new THREE.Mesh(
-  new THREE.PlaneGeometry(1.8, 1.8),
-  new THREE.MeshBasicMaterial({ map: glowTexture(), color: 0xffd968, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+function makeStarburstTex() {
+  var S = 128, c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var ctx = c.getContext('2d');
+  var cx = S / 2, cy = S / 2;
+  /* 柔和中心光暈 */
+  var g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 46);
+  g.addColorStop(0, 'rgba(255, 248, 200, 0.92)');
+  g.addColorStop(0.32, 'rgba(255, 214, 96, 0.42)');
+  g.addColorStop(1, 'rgba(255, 190, 50, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, S, S);
+  /* 8 道不同長短角度的放射星芒（避免死板單一十字） */
+  var rays = [
+    { a: 0.15, len: 58, w: 6 },
+    { a: 0.92, len: 42, w: 4 },
+    { a: 1.62, len: 54, w: 5.5 },
+    { a: 2.38, len: 39, w: 4 },
+    { a: 3.18, len: 56, w: 5.5 },
+    { a: 3.98, len: 45, w: 4.5 },
+    { a: 4.76, len: 52, w: 5 },
+    { a: 5.52, len: 41, w: 4 }
+  ];
+  ctx.save();
+  ctx.translate(cx, cy);
+  rays.forEach(function (r) {
+    ctx.save();
+    ctx.rotate(r.a);
+    var rg = ctx.createLinearGradient(0, 0, r.len, 0);
+    rg.addColorStop(0, 'rgba(255, 250, 210, 0.85)');
+    rg.addColorStop(0.45, 'rgba(255, 218, 108, 0.35)');
+    rg.addColorStop(1, 'rgba(255, 200, 60, 0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.moveTo(0, -r.w);
+    ctx.lineTo(r.len, 0);
+    ctx.lineTo(0, r.w);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
+  /* 周圍散落小星光點 */
+  ctx.fillStyle = 'rgba(255, 248, 200, 0.9)';
+  [[26, -28, 3], [-32, -20, 2.5], [38, 18, 2.5], [-24, 34, 3], [10, -44, 2], [-42, 4, 2]].forEach(function (p) {
+    ctx.fillRect(p[0], p[1], p[2], p[2]);
+  });
+  ctx.restore();
+  return new THREE.CanvasTexture(c);
+}
+var mimicGlow = new THREE.Sprite(
+  new THREE.SpriteMaterial({
+    map: makeStarburstTex(), color: 0xffe48c,
+    transparent: true, opacity: 0, depthWrite: false,
+    blending: THREE.AdditiveBlending
+  })
 );
+mimicGlow.scale.set(1.9, 1.9, 1);
 mimicGlow.renderOrder = 15;
 mimicGlow.frustumCulled = false;
 mimicGlow.visible = false;
-mimicGlow.userData.isBillboard = true;
 scene.add(mimicGlow);
-billboards.push(mimicGlow);
 
-var dogSheetTex = null, dogWalkTex = null, heartTex = null;
+var dogSheetTex = null, dogWalkTex = null, dogBarkTex = null, dogSleepTex = null, dogZoomiesTex = null, heartTex = null;
 function sheetTexture(img, cols, rows) {
   var t = new THREE.Texture(img);
   t.magFilter = THREE.NearestFilter;    /* 像素銳利，不模糊 */
@@ -3819,11 +3926,54 @@ loadSpriteSheet('assets/shiba_puppy_sheet.png', 256, 128, '小狗', function (im
 loadSpriteSheet('assets/shiba_puppy_walk.png', 256, 64, '小狗走路', function (img) {
   dogWalkTex = sheetTexture(img, 4, 1);
 });
+loadSpriteSheet('assets/shiba_puppy_bark.png?v=1', 256, 64, '小狗吠叫', function (img) {
+  dogBarkTex = sheetTexture(img, 4, 1);
+});
+loadSpriteSheet('assets/shiba_puppy_sleep.png?v=1', 256, 64, '小狗睡覺', function (img) {
+  dogSleepTex = sheetTexture(img, 4, 1);
+});
+loadSpriteSheet('assets/shiba_puppy_zoomies.png?v=2', 256, 64, '小狗撒嬌跑圈', function (img) {
+  dogZoomiesTex = sheetTexture(img, 4, 1);
+});
 loadSpriteSheet('assets/fawn_deer_idle.png', 256, 64, '小鹿待機', function (img) {
   deers.forEach(function (d) { d.idleTex = sheetTexture(img, 4, 1); });
 });
 loadSpriteSheet('assets/fawn_deer_walk.png', 256, 64, '小鹿走路', function (img) {
   deers.forEach(function (d) { d.walkTex = sheetTexture(img, 4, 1); });
+});
+loadSpriteSheet('assets/fawn_deer_sleep.png?v=2', 256, 64, '小鹿睡覺', function (img) {
+  deers.forEach(function (d) { d.sleepTex = sheetTexture(img, 4, 1); });
+});
+var knightSitSTex = null, knightSitETex = null;
+var knightDozeSTex = null, knightDozeETex = null;
+loadSpriteSheet('assets/blue_knight_sit_S.png?v=1', 256, 64, '騎士盤腿坐下', function (img) {
+  knightSitSTex = sheetTexture(img, 4, 1);
+});
+loadSpriteSheet('assets/blue_knight_sit_E.png?v=1', 256, 64, '騎士側坐休息', function (img) {
+  knightSitETex = sheetTexture(img, 4, 1);
+});
+loadSpriteSheet('assets/blue_knight_doze_S.png?v=3', 256, 64, '騎士盤腿打瞌睡', function (img) {
+  knightDozeSTex = sheetTexture(img, 4, 1);
+});
+loadSpriteSheet('assets/blue_knight_doze_E.png?v=3', 256, 64, '騎士側坐打瞌睡', function (img) {
+  knightDozeETex = sheetTexture(img, 4, 1);
+});
+var knightGuardSTex = null, knightGuardETex = null, knightGuardNTex = null;
+loadSpriteSheet('assets/blue_knight_guard_S.png?v=1', 256, 64, '騎士正面舉盾', function (img) {
+  knightGuardSTex = sheetTexture(img, 4, 1);
+});
+loadSpriteSheet('assets/blue_knight_guard_E.png?v=1', 256, 64, '騎士側面舉盾', function (img) {
+  knightGuardETex = sheetTexture(img, 4, 1);
+});
+loadSpriteSheet('assets/blue_knight_guard_N.png?v=1', 256, 64, '騎士背面舉盾', function (img) {
+  knightGuardNTex = sheetTexture(img, 4, 1);
+});
+var knightGrillSpinTex = null, knightGrillBlowTex = null;
+loadSpriteSheet('assets/blue_knight_grill_spin.png?v=1', 256, 64, '騎士烤魚轉動', function (img) {
+  knightGrillSpinTex = sheetTexture(img, 4, 1);
+});
+loadSpriteSheet('assets/blue_knight_grill_blow.png?v=1', 256, 64, '騎士烤魚吹氣', function (img) {
+  knightGrillBlowTex = sheetTexture(img, 4, 1);
 });
 loadSpriteSheet('assets/heart_float_fx.png', 256, 64, '愛心', function (img) {
   heartTex = sheetTexture(img, 4, 1);
@@ -6471,9 +6621,10 @@ var GRILL_FAST_HI = 1.6;            /* 再高就是紅區（受熱不均最嚴�
 var GRILLED_QUALITY = {
   perfect: { label: '完美', mult: 1 },
   normal: { label: '普通', mult: 0.5 },
-  burnt: { label: '烤焦', mult: 0.25 }
+  burnt: { label: '黑碳魚', mult: 0 }
 };
 function grilledHeal(size, quality) {
+  if (quality === 'burnt') return 0;
   var q = GRILLED_QUALITY[quality] || GRILLED_QUALITY.normal;
   return Math.max(1, Math.round(size * q.mult));
 }
@@ -6525,7 +6676,7 @@ function renderGrillPanel() {
         '<span class="grillSize">體長 ' + fish.size + ' 公分</span></div>' +
         '<div class="grillHeal">完美烤好回 HP ' + grilledHeal(fish.size, 'perfect') +
         ' · 普通 ' + grilledHeal(fish.size, 'normal') +
-        ' · 烤焦 ' + grilledHeal(fish.size, 'burnt') + '</div></div>' +
+        ' · 烤焦變黑碳魚（不能吃）</div></div>' +
         '<button class="grillCookBtn" type="button" data-grill-index="' + idx +
         '" aria-label="烤這條' + sp.name + '">烤這條</button></div>';
     });
@@ -6632,6 +6783,7 @@ function startGrill(index) {
   document.getElementById('grillFishName').textContent =
     '烤' + sp.name + '（體長 ' + fish.size + ' 公分）';
   document.getElementById('grillResult').classList.remove('show');
+  document.getElementById('grillCancelBtn').style.visibility = 'hidden';
   grillViewEl.classList.add('show');
   grillViewEl.setAttribute('aria-hidden', 'false');
   document.body.classList.add('grilling');
@@ -6695,9 +6847,9 @@ function updateGrillGame(dt) {
     g.lastRev = rev;
     tone(240, 180, 0.05, 'triangle', 0.03, 0);
   }
-  /* 火力：按住吹氣變大、放開慢慢變小（小/中/大三級） */
-  if (grillBlowHeld()) g.fire = Math.min(1, g.fire + 0.5 * dt);
-  else g.fire = Math.max(0.12, g.fire - 0.07 * dt);
+  /* 火力：按住吹氣變大、放開會明顯降回中／小火（小/中/大三級） */
+  if (grillBlowHeld()) g.fire = Math.min(1, g.fire + 0.65 * dt);
+  else g.fire = Math.max(0.12, g.fire - 0.28 * dt);
   var spd = Math.abs(g.speed);
   var inGreen = spd >= GRILL_GREEN_LO && spd <= GRILL_GREEN_HI;
   g.totalTime += dt;
@@ -6707,13 +6859,14 @@ function updateGrillGame(dt) {
     ? Math.max(0.32, 1 - (spd - GRILL_GREEN_HI) * 0.62) : 1;
   var cookRate = (3 + g.fire * 7) * unevenFactor;   /* %/秒 */
   g.progress = Math.min(100, g.progress + cookRate * dt);
-  /* 焦度：轉太慢漲得快（火越大越快），綠區幾乎不焦，
-     大火就算轉得好也會慢慢上色焦一點 */
+  /* 焦度：一直按住吹氣維持大火（> 0.68）就算轉得很好也會迅速烤焦成黑碳魚；
+     維持在中火左右適時點按吹氣才是完美烤魚 */
   if (spd < GRILL_GREEN_LO) {
     g.char += ((GRILL_GREEN_LO - spd) / GRILL_GREEN_LO) *
-      (1.6 + g.fire * 5.2) * dt;
-  } else if (g.fire > 0.72 && inGreen) {
-    g.char += (g.fire - 0.72) * 5.5 * dt;
+      (2.4 + g.fire * 7.5) * dt;
+  }
+  if (g.fire > 0.68) {
+    g.char += (g.fire - 0.68) * 24 * dt;
   }
   g.char = Math.min(100, g.char);
   /* 受熱不均：轉太快累積，品質打折（不焦、但烤不透） */
@@ -6761,31 +6914,34 @@ function finishGrill() {
   g.quality = quality;
   g.heal = grilledHeal(g.fish.size, quality);
   grillReleaseAll();
-  if (typeof grilledBag !== 'undefined' && Array.isArray(grilledBag)) {
+  if (quality !== 'burnt' && typeof grilledBag !== 'undefined' && Array.isArray(grilledBag)) {
     grilledBag.push({ id: g.fish.id, size: g.fish.size, quality: quality });
   }
   saveGame();
   var title = quality === 'perfect' ? '完美烤魚！'
-    : quality === 'burnt' ? '烤焦了…' : '烤好了！';
+    : quality === 'burnt' ? '烤成黑碳魚了…' : '烤好了！';
   var flavor = quality === 'perfect'
     ? '外皮金黃酥脆，香氣四溢，火候剛剛好。'
     : quality === 'burnt'
-      ? '焦味有點重，轉太慢了…下次保持綠區轉動。'
+      ? '整條焦成黑碳，連小狗聞了都退兩步…不能吃了，直接丟掉！'
       : (g.uneven >= 40 ? '轉太快受熱不均，有些地方還沒烤透。'
                         : '火候還可以，香噴噴的。');
   document.getElementById('grillResultTitle').textContent =
     title + ' ' + g.fish.name;
-  document.getElementById('grillResultText').innerHTML =
-    flavor + '<br>品質「' + GRILLED_QUALITY[quality].label +
-    '」· 吃了回 HP ' + g.heal +
-    '<br>已收進背包，圖鑑「烤魚」分頁隨時吃。';
+  document.getElementById('grillResultText').innerHTML = quality === 'burnt'
+    ? flavor + '<br>品質「' + GRILLED_QUALITY[quality].label + '」· 無法食用'
+    : flavor + '<br>品質「' + GRILLED_QUALITY[quality].label +
+      '」· 吃了回 HP ' + g.heal +
+      '<br>已收進背包，圖鑑「烤魚」分頁隨時吃。';
   var rimg = document.getElementById('grillResultImg');
   rimg.src = g.sp.frames ? g.sp.frames[0] : g.sp.img;
   rimg.className = 'q-' + quality;
   rimg.alt = GRILLED_QUALITY[quality].label + '烤' + g.fish.name;
   document.getElementById('grillResult').classList.add('show');
   document.getElementById('grillCancelBtn').style.visibility = 'hidden';
-  if (quality === 'perfect') sfxPerfect(); else sfxSuccess();
+  if (quality === 'perfect') sfxPerfect();
+  else if (quality === 'burnt') tone(180, 95, 0.28, 'sawtooth', 0.08, 0);
+  else sfxSuccess();
   updateGrillHud();
 }
 function closeGrillGame() {
@@ -6819,6 +6975,13 @@ function eatGrilledFish(index) {
   if (typeof grilledBag === 'undefined' || !Array.isArray(grilledBag)) return;
   var item = grilledBag[index];
   if (!item) { renderCodex(); return; }
+  if (item.quality === 'burnt') {
+    grilledBag.splice(index, 1);
+    saveGame();
+    toast('丟掉了不能吃的黑碳魚…', 2000);
+    renderCodex();
+    return;
+  }
   if (playerState.deadT >= 0) return;
   if (playerState.hp >= playerState.maxHp) {
     toast('HP 滿格，這條烤魚先留著', 2000);
@@ -6923,8 +7086,7 @@ bindGrillHold('grillSpinBtn', 'spin');
 bindGrillHold('grillBlowBtn', 'blow');
 document.getElementById('grillCancelBtn').addEventListener('click', function () {
   if (!grillGame.active || grillGame.done) return;
-  cancelGrilling(true);
-  toast('先不烤了，魚收回魚袋', 2000);
+  toast('魚正在火上烤著，烤完才能收起來！', 1800);
 });
 document.getElementById('grillResultBtn').addEventListener('click', function () {
   if (!grillGame.active) return;
@@ -7003,19 +7165,101 @@ function grillTintedFish() {
     return grillTintCache.canvas;
   }
   var w = grillFishImg.naturalWidth, h = grillFishImg.naturalHeight;
+  /* 量測不透明像素的真實範圍與垂直中心（讓木桿精準穿過魚身正中央，並自動找眼睛畫上 X） */
+  var tmp = cnv(w, h), tctx = tmp.getContext('2d');
+  tctx.drawImage(grillFishImg, 0, 0);
+  var td = tctx.getImageData(0, 0, w, h).data;
+  var minX = w, maxX = 0, minY = h, maxY = 0;
+  for (var yy = 0; yy < h; yy++) {
+    for (var xx = 0; xx < w; xx++) {
+      if (td[(yy * w + xx) * 4 + 3] > 60) {
+        if (xx < minX) minX = xx;
+        if (xx > maxX) maxX = xx;
+        if (yy < minY) minY = yy;
+        if (yy > maxY) maxY = yy;
+      }
+    }
+  }
+  /* 注意：sp.frames[0] 已照預設 sheetCrop [3, 5, 58, 52] 裁切，座標需扣掉 (3, 5) */
+  var GRILL_FISH_FIX = {
+    insomniacLantern: { flipX: false, eye: [20, 30], eyeR: 2, cyNorm: 0.56, skin: '#746c8e' },
+    moonlightKoi:     { flipX: false, eye: [7, 28],  eyeR: 1, cyNorm: 0.56, skin: '#e4eef7' },
+    midnightShrimp:   { flipX: false, eye: [17, 24], eyeR: 2, cyNorm: 0.52, skin: '#e8964e' },
+    overtimeCarp:     { flipX: false, eye: [16, 26], eyeR: 2, cyNorm: 0.45, skin: '#f5b873' }
+  };
+  var fix = GRILL_FISH_FIX[g.fish.id] || null;
+  grillTintCache.cyNorm = (fix && typeof fix.cyNorm === 'number')
+    ? fix.cyNorm
+    : (maxY > minY ? ((minY + maxY) * 0.5 / h) : 0.5);
   var c = cnv(w, h), ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(grillFishImg, 0, 0);
+  if (fix && fix.flipX) {
+    ctx.save();
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(grillFishImg, 0, 0);
+    ctx.restore();
+  } else {
+    ctx.drawImage(grillFishImg, 0, 0);
+  }
+  /* 畫上可愛的 X 眼：特例魚用精準座標，其他魚自動偵測魚頭內部最深的眼睛像素群 */
+  if (fix && fix.eye) {
+    var fex = fix.flipX ? (w - 1 - fix.eye[0]) : fix.eye[0];
+    var fey = fix.eye[1];
+    var fer = fix.eyeR || 2;
+    ctx.fillStyle = fix.skin || '#d8c4a8';
+    ctx.fillRect(fex - fer, fey - fer, fer * 2 + 1, fer * 2 + 1);
+    ctx.fillStyle = '#21140d';
+    for (var fd = -fer; fd <= fer; fd++) {
+      ctx.fillRect(fex + fd, fey + fd, 1, 1);
+      ctx.fillRect(fex + fd, fey - fd, 1, 1);
+    }
+  } else {
+    var bw = maxX - minX + 1, bh = maxY - minY + 1;
+    var hX0 = Math.floor(minX + bw * 0.14), hX1 = Math.ceil(minX + bw * 0.44);
+    var hY0 = Math.floor(minY + bh * 0.22), hY1 = Math.ceil(minY + bh * 0.68);
+    var eyeSumX = 0, eyeSumY = 0, eyeCnt = 0;
+    var cheekR = 0, cheekG = 0, cheekB = 0, cheekCnt = 0;
+    for (var ey = Math.max(2, hY0); ey < Math.min(h - 2, hY1); ey++) {
+      for (var ex = Math.max(2, hX0); ex < Math.min(w - 2, hX1); ex++) {
+        var idx = (ey * w + ex) * 4;
+        if (td[idx + 3] < 200) continue;
+        if (td[((ey - 2) * w + ex) * 4 + 3] < 180 || td[((ey + 2) * w + ex) * 4 + 3] < 180 ||
+            td[(ey * w + (ex - 2)) * 4 + 3] < 180 || td[(ey * w + (ex + 2)) * 4 + 3] < 180) continue;
+        var lum = 0.299 * td[idx] + 0.587 * td[idx + 1] + 0.114 * td[idx + 2];
+        if (lum < 88) {
+          eyeSumX += ex; eyeSumY += ey; eyeCnt++;
+        } else if (lum > 115 && lum < 235) {
+          cheekR += td[idx]; cheekG += td[idx + 1]; cheekB += td[idx + 2]; cheekCnt++;
+        }
+      }
+    }
+    if (eyeCnt >= 2) {
+      var ecx = Math.round(eyeSumX / eyeCnt);
+      var ecy = Math.round(eyeSumY / eyeCnt);
+      var er = Math.max(2, Math.min(3, Math.round(bw / 22)));
+      if (cheekCnt > 0) {
+        ctx.fillStyle = 'rgb(' + Math.round(cheekR / cheekCnt) + ',' +
+          Math.round(cheekG / cheekCnt) + ',' + Math.round(cheekB / cheekCnt) + ')';
+        ctx.fillRect(ecx - er, ecy - er, er * 2 + 1, er * 2 + 1);
+      }
+      ctx.fillStyle = '#21140d';
+      for (var d = -er; d <= er; d++) {
+        ctx.fillRect(ecx + d, ecy + d, 1, 1);
+        ctx.fillRect(ecx + d, ecy - d, 1, 1);
+      }
+    }
+  }
   ctx.globalCompositeOperation = 'source-atop';
   /* 烤熟上色：生魚原色 → 金黃；焦度高再疊焦黑 */
   var goldA = g.done && g.quality === 'perfect' ? 0.5
     : 0.10 + (g.progress / 100) * 0.38;
   ctx.fillStyle = 'rgba(255,140,40,' + goldA.toFixed(3) + ')';
   ctx.fillRect(0, 0, w, h);
-  var charA = g.done && g.quality === 'burnt' ? 0.62
-    : (g.char / 100) * 0.55;
+  var charA = g.done && g.quality === 'burnt' ? 0.88
+    : (g.char / 100) * 0.65;
   if (charA > 0.02) {
-    ctx.fillStyle = 'rgba(34,18,8,' + charA.toFixed(3) + ')';
+    ctx.fillStyle = (g.done && g.quality === 'burnt' ? 'rgba(16,12,10,' : 'rgba(28,16,8,') + charA.toFixed(3) + ')';
     ctx.fillRect(0, 0, w, h);
   }
   ctx.globalCompositeOperation = 'source-over';
@@ -7238,7 +7482,11 @@ function drawGrillScene(dt) {
     SH * 0.028 * (0.4 + Math.abs(cosA) * 0.6), 0, 0, Math.PI * 2);
   ctx.fill();
   var fishCanvas = grillTintedFish();
-  var fishW = SW * Math.min(0.47, 0.32 + (g.fish ? g.fish.size : 30) / 420);
+  /* 統一烤魚大小比例：大小適中且保留體長差異，不溢出烤架或太小 */
+  var fishW = SW * Math.min(0.40, 0.29 + (g.fish ? g.fish.size : 30) / 600);
+  var fishAspect = fishCanvas ? (fishCanvas.height / fishCanvas.width) : 0.65;
+  var fishHCap = fishW * fishAspect;
+  if (fishHCap > SH * 0.38) fishW *= (SH * 0.38) / fishHCap;
   /* 木桿先畫在魚後面：桿身穿過魚身、被魚身遮住，只從魚頭
      與魚尾兩端露出來（不是整根壓在魚身上）。桿面木紋照
      轉角上下移，桿跟魚是同一個角度一起轉 */
@@ -7255,11 +7503,12 @@ function drawGrillScene(dt) {
   if (fishCanvas) {
     var aspect = fishCanvas.height / fishCanvas.width;
     var fishH = fishW * aspect;
+    var cyNorm = (typeof grillTintCache.cyNorm === 'number') ? grillTintCache.cyNorm : 0.5;
     ctx.save();
     ctx.translate(fireCx, rodY);
     ctx.scale(1, flip);
     if (cosA < 0) ctx.globalAlpha = 0.86;   /* 背面略暗 */
-    ctx.drawImage(fishCanvas, -fishW / 2, -fishH / 2, fishW, fishH);
+    ctx.drawImage(fishCanvas, -fishW / 2, -fishH * cyNorm, fishW, fishH);
     ctx.restore();
   } else {
     /* 圖還沒到：像素魚形備援，不留白（照樣繞桿翻面） */
@@ -8352,8 +8601,7 @@ window.addEventListener('keydown', function (e) {
       if (grillGame.done) {
         document.getElementById('grillResultBtn').click();
       } else {
-        cancelGrilling(true);
-        toast('先不烤了，魚收回魚袋', 2000);
+        toast('魚正在火上烤著，烤完才能收起來！', 1800);
       }
     }
     return;
@@ -9676,7 +9924,8 @@ function planBiteTiming(sp) {
    保守換算，留了衝咬前的緩衝。 */
 function planUwFeints(plan, total) {
   if (!plan || !total) return [];
-  var count = Math.random() < 0.45 ? 2 : 1;
+  /* 提高試探魚次數（2～4 次），多幾條魚來聞餌才不會一眼看穿哪隻真咬 */
+  var count = 2 + Math.floor(Math.random() * 3);
   var items = [], i, j;
   for (i = 0; i < count; i++) {
     /* 兩條時每條短一點，兩條都塞得進等待時間 */
@@ -9801,10 +10050,16 @@ function startApproach(sp, plan) {
        : 0.30 + Math.random() * 0.34) + (Math.random() - 0.5) * 0.12;
   homeDepth = Math.max(0.14, Math.min(0.96, homeDepth));
   var side = Math.random() < 0.5 ? -1 : 1;   /* 從左邊或右邊游過來 */
-  var startX = 0.56 + side * (kind === 'crab' ? 0.36 : 0.52);
-  var startY = kind === 'crab' ? 0.90 : 0.10 + homeDepth * 0.78;
+  var deepAmbush = kind === 'fish' && Math.random() < 0.32;
+  var startX = deepAmbush
+    ? 0.30 + Math.random() * 0.46
+    : 0.56 + side * (kind === 'crab' ? 0.36 : 0.52);
+  var startY = deepAmbush
+    ? 0.22 + Math.random() * 0.48
+    : (kind === 'crab' ? 0.90 : 0.10 + homeDepth * 0.78);
   fishing.approach = {
     sp: sp, kind: kind, t: 0, side: side, homeDepth: homeDepth,
+    deepAmbush: deepAmbush, depthScale: deepAmbush ? 0.22 : 1, depthAlpha: deepAmbush ? 0.32 : 1, depthRush: 0,
     orbitDir: Math.random() < 0.5 ? -1 : 1,
     orbitSweep: (1.5 + Math.random() * 0.7) * Math.PI,
     probes: plan ? plan.probes : 2,
@@ -9840,7 +10095,13 @@ function updateApproach(dt) {
   } else {
     ap.t = Math.min(1, ap.t + dt * rate);
   }
-  var baitX = 0.56, baitY = uwBaitNY();
+  var baitX = 0.56, realBaitY = uwBaitNY();
+  /* 魚不會瞬間跟著魚餌上下移動：用有延遲的 trackY 慢慢察覺餌的位置，
+     只有真正衝刺咬鉤（ap.t >= PROBE）才緊追真實魚餌高度，才不會一晃餌就穿幫 */
+  if (ap.trackY === undefined) ap.trackY = ap.startY !== undefined ? ap.startY : realBaitY;
+  var trackRate = ap.t >= ap.probeF ? 6.5 : 0.85;
+  ap.trackY += (realBaitY - ap.trackY) * Math.min(1, dt * trackRate);
+  var baitY = ap.t >= ap.probeF ? realBaitY : ap.trackY;
   var prevX = ap.x, prevY = ap.y;
   var ENTER = ap.enterF, CIRCLE = ap.circleF, PROBE = ap.probeF;
   function orbitPoint(u, radiusMul) {
@@ -9852,7 +10113,32 @@ function updateApproach(dt) {
     return Math.pow(Math.abs(Math.sin(Math.PI * pu * ap.probes)), 1.3);
   }
   var pos = null;
-  if (ap.t < ENTER) {
+  if (ap.deepAmbush) {
+    /* 景深遠處突襲：前期在深水背景模糊小魚影徘徊，最後突然加速放大衝向魚餌！ */
+    var RUSH_AT = 0.78;
+    if (ap.t < RUSH_AT) {
+      var du0 = ap.t / RUSH_AT;
+      ap.depthRush = 0;
+      ap.depthScale = 0.22 + 0.06 * Math.sin(du0 * Math.PI * 2 + ap.seed);
+      ap.depthAlpha = 0.30 + 0.10 * Math.sin(du0 * Math.PI * 3 + ap.seed);
+      pos = [
+        ap.startX + Math.sin(ap.t * 14 + ap.seed) * 0.11,
+        ap.startY + Math.cos(ap.t * 9 + ap.seed) * 0.055
+      ];
+    } else {
+      var rp = Math.min(1, (ap.t - RUSH_AT) / (1 - RUSH_AT));
+      var re = Math.pow(rp, 1.85);
+      if (ap.dashX == null) { ap.dashX = ap.x; ap.dashY = ap.y; }
+      ap.depthRush = re;
+      ap.depthScale = 0.24 + 0.76 * re;
+      ap.depthAlpha = 0.34 + 0.66 * re;
+      var rdx = baitX - ap.dashX, rdy = realBaitY - ap.dashY;
+      var rdl = Math.hypot(rdx, rdy) || 1;
+      var rtx = baitX - rdx / rdl * 0.038;
+      var rty = realBaitY - rdy / rdl * 0.045;
+      pos = [ap.dashX + (rtx - ap.dashX) * re, ap.dashY + (rty - ap.dashY) * re];
+    }
+  } else if (ap.t < ENTER) {
     /* 游入：從畫面邊（螃蟹從河床邊）游到繞餌圈的起點 */
     var eu = ap.t / ENTER, ee = eu * eu * (3 - 2 * eu);
     var target = ap.kind === 'crab'
@@ -9915,8 +10201,12 @@ function updateApproach(dt) {
     pos = [pos[0] + (baitX - pos[0]) * 0.42 * lungeEnv,
            pos[1] + (baitY - pos[1]) * 0.42 * lungeEnv];
   }
-  ap.x = Math.max(0.02, Math.min(0.98, pos[0]));
-  ap.y = Math.max(0.07, Math.min(0.93, pos[1]));
+  var nextX = Math.max(0.02, Math.min(0.98, pos[0]));
+  var nextY = Math.max(0.07, Math.min(0.93, pos[1]));
+  /* 游入／繞圈／試探階段平滑慣性移動，不瞬間貼死目標座標 */
+  var followK = ap.t >= PROBE ? Math.min(1, dt * 14) : Math.min(1, dt * 3.2);
+  ap.x += (nextX - ap.x) * followK;
+  ap.y += (nextY - ap.y) * followK;
   /* 朝向與傾斜跟著游動方向（雜物慢慢翻滾、螃蟹面對魚餌） */
   if (ap.kind === 'crab') {
     ap.dir = -ap.side;
@@ -11103,16 +11393,26 @@ function syncFishingModeView() {
   /* 三鈕分工的顯示：拉起來（揮劍鈕變身）等魚/咬鉤時在、拉桿
      收起；收線鈕整個釣魚過程都在（等魚調深度、拉桿按住拉）；
      放線鈕只在水底等魚/咬鉤時（咬鉤那一刻不作用，拉桿收起） */
+  var isReeling = active && fishing.state === 'reeling';
+  document.body.classList.toggle('reeling', isReeling);
   atkBtnEl.classList.toggle('fishing', active);
-  atkBtnEl.classList.toggle('fishHidden',
-    active && fishing.state === 'reeling');
+  atkBtnEl.classList.toggle('fishHidden', isReeling);
   reelInBtnEl.classList.toggle('show', active);
   if (!active) reelInBtnEl.classList.remove('active');
-  var letOutShow = uw &&
-    (fishing.state === 'waiting' || fishing.state === 'bite');
+  /* 方案 B 雙鈕拉桿：等魚/咬鉤時維持原本放線位置；拉桿時移到左下角當「揚竿」鈕（冷卻 3 秒） */
+  var letOutShow = isReeling || (uw && (fishing.state === 'waiting' || fishing.state === 'bite'));
   letOutBtnEl.classList.toggle('show', letOutShow);
-  if (!letOutShow || fishing.state !== 'waiting') {
-    letOutBtnEl.classList.remove('active');
+  if (isReeling) {
+    var cd = Math.max(0, fishing.yankCd || 0);
+    letOutBtnEl.textContent = cd > 0 ? Math.ceil(cd) + 's' : '揚竿';
+    letOutBtnEl.classList.toggle('cooling', cd > 0);
+    letOutBtnEl.classList.toggle('ready', cd <= 0);
+  } else {
+    letOutBtnEl.textContent = '放線';
+    letOutBtnEl.classList.remove('cooling', 'ready');
+  }
+  if (!letOutShow || (fishing.state !== 'waiting' && fishing.state !== 'reeling')) {
+    letOutBtnEl.classList.remove('active', 'cooling', 'ready');
     depthHold.down = {};
   }
   /* 力量條兩種釣法同一套：拉桿時底部中央顯示 */
@@ -11146,11 +11446,34 @@ fishModeBtnEl.addEventListener('click', function () {
 });
 /* 放線鈕：水底等魚時按住魚餌下沉（收線是旁邊的收線鈕按住）；
    咬鉤那一刻不作用，勾魚照常按空白/收線鈕 */
+function triggerFishingYank() {
+  if (fishing.state !== 'reeling') return false;
+  if ((fishing.yankCd || 0) > 0) return false;
+  fishing.yankCd = 3.0;
+  fishing.yankStunT = 0.9;
+  fishing.progress = Math.min(1, fishing.progress + 0.11);
+  if (fishing.stamina !== undefined) {
+    fishing.stamina = Math.max(0, fishing.stamina - 0.18);
+  }
+  fishing.fishVy *= 0.15;
+  if (typeof hintFlash === 'function') hintFlash('揚竿！進度 +11%・魚兒暫時發暈', 1.1);
+  if (typeof uwSpawnBubble === 'function') {
+    for (var bi = 0; bi < 4; bi++) uwSpawnBubble(0.56 + (Math.random() - 0.5) * 0.12, 0.45);
+  }
+  tone(420, 760, 0.14, 'triangle', 0.1, 0);
+  tone(640, 920, 0.10, 'sine', 0.06, 0.05);
+  letOutBtnEl.classList.add('active');
+  setTimeout(function () { letOutBtnEl.classList.remove('active'); }, 180);
+  updateFishingModeUI();
+  return true;
+}
 letOutBtnEl.addEventListener('pointerdown', function (e) {
   e.preventDefault();
   try { letOutBtnEl.setPointerCapture(e.pointerId); } catch (err) {}
   initAudio();
-  if (isUnderwater() && fishing.state === 'waiting') {
+  if (fishing.state === 'reeling') {
+    triggerFishingYank();
+  } else if (isUnderwater() && fishing.state === 'waiting') {
     depthHold.down['letout'] = true;
     letOutBtnEl.classList.add('active');
   }
@@ -11395,6 +11718,13 @@ function ensureUwAmbient() {
    完全不碰。挑魚偏好：不是真咬鉤那種、第二條跟第一條
    不同種、魚群裡比較大隻清楚的、離魚餌不遠不近（太近
    到達太突然、太遠游太快；蝦貼河床，魚餌深時才輪得到）。 */
+function uwFeintActiveCount() {
+  var c = 0;
+  for (var i = 0; i < uwAmbient.length; i++) {
+    if (uwAmbient[i].feint) c++;
+  }
+  return c;
+}
 function uwFeintActiveFish() {
   for (var i = 0; i < uwAmbient.length; i++) {
     if (uwAmbient[i].feint) return uwAmbient[i];
@@ -11407,9 +11737,10 @@ function startUwFeint(ap, item) {
   uwAmbient.forEach(function (f) {
     if (f.feint) return;
     var dist = Math.hypot(f.x - baitX, (f.y - baitY) * 1.15);
-    var score = Math.random() * 0.16 + Math.abs(dist - 0.30) * 0.55;
-    if (f.sp.id === ap.sp.id) score += 0.35;
-    if (ap.feintSpecies && ap.feintSpecies[f.sp.id]) score += 0.22;
+    var score = Math.random() * 0.24 + Math.abs(dist - 0.28) * 0.48;
+    /* 不再大幅排斥同種魚，同種與異種都會好奇湊近聞餌 */
+    if (f.sp.id === ap.sp.id) score += 0.04;
+    if (ap.feintSpecies && ap.feintSpecies[f.sp.id]) score += 0.14;
     if (f.layer !== 'school') score += 0.10;
     if (f.depth < 0.35) score += 0.08;
     score += Math.max(0, f.scale - 1.05) * 0.25;   /* 太大隻搶戲 */
@@ -11447,9 +11778,9 @@ function updateUwFeintFish(f, dt) {
   var prevX = f.x, prevY = f.y, pos = null;
   ft.t += dt;
   if (ft.phase === 'in') {
-    var hoverX = baitX + ft.side * 0.108;
+    var hoverX = baitX + ft.side * 0.088;
     var hoverY = Math.max(0.09, Math.min(0.90,
-      baitY + 0.038 + Math.sin(ft.seed) * 0.012));
+      baitY + 0.028 + Math.sin(ft.seed) * 0.014));
     var u = Math.min(1, ft.t / ft.inDur), e = u * u * (3 - 2 * u);
     pos = [ft.fromX + (hoverX - ft.fromX) * e +
         Math.sin(ft.t * 7 + ft.seed) * 0.004 * (1 - u),
@@ -11465,8 +11796,8 @@ function updateUwFeintFish(f, dt) {
     if (hu < 0.38) { var hp = hu / 0.38; pulse = hp * hp * (3 - 2 * hp); }
     else if (hu < 0.62) pulse = 1;
     else { var hr = (hu - 0.62) / 0.38; pulse = 1 - hr * hr * (3 - 2 * hr); }
-    var touchX = baitX + ft.side * 0.074;
-    var touchY = Math.max(0.09, Math.min(0.90, baitY + 0.020));
+    var touchX = baitX + ft.side * 0.056;
+    var touchY = Math.max(0.09, Math.min(0.90, baitY + 0.014));
     pos = [ft.fromX + (touchX - ft.fromX) * pulse,
       ft.fromY + (touchY - ft.fromY) * pulse +
         Math.sin(ft.t * 5 + ft.seed) * 0.003];
@@ -11520,7 +11851,8 @@ function updateUwFeints(dt, state) {
   });
   if (state !== 'waiting' || !ap || !fishing.biteArmed) return;
   if (!ap.feints) ap.feints = [];
-  if (uwFeintActiveFish()) return;   /* 一次只來一條，不疊 */
+  /* 最多同時容許 2 條好奇的魚從不同方向靠近聞餌，更生動也更難一眼猜中 */
+  if (uwFeintActiveCount() >= 2) return;
   while (ap.feintIdx < ap.feints.length) {
     var item = ap.feints[ap.feintIdx];
     if (ap.t < item.startF) return;
@@ -11561,17 +11893,16 @@ function drawUnderwater(dt) {
     underwaterCanvasEl.width = Math.round(W * dpr);
     underwaterCanvasEl.height = Math.round(H * dpr);
   }
-  /* 像素場景解析度：橫式維持 H/2.7；手機直式（W < H）改用較高密度
-     （H/1.85），且不再硬夾 SW=160 造成比例變形與魚群糊成一團 */
+  /* 像素場景解析度提高，讓 64×64 水中魚群保持清晰銳利的 HD-2D 像素感，不再糊成大塊馬賽克 */
   var uwPortrait = W < H;
-  var SH = Math.max(150, Math.min(340, Math.round(H / (uwPortrait ? 1.85 : 2.7))));
+  var SH = Math.max(240, Math.min(540, Math.round(H / (uwPortrait ? 1.25 : 1.5))));
   uwPanelTop = underwaterViewEl.offsetTop || Math.round(window.innerHeight * 0.42);
-  var SW = Math.max(120, Math.round(SH * W / H));
+  var SW = Math.max(200, Math.round(SH * W / H));
   if (!uwSceneCanvas || uwSceneCanvas.width !== SW ||
       uwSceneCanvas.height !== SH) {
     uwSceneCanvas = cnv(SW, SH);
-    uwBlurCanvas = cnv(Math.max(40, Math.round(SW / 1.9)),
-      Math.max(40, Math.round(SH / 1.9)));
+    uwBlurCanvas = cnv(Math.max(80, Math.round(SW / 1.35)),
+      Math.max(80, Math.round(SH / 1.35)));
     uwMaskCanvas = cnv(SW, SH);
   }
   var ctx = uwSceneCanvas.getContext('2d');
@@ -11911,25 +12242,80 @@ function drawUnderwater(dt) {
       fishing.fishScaleCur * k;
     var iw = base, ih = base * 0.82;
     if (img) ih = base * img.naturalHeight / img.naturalWidth;
+    var uwVigor = Math.max(0.4, 1 - (fishing.reelT || 0) * 0.05);
+    var yankStun = (fishing.yankStunT || 0) > 0;
+    var dizzyTired = fishing.powerOut || fishing.deadDashPhase === 'dead' || fishing.paralyzeT > 0 || uwVigor <= 0.65;
+    var showDizzy = yankStun || dizzyTired;
     var rot = -0.30 * prog +
       Math.max(-1, Math.min(1, fishing.fishVy)) * -0.22 +
       Math.sin(fishing.reelT * 9.1) * 0.06 +
       (sp.crookedDeg ? sp.crookedDeg * Math.PI / 180 * 0.6 : 0);
+    if (yankStun) {
+      /* 揚竿暈眩：魚頭微仰＋快速發暈左右擺晃 */
+      rot += 0.22 + Math.sin(t * 17) * 0.14;
+    } else if (uwVigor <= 0.65 && !fishing.powerOut && fishing.deadDashPhase !== 'dead') {
+      rot += Math.sin(t * 4.8) * 0.08;
+    }
     if (fishing.powerOut) rot = 2.88 + Math.sin(fishing.reelT * 2.2) * 0.10;
     if (fishing.deadDashPhase === 'dead') {
       rot = 2.88 + Math.sin(fishing.reelT * 3.0) * 0.08;   /* 裝死翻肚 */
     }
-    drawLineTo(fishX + iw / k * 0.34, fishY - ih / k * 0.10, true);
+    var dizzyOffX = yankStun ? Math.sin(t * 24) * 2.5 : 0;
+    var dizzyOffY = yankStun ? Math.cos(t * 19) * 1.5 : 0;
+    drawLineTo(fishX + dizzyOffX + iw / k * 0.34, fishY + dizzyOffY - ih / k * 0.10, true);
     ctx.save();
-    ctx.translate(X(fishX), Y(fishY));
+    ctx.translate(X(fishX + dizzyOffX), Y(fishY + dizzyOffY));
     ctx.rotate(rot);
     ctx.scale(-1, 1);   /* 頭朝右上方竿尖（魚圖原生頭朝左） */
     if (sp.flicker) {
       ctx.globalAlpha = 0.68 + 0.32 * Math.abs(
         Math.sin(fishing.reelT * 7.3) * Math.sin(fishing.reelT * 2.1 + 1.3));
     }
+    if (yankStun && Math.floor(t * 14) % 2 === 0) {
+      ctx.filter = 'brightness(1.18)';
+    }
     if (img) ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
     ctx.restore();
+    if (showDizzy) {
+      /* 魚發暈動畫：頭頂繞著旋轉的像素星星（深黑外框 #1a120c + 亮黃/白星芒） */
+      var dStarCount = yankStun ? 3 : 2;
+      var dSpeed = yankStun ? 5.6 : 2.9;
+      var dCx = X(fishX + dizzyOffX) + iw * 0.16;
+      var dCy = Y(fishY + dizzyOffY) - ih * 0.50;
+      var dRx = Math.max(12, iw * (yankStun ? 0.32 : 0.24));
+      var dRy = Math.max(4, ih * (yankStun ? 0.11 : 0.08));
+      /* 淡色暈圈軌道點 */
+      for (var do_i = 0; do_i < 8; do_i++) {
+        var oa = do_i / 8 * Math.PI * 2 + t * (dSpeed * 0.45);
+        px(dCx + Math.cos(oa) * dRx, dCy + Math.sin(oa) * dRy, 1, 1,
+          yankStun ? 'rgba(255,244,180,0.48)' : 'rgba(235,245,255,0.34)');
+      }
+      /* 旋轉十字像素小星星 */
+      for (var ds = 0; ds < dStarCount; ds++) {
+        var sa = ds / dStarCount * Math.PI * 2 + t * dSpeed;
+        var sx = Math.round(dCx + Math.cos(sa) * dRx);
+        var sy = Math.round(dCy + Math.sin(sa) * dRy);
+        var front = Math.sin(sa) >= 0;
+        var sc = (front && yankStun) ? '#fff6b8' : (front ? '#ffe066' : '#f2c14e');
+        var arm = (yankStun || front) ? 2 : 1;
+        /* 1px 深色外框讓星星在亮背景/水泡中都清晰 */
+        px(sx, sy - arm - 1, 1, 1, 'rgba(26,18,12,0.88)');
+        px(sx, sy + arm + 1, 1, 1, 'rgba(26,18,12,0.88)');
+        px(sx - arm - 1, sy, 1, 1, 'rgba(26,18,12,0.88)');
+        px(sx + arm + 1, sy, 1, 1, 'rgba(26,18,12,0.88)');
+        px(sx - 1, sy - 1, 1, 1, 'rgba(26,18,12,0.75)');
+        px(sx + 1, sy - 1, 1, 1, 'rgba(26,18,12,0.75)');
+        px(sx - 1, sy + 1, 1, 1, 'rgba(26,18,12,0.75)');
+        px(sx + 1, sy + 1, 1, 1, 'rgba(26,18,12,0.75)');
+        /* 星芯與十字芒 */
+        px(sx - arm, sy, arm * 2 + 1, 1, sc);
+        px(sx, sy - arm, 1, arm * 2 + 1, sc);
+        px(sx, sy, 1, 1, '#ffffff');
+      }
+      if (yankStun && Math.random() < dt * 8) {
+        uwSpawnBubble((fishX + iw / k * 0.24) / W, (fishY - ih / k * 0.36) / H);
+      }
+    }
     if (fishing.zapT > 0) {   /* 放電：魚身周圍黃色像素電光 */
       for (var zb = 0; zb < 7; zb++) {
         var zang = zb / 7 * Math.PI * 2 + Math.floor(t * 18) * 0.7;
@@ -11968,7 +12354,10 @@ function drawUnderwater(dt) {
     var ap = fishing.approach;
     if (ap && (state === 'waiting' || state === 'bite')) {
       var apRefW = uwPortrait ? Math.max(W, H * 0.85) : W;
+      var apDepthScale = (state === 'bite' || !ap.deepAmbush) ? 1 : (ap.depthScale || 1);
+      var apDepthAlpha = (state === 'bite' || !ap.deepAmbush) ? 1 : (ap.depthAlpha || 1);
       var apSize = Math.max(uwPortrait ? 74 : 54, Math.min(120, apRefW * 0.098)) *
+        apDepthScale *
         Math.min(1.3, ap.sp.reelScale || 1) *
         (ap.kind === 'item' ? 0.82 : ap.kind === 'crab' ? 1.06
           : ap.sp.id === 'shrimpBusy' ? 0.62 : 1) * k;
@@ -11984,6 +12373,12 @@ function drawUnderwater(dt) {
       ctx.translate(apX, apY);
       ctx.rotate(apRot);
       if (ap.dir > 0) ctx.scale(-1, 1);   /* 魚圖頭朝左，往右游鏡像 */
+      if (ap.deepAmbush && state === 'waiting') {
+        ctx.globalAlpha = apDepthAlpha;
+        var dBright = (0.48 + 0.52 * (ap.depthRush || 0)).toFixed(2);
+        var dBlur = Math.max(0, 0.75 * (1 - (ap.depthRush || 0))).toFixed(2);
+        ctx.filter = 'brightness(' + dBright + ') blur(' + dBlur + 'px)';
+      }
       if (apImg) {
         var apH = apSize * apImg.naturalHeight / apImg.naturalWidth;
         ctx.drawImage(apImg, -apSize / 2, -apH / 2, apSize, apH);
@@ -11992,6 +12387,9 @@ function drawUnderwater(dt) {
           -apSize / 2, -apSize / 2, apSize, apSize);
       }
       ctx.restore();
+      if (ap.deepAmbush && state === 'waiting' && (ap.depthRush || 0) > 0.15 && Math.random() < dt * 9) {
+        uwSpawnBubble(ap.x, ap.y);
+      }
       if (state === 'waiting' && Math.random() < dt * 1.1) {
         uwSpawnBubble(ap.x, ap.y - 0.03);
       }
@@ -12742,7 +13140,7 @@ var FISH_SIZE_CM = {
   mimicCrab: [35, 65]
 };
 function rollFishSize(sp) {
-  var range = FISH_SIZE_CM[sp.id] || [15, 40];
+  var range = FISH_SIZE_CM[sp.id] || sp.size || [15, 40];
   /* 略偏向小條，大條比較難抽到，紀錄才有得追 */
   var size = Math.round(range[0] +
     (range[1] - range[0]) * Math.pow(Math.random(), 1.15));
@@ -12784,24 +13182,23 @@ function catchTrophyImage(src) {
   }
   return im;
 }
-function catchSunburstAlpha(sp, perfect) {
-  /* 依照稀有度分級：高稀有度全亮，低稀有度較淡但清楚可見 */
-  if (perfect || sp.goldenBite) return 1;
-  if (sp.rarity === '稀有' || sp.rarity === '傳說' ||
-      sp.rarity === '彩蛋') return 1;
-  if (sp.rarity === '少見' || sp.rarity === '互動') return 0.75;
-  return 0.55;   /* 常見/雜物：最淡，但不再淡到看不見 */
+function catchSunburstAlpha() {
+  /* 無論哪種魚／稀有度，釣起來背後的放射光芒一律全亮 */
+  return 1;
 }
-/* 釣起卡片稀有度星星（共 4 格，金色實心 ★＋空心 ☆，
-   放在稀有度文字旁、文字保留；只用在釣起卡片） */
+/* 釣起卡片稀有度星星（共 5 格，金色實心 ★＋空心 ☆，
+   放在稀有度文字旁、文字保留；優先使用 sp.stars，否則依稀有度對應） */
 function catchRarityStars(sp) {
-  var n = 1;   /* 雜物/常見 */
-  if (sp.rarity === '少見' || sp.rarity === '互動') n = 2;
-  else if (sp.rarity === '稀有') n = 3;
-  else if (sp.rarity === '傳說' || sp.rarity === '彩蛋') n = 4;
+  var n = (typeof sp.stars === 'number' && sp.stars > 0) ? Math.min(5, Math.round(sp.stars)) : 1;
+  if (!(typeof sp.stars === 'number' && sp.stars > 0)) {
+    if (sp.rarity === '少見' || sp.rarity === '互動') n = 2;
+    else if (sp.rarity === '稀有') n = 3;
+    else if (sp.rarity === '超稀有') n = 4;
+    else if (sp.rarity === '傳說' || sp.rarity === '彩蛋') n = 5;
+  }
   var html = '<span class="rarityStars" role="img" aria-label="稀有度 ' +
     n + ' 顆星">';
-  for (var i = 0; i < 4; i++) {
+  for (var i = 0; i < 5; i++) {
     html += i < n ? '<span class="starOn">★</span>'
                   : '<span class="starOff">☆</span>';
   }
@@ -12815,15 +13212,15 @@ function drawCatchCelebration(now) {
   var ctx = cv.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, cv.width, cv.height);
-  var t = (now - catchCeleb.startAt) / 1000;
+  var t = Math.max(0, (now - catchCeleb.startAt) / 1000);
   var reduced = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* 騎士幀：5fps f0→f1→f2→f3，之後 f2↔f3 循環 */
   var kFrame;
   if (reduced) kFrame = 2;
-  else if (t < 0.8) kFrame = Math.min(3, Math.floor(t * 5));
+  else if (t < 0.8) kFrame = Math.max(0, Math.min(3, Math.floor(t * 5)));
   else kFrame = 2 + (Math.floor((t - 0.8) * 5) % 2);
-  var anchor = CATCH_HOLD_ANCHORS[kFrame];
+  var anchor = CATCH_HOLD_ANCHORS[kFrame] || CATCH_HOLD_ANCHORS[0];
   /* 版面（canvas 288x368 = CSS 144x184 的 2 倍）：騎士 cell
      64 縮放 scale，腳底基準線 y=61 落在畫布下方 */
   var scale = 3.2;
@@ -12885,6 +13282,7 @@ function showCatchCard(sp, perfect, sizeInfo) {
   catchCeleb.sp = sp;
   catchCeleb.perfect = !!perfect;
   catchCeleb.startAt = performance.now();
+  if (typeof window.startPuppyZoomies === 'function') window.startPuppyZoomies(3.4);
   document.getElementById('catchSize').innerHTML = sizeInfo
     ? '體長 ' + sizeInfo.size + ' 公分' +
       (sizeInfo.isRecord ? '<span class="newRecord">新紀錄！</span>' : '')
@@ -13186,6 +13584,7 @@ function updateFishing(dt) {
       tone(520, 160, 0.5, 'triangle', 0.08, 0);
     }
     fishBarHintEl.textContent = fishing.inkT > 0 ? '墨汁！看不見量條了'
+      : (fishing.yankStunT || 0) > 0 ? '💫 魚發暈了！快收線！'
       : fishing.paralyzeT > 0 ? '電磁麻痺！趁現在跟上綠區'
       : fishing.barDelayT > 0 ? '魚停頓中，先把綠條就位'
       : fishing.hintFlashT > 0 ? fishing.hintFlashText
@@ -13341,6 +13740,17 @@ function updateFishing(dt) {
     /* 綠條物理：按住上升、放開下降，慣性+重力+阻尼，撞底微微彈一下。
        週報章魚觸手多，綠條反應變遲鈍（barResponse 打折、阻尼加大） */
     var held = anySource(reelSources) || keys['arrowup'];   /* 拉桿按住：空白/左鍵/拉起來鈕/收線鈕（reelSources）或 ↑ 鍵 */
+    if ((fishing.yankCd || 0) > 0) {
+      fishing.yankCd = Math.max(0, fishing.yankCd - dt);
+      var yTxt = fishing.yankCd > 0 ? Math.ceil(fishing.yankCd) + 's' : '揚竿';
+      if (letOutBtnEl.textContent !== yTxt) letOutBtnEl.textContent = yTxt;
+      letOutBtnEl.classList.toggle('cooling', fishing.yankCd > 0);
+      letOutBtnEl.classList.toggle('ready', fishing.yankCd <= 0);
+    }
+    if ((fishing.yankStunT || 0) > 0) {
+      fishing.yankStunT = Math.max(0, fishing.yankStunT - dt);
+      fishing.fishVy *= Math.pow(0.12, dt);
+    }
     fishing.barVy += (held ? 3.6 : -3.0) * (sp.barResponse || 1) * dt;
     fishing.barVy -= fishing.barVy * (sp.barDamping || 3.4) * dt;
     fishing.barY += fishing.barVy * dt;
@@ -13657,16 +14067,15 @@ function renderCodex() {
           grilledHeal(item.size, item.quality) + '</div>' +
           '</div>' +
           '<button class="codexEatBtn" type="button" data-eat-grilled="' +
-          idx + '" aria-label="吃這條' + q.label + '烤' + sp.name +
-          '，回 HP ' + grilledHeal(item.size, item.quality) +
-          '">吃</button></div>';
+          idx + '" aria-label="' + (item.quality === 'burnt' ? '丟掉這條不能吃的黑碳魚' : '吃這條' + q.label + '烤' + sp.name + '，回 HP ' + grilledHeal(item.size, item.quality)) +
+          '">' + (item.quality === 'burnt' ? '丟掉' : '吃') + '</button></div>';
       });
     }
     document.getElementById('codexList').innerHTML = grilledHtml;
     document.getElementById('codexFoot').textContent =
       '目前 HP ' + playerState.hp + ' / ' + playerState.maxHp +
       ' · 背包烤魚 ' + grilledBag.length +
-      ' 條（完美回體長公分數、普通一半、烤焦四分之一）';
+      ' 條（完美回體長公分數、普通一半、烤焦變黑碳魚不能吃）';
     return;
   }
   if (codexTab === 'rods') {
@@ -13957,19 +14366,13 @@ function useFishingItem(id) {
     toast('橋上多了一塊防滑墊，不會滑倒了。', 2400);
     renderCodex();
   } else if (sp.action === 'feedDog') {
-    /* 小狗最愛的啃咬骨頭：靠近小狗才能餵，餵一次消耗一根，
-       小狗搖尾 + 愛心飄起（撫摸演出）+ 好感 +1 */
-    if (Math.hypot(dog.x - playerState.x, dog.z - playerState.z) > 1.7) {
-      toast('先靠近小狗', 1800);
+    /* 小狗最愛的啃咬骨頭：你丟小狗撿遊戲（骨頭可重複玩，每次叼回來好感 +1） */
+    if (window._boneFetch && window._boneFetch.phase !== 'idle') {
+      toast('小狗還在撿骨頭呢，等牠叼回來！', 1800);
       return;
     }
-    itemStock[id] = stock - 1;
-    dogAffinity++;
-    saveGame();
     closeCodex();
-    startPet();
-    sfxPet();
-    toast('小狗吃得好開心！好感 +1（小狗好感 ×' + dogAffinity + '）', 2400);
+    window.startBoneFetch(sp);
   } else if (sp.action === 'useBottle') {
     /* 星光碎片瓶：星光碎片 +1（未滿 6 顆時）；已滿改給
        3 顆 DropBonus 星星飛向玩家計分 */
@@ -14314,6 +14717,9 @@ function attack(charged) {
       hitAlive.push(s);
     }
   });
+  if (typeof hitGoblins === 'function') {
+    hitGoblins(range, playerElev, charged);
+  }
   /* 寶箱怪寄居蟹被打中：同一套範圍/高低差/背刺/Critical 規則，
      擊退比史萊姆小（背著寶箱殼比較重）；沒死播 hurt 表（打斷牠
      的攻擊），死了播 death 表、播完原地生出寶箱（updateMimic）。
@@ -14327,14 +14733,28 @@ function attack(charged) {
     if (Math.abs(playerElev - groundHeightAt(s.x, s.z)) > 0.18 &&
         !playerState.attackJump) { heightBlocked++; return; }
     var stunned = s.state === 'stunned';
+    if (s.state === 'hidden') {
+      spawnDamagePop(s.x, groundHeightAt(s.x, s.z) + 1.05, s.z, '防禦!', '#d4ebff');
+      sfxBlock();
+      toast('寶箱怪縮在硬殼裡躲起來了！小心牠突然偷襲', 1500);
+      return;
+    }
     var behind = (playerState.x - s.x) * s.dir < -0.45 * dist;
     var crit = stunned || behind;
-    var damage = charged ? 3 : crit ? 2 : 1;
+    /* 小 Boss 高防禦：正面普攻只掉 1 滴、破防／背刺／蓄力才能重擊 */
+    var rawDmg = charged ? 3 : crit ? 2 : 1;
+    var damage = (!crit && !charged) ? 1 : rawDmg;
     s.hp -= damage;
+    spawnDamagePop(s.x, groundHeightAt(s.x, s.z) + 1.15, s.z,
+      '-' + damage, crit || charged ? '#ffd94d' : '#f0e2c8');
     s.revealed = true;
-    var knock = charged ? 3.8 : crit ? 3.0 : 2.2;
+    var knock = charged ? 2.4 : crit ? 1.8 : 1.0;   /* 重裝甲擊退更短 */
     s.vx = (dx >= 0 ? 1 : -1) * knock;
-    s.vz = dz * (charged ? 1.9 : crit ? 1.4 : 1.1);
+    s.vz = dz * (charged ? 1.1 : crit ? 0.8 : 0.5);
+    /* 被打中有 38% 機率立刻縮殼躲起來準備突襲（只要還沒死） */
+    if (s.hp > 0 && !stunned && Math.random() < 0.38) {
+      s.hidePending = true;
+    }
     s.dir = dx >= 0 ? 1 : -1;   /* 被打退的方向就是新面向，背露給追上來的騎士 */
     mimicHit = true;
     mimicCrit = crit;
@@ -14416,9 +14836,55 @@ function attack(charged) {
    走到這裡（不扣血）；重生後 2 秒無敵期間也不扣。HP 歸零倒下，
    3 秒後橋頭重生（寶箱怪寄居蟹還在原地等著，不會消失）。 */
 var HURT_DUR = 0.5;
-function hurtPlayer(fromX, fromZ, who) {
+/* 頭頂扣血飄字（例如 -10）：3D 像素 Sprite 上浮淡出，白天黑夜都清晰好讀 */
+var dmgPops = [];
+function spawnDamagePop(x, y, z, text, color) {
+  var c = document.createElement('canvas');
+  c.width = 96; c.height = 36;
+  var ctx = c.getContext('2d');
+  ctx.font = 'bold 26px "Silkscreen", "DotGothic16", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 6;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#1f0808';
+  ctx.strokeText(text, 48, 19);
+  ctx.fillStyle = color || '#ff5a4a';
+  ctx.fillText(text, 48, 19);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  var spr = new THREE.Sprite(mat);
+  spr.position.set(x + (Math.random() - 0.5) * 0.25, y, z);
+  spr.scale.set(1.25, 0.47, 1);
+  spr.renderOrder = 20;
+  scene.add(spr);
+  dmgPops.push({ spr: spr, mat: mat, tex: tex, age: 0, dur: 0.9 });
+}
+function updateDamagePops(dt) {
+  for (var i = dmgPops.length - 1; i >= 0; i--) {
+    var p = dmgPops[i];
+    p.age += dt;
+    if (p.age >= p.dur) {
+      scene.remove(p.spr);
+      p.mat.dispose();
+      p.tex.dispose();
+      dmgPops.splice(i, 1);
+      continue;
+    }
+    var k = p.age / p.dur;
+    /* 剛被打到快速彈起，後段慢飄淡出 */
+    p.spr.position.y += dt * (1.85 * (1 - k * 0.72));
+    var popScale = k < 0.14 ? 0.75 + (k / 0.14) * 0.42 : 1.17 - (k - 0.14) * 0.18;
+    p.spr.scale.set(1.25 * popScale, 0.47 * popScale, 1);
+    p.mat.opacity = k < 0.6 ? 1 : Math.max(0, 1 - (k - 0.6) / 0.4);
+  }
+}
+function hurtPlayer(fromX, fromZ, who, amount) {
   if (playerState.deadT >= 0 || playerState.invulnT > 0 || playerState.hurtT > 0) return;
-  playerState.hp -= 10;
+  var dmg = amount || 10;
+  playerState.hp -= dmg;
+  spawnDamagePop(playerState.x, (playerState.y || groundHeightAt(playerState.x, playerState.z)) + 1.35, playerState.z, '-' + dmg, '#ff5a4a');
   if (playerState.hp <= 0) { killPlayer(); return; }
   updateHpHud(true);
   if (playerState.hp < 30) toast('HP 只剩 ' + playerState.hp + '，釣條魚去營火烤來補血', 2400);
@@ -14593,10 +15059,23 @@ function updatePlayer(dt, t) {
     }
     var kx = playerState.x + playerState.kx * dt;
     var kz = playerState.z + playerState.kz * dt;
-    if (Math.abs(kx) < 3.15 && Math.abs(kz) > BRIDGE_W / 2 - 0.18 && Math.abs(playerState.x) >= 3.15) kx = playerState.x;
+    var bridgeHalfZ = BRIDGE_W / 2 - 0.18;
+    if (Math.abs(kx) < 3.15 && Math.abs(kz) > bridgeHalfZ) {
+      if (Math.abs(playerState.x) < 3.15) {
+        /* 站在橋上被擊退：擋在上下欄杆內，不會被打落河裡卡住 */
+        kz = Math.max(-bridgeHalfZ, Math.min(bridgeHalfZ, kz));
+      } else {
+        /* 站在河岸被擊退：擋在岸邊，不會被打進河裡 */
+        kx = playerState.x;
+      }
+    }
     /* 擊退也吃地形碰撞：不會被打進洞口/小屋，也不會從高地被打下去 */
     var kResolved = resolveWorldCollision(playerState.x, playerState.z, kx, kz);
     kx = kResolved[0]; kz = kResolved[1];
+    /* 保險防卡：萬一真的落到橋外河面，自動推回最近的岸邊 */
+    if (Math.abs(kx) < 3.15 && Math.abs(kz) > bridgeHalfZ + 0.04) {
+      kx = kx < 0 ? -3.25 : 3.25;
+    }
     playerState.x = Math.max(-15.5, Math.min(15.5, kx));
     playerState.z = Math.max(-12.5, Math.min(11.5, kz));
     var kDecay = Math.pow(0.0075, dt);
@@ -14612,6 +15091,7 @@ function updatePlayer(dt, t) {
     if (playerState.petT >= PET_DUR) {
       playerState.petT = -1;
       heartMesh.visible = false;
+      if (typeof window.startPuppyZoomies === 'function') window.startPuppyZoomies(3.2);
     } else {
       petFrame = Math.min(3, Math.floor(playerState.petT / 0.5));
       if (heartTex) {
@@ -14707,9 +15187,42 @@ function updatePlayer(dt, t) {
   } else if (slashFrame >= 0) {
     playerState.animPhase = 0;   /* 播完後待機/走路從第一格重新開始 */
     setKnightAnim('slash', playerState.attackDir, slashFrame);
+  } else if (playerState.grillT >= 0 && (knightGrillSpinTex || knightGrillBlowTex)) {
+    var gBlow = typeof grillBlowHeld === 'function' && grillBlowHeld() && !grillGame.done;
+    var gSpin = typeof grillSpinHeld === 'function' && (grillSpinHeld() || Math.abs(grillGame.speed) > 0.15) && !grillGame.done;
+    var grillTex = (gBlow && knightGrillBlowTex) ? knightGrillBlowTex
+      : (gSpin && knightGrillSpinTex) ? knightGrillSpinTex
+      : (knightGrillBlowTex || knightGrillSpinTex);
+    if (grillTex && player.userData.mesh) {
+      var gFrame = gBlow ? (1 + (Math.floor(playerState.grillT * 5) % 2))
+        : gSpin ? (Math.floor((Math.abs(grillGame.angle) / (Math.PI * 2)) * 4) % 4)
+        : (grillGame.done ? 3 : 0);
+      grillTex.offset.set(gFrame / 4, 0);
+      if (player.userData.mesh.material.map !== grillTex) {
+        player.userData.mesh.material.map = grillTex;
+        player.userData.mesh.material.needsUpdate = true;
+      }
+      /* 面向營火：站在營火右邊時水平翻轉朝左 */
+      player.userData.mesh.scale.x = (typeof CAMPFIRE !== 'undefined' && CAMPFIRE.x < playerState.x) ? -1 : 1;
+    }
   } else if (playerState.blocking) {
-    playerState.animPhase += dt * 10;
-    setKnightAnim('idle', playerState.dir, Math.floor(playerState.animPhase) % 8);
+    var gTex = (playerState.dir === 'N' && knightGuardNTex) ? knightGuardNTex
+      : ((playerState.dir === 'E' || playerState.dir === 'W') && knightGuardETex) ? knightGuardETex
+      : (knightGuardSTex || knightGuardETex || knightGuardNTex);
+    if (gTex && player.userData.mesh) {
+      var holdT = elapsed - (playerState.blockStartAt || 0);
+      var gFrame = (playerState.blockFlashT > 0) ? 3
+        : (holdT < 0.08 ? 0 : (1 + (Math.floor(holdT * 3.5) % 2)));
+      gTex.offset.set(gFrame / 4, 0);
+      if (player.userData.mesh.material.map !== gTex) {
+        player.userData.mesh.material.map = gTex;
+        player.userData.mesh.material.needsUpdate = true;
+      }
+      player.userData.mesh.scale.x = (playerState.dir === 'W') ? -1 : 1;
+    } else {
+      playerState.animPhase += dt * 10;
+      setKnightAnim('idle', playerState.dir, Math.floor(playerState.animPhase) % 8);
+    }
   } else if (playerState.jumpT >= 0) {
     playerState.animPhase = 0;   /* 落地後待機/走路從第一格重新開始 */
     setKnightAnim('jump', playerState.dir,
@@ -14729,6 +15242,119 @@ function updatePlayer(dt, t) {
     setKnightAnim(sheet, playerState.dir, Math.floor(playerState.animPhase) % 8);
   }
 
+  /* 按住移動/跳躍/揮劍/格擋/受傷/互動時自動起身 */
+  if (typeof playerState.sitT === 'number' && playerState.sitT >= 0) {
+    var moveHeld = !!(keys['w'] || keys['a'] || keys['s'] || keys['d'] ||
+      keys['arrowup'] || keys['arrowdown'] || keys['arrowleft'] || keys['arrowright'] ||
+      (typeof touchMove !== 'undefined' && (Math.abs(touchMove.x) > 0.15 || Math.abs(touchMove.y) > 0.15)));
+    if (moveHeld || playerState.deadT >= 0 || playerState.hurtT > 0 || playerState.guardBreakT > 0 ||
+        playerState.petT >= 0 || playerState.grillT >= 0 || fishingActive() ||
+        playerState.blocking || playerState.attackT > 0 || playerState.jumpT >= 0) {
+      playerState.sitT = -1;
+      if (player.userData.mesh && knightTexture) {
+        player.userData.mesh.material.map = knightTexture;
+        player.userData.mesh.material.needsUpdate = true;
+        player.userData.mesh.scale.x = 1;
+      }
+      if (window._playerZzzSpr) window._playerZzzSpr.visible = false;
+    } else {
+      playerState.sitT += dt;
+      playerState.moving = false;
+      playerState.running = false;
+      var isDozing = playerState.sitT >= 5.0;
+      /* 坐下休息溫柔回復 HP 與 MP（打瞌睡後回復略快） */
+      playerState.sitHpAcc = (playerState.sitHpAcc || 0) + dt;
+      playerState.sitMpAcc = (playerState.sitMpAcc || 0) + dt;
+      var hpInterval = isDozing ? 1.8 : 2.5;
+      var mpInterval = isDozing ? 1.4 : 2.0;
+      if (playerState.sitHpAcc >= hpInterval) {
+        playerState.sitHpAcc = 0;
+        if (playerState.hp < (playerState.maxHp || 100)) {
+          playerState.hp = Math.min(playerState.maxHp || 100, playerState.hp + 1);
+          if (typeof updateHpHud === 'function') updateHpHud();
+        }
+      }
+      if (playerState.sitMpAcc >= mpInterval) {
+        playerState.sitMpAcc = 0;
+        if (typeof playerState.mp === 'number' && playerState.mp < (playerState.maxMp || 50)) {
+          playerState.mp = Math.min(playerState.maxMp || 50, playerState.mp + 1);
+          if (typeof updateMpHud === 'function') updateMpHud();
+        }
+      }
+      var useSideSit = (playerState.dir === 'E' || playerState.dir === 'W');
+      var dozeTex = (useSideSit && knightDozeETex) ? knightDozeETex : (knightDozeSTex || knightDozeETex);
+      var sitTex = (isDozing && dozeTex) ? dozeTex : ((useSideSit && knightSitETex) ? knightSitETex : (knightSitSTex || knightSitETex));
+      if (sitTex && player.userData.mesh) {
+        var sitFrame = (isDozing && dozeTex)
+          ? Math.floor((playerState.sitT - 5.0) / 0.95) % 4
+          : (playerState.sitT < 0.55
+            ? Math.min(2, Math.floor(playerState.sitT / 0.18))
+            : 2 + (Math.floor((playerState.sitT - 0.55) / 1.4) % 2));
+        sitTex.offset.set(sitFrame / 4, 0);
+        if (player.userData.mesh.material.map !== sitTex) {
+          player.userData.mesh.material.map = sitTex;
+          player.userData.mesh.material.needsUpdate = true;
+        }
+        player.userData.mesh.scale.x = (playerState.dir === 'W') ? -1 : 1;
+      }
+      /* 打瞌睡時在頭頂飄出清楚、帶深色粗框的白色像素 Zzz 氣泡 */
+      if (isDozing) {
+        if (!window._playerZzzSpr) {
+          if (!window._sleepZzzTex) {
+            var zc2 = document.createElement('canvas');
+            zc2.width = 24; zc2.height = 24;
+            var zctx2 = zc2.getContext('2d');
+            zctx2.font = 'bold 18px "Silkscreen", monospace';
+            zctx2.textAlign = 'center'; zctx2.textBaseline = 'middle';
+            zctx2.lineWidth = 4; zctx2.strokeStyle = '#181426';
+            zctx2.strokeText('Z', 12, 13);
+            zctx2.fillStyle = '#eef6ff';
+            zctx2.fillText('Z', 12, 13);
+            var zt2 = new THREE.CanvasTexture(zc2);
+            zt2.magFilter = THREE.NearestFilter; zt2.minFilter = THREE.NearestFilter;
+            zt2.colorSpace = THREE.SRGBColorSpace;
+            window._sleepZzzTex = zt2;
+          }
+          window._playerZzzSpr = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: window._sleepZzzTex, transparent: true, opacity: 1, depthTest: false
+          }));
+          window._playerZzzSpr.renderOrder = 24;
+          scene.add(window._playerZzzSpr);
+        }
+        var pzCyc = ((playerState.sitT - 5.0) * 0.72) % 1;
+        window._playerZzzSpr.visible = true;
+        window._playerZzzSpr.position.set(
+          playerState.x + (playerState.dir === 'W' ? -0.30 : 0.30) + Math.sin(playerState.sitT * 2.4) * 0.10,
+          playerState.y + 1.05 + pzCyc * 0.62,
+          playerState.z
+        );
+        window._playerZzzSpr.scale.setScalar(0.26 + pzCyc * 0.22);
+        window._playerZzzSpr.material.opacity = Math.min(1, Math.sin(pzCyc * Math.PI) * 1.15);
+      } else if (window._playerZzzSpr) {
+        window._playerZzzSpr.visible = false;
+      }
+      player.position.set(playerState.x, playerState.y, playerState.z);
+      if (player.userData.mesh) {
+        player.userData.mesh.position.y = KNIGHT_H / 2 - 0.032;
+        player.userData.mesh.rotation.z = 0;
+      }
+      return;
+    }
+  }
+  /* 切回一般動作時確保恢復 knightTexture 與正向縮放 */
+  if (playerState.grillT < 0 && !playerState.blocking && player.userData.mesh && knightTexture && player.userData.mesh.material.map !== knightTexture &&
+      player.userData.mesh.material.map && (
+        player.userData.mesh.material.map === knightSitSTex || player.userData.mesh.material.map === knightSitETex ||
+        player.userData.mesh.material.map === knightDozeSTex || player.userData.mesh.material.map === knightDozeETex ||
+        player.userData.mesh.material.map === knightGuardSTex || player.userData.mesh.material.map === knightGuardETex ||
+        player.userData.mesh.material.map === knightGuardNTex ||
+        player.userData.mesh.material.map === knightGrillSpinTex || player.userData.mesh.material.map === knightGrillBlowTex
+      )) {
+    player.userData.mesh.material.map = knightTexture;
+    player.userData.mesh.material.needsUpdate = true;
+    player.userData.mesh.scale.x = 1;
+  }
+  if (window._playerZzzSpr) window._playerZzzSpr.visible = false;
   /* 待機動畫本身有呼吸感，不再整張上下浮動，腳底才貼地；
      方向靠切列，scale 不翻轉。跳躍只抬 mesh，group 留在地面，
      所以腳下影子留在原地不跟著飛，跳得越高影子越小。 */
@@ -14847,38 +15473,56 @@ function mimicFrame(a, tex, frame, fallbackTex) {
   }
 }
 function mimicClamp(a) {
-  /* 綁在上岸點附近：被打飛/撲擊都不會離開這一帶 */
-  var dx = a.x - a.homeX, dz = a.z - a.homeZ;
-  var d = Math.hypot(dx, dz);
-  if (d > 1.6) { a.x = a.homeX + dx / d * 1.6; a.z = a.homeZ + dz / d * 1.6; }
+  /* 小 Boss 解除 1.6 格鐵鍊與「鎖在橋上」限制：可以自由走下橋、跨兩岸追擊玩家，
+     只擋住河水、邊界與實心障礙物（橋面通道內可自由通行）。 */
   var p = resolveSolidRects(a.x, a.z, 0.85);
   a.x = p[0]; a.z = p[1];
-  if (Math.abs(a.homeX) < 3.4 && Math.abs(a.homeZ) <= BRIDGE_W / 2) {
-    /* 在橋上上岸：不掉下橋面 */
-    a.x = Math.max(-3.5, Math.min(3.5, a.x));
-    a.z = Math.max(-0.95, Math.min(0.95, a.z));
-  } else {
-    /* 在岸邊上岸：不掉進河、不爬上洞口高地/石階 */
-    if (Math.abs(a.x) < 3.4) a.x = a.homeX < 0 ? -3.4 : 3.4;
-    var inPlateau = a.x > PLATEAU.minX - 0.2 && a.x < PLATEAU.maxX + 0.2 &&
-                    a.z > PLATEAU.minZ - 0.2 && a.z < PLATEAU.maxZ + 0.2;
-    var inStair = a.x > STAIR.minX - 0.15 && a.x < STAIR.maxX + 0.15 &&
-                  a.z > STAIR.minZ && a.z < -3.55;
-    if (inPlateau || inStair) {
-      var dSouth = -4.62 - a.z, dWest = a.x - 4.42, dEast = 8.98 - a.x;
-      if (inStair) a.z = -3.5;
-      else if (dSouth <= dWest && dSouth <= dEast) {
-        a.z = (a.x > STAIR.minX - 0.15 && a.x < STAIR.maxX + 0.15) ? -3.5 : -4.62;
-      }
-      else if (dWest <= dEast) a.x = 4.42;
-      else a.x = 8.98;
-    }
-  }
   a.x = Math.max(-14, Math.min(14, a.x));
   a.z = Math.max(-11, Math.min(10.5, a.z));
+  var onBridgeLane = Math.abs(a.z) <= BRIDGE_W / 2 - 0.12;
+  if (!onBridgeLane && Math.abs(a.x) < 3.4) {
+    a.x = playerState.x < 0 ? -3.4 : 3.4;
+  } else if (onBridgeLane && Math.abs(a.x) < 3.4) {
+    a.z = Math.max(-0.92, Math.min(0.92, a.z));
+  }
+  var inPlateau = a.x > PLATEAU.minX - 0.2 && a.x < PLATEAU.maxX + 0.2 &&
+                  a.z > PLATEAU.minZ - 0.2 && a.z < PLATEAU.maxZ + 0.2;
+  var inStair = a.x > STAIR.minX - 0.15 && a.x < STAIR.maxX + 0.15 &&
+                a.z > STAIR.minZ && a.z < -3.55;
+  if (inPlateau || inStair) {
+    var dSouth = -4.62 - a.z, dWest = a.x - 4.42, dEast = 8.98 - a.x;
+    if (inStair) a.z = -3.5;
+    else if (dSouth <= dWest && dSouth <= dEast) {
+      a.z = (a.x > STAIR.minX - 0.15 && a.x < STAIR.maxX + 0.15) ? -3.5 : -4.62;
+    }
+    else if (dWest <= dEast) a.x = 4.42;
+    else a.x = 8.98;
+  }
 }
 /* 釣起瞬間：螃蟹跳到玩家身旁的空地上（橋上就落在橋面、河岸邊
    就落在岸邊草地），離玩家約 1.7 格蹲著，先給 1.2 秒反應時間 */
+/* 測試捷徑：在瀏覽器 Console 輸入 testMimicCrab() 立刻觸發完整釣起＋戰鬥流程 */
+window.testMimicCrab = function () {
+  if (!gameStarted) { console.log('請先進入遊戲再呼叫 testMimicCrab()'); return; }
+  var sp = speciesById('mimicCrab');
+  if (!sp) return;
+  fishing.species = sp;
+  fishing.perfect = false;
+  catchFish();
+};
+/* 測試捷徑：Console 輸入 testNightFish() 輪流測試釣起 3 種夜間稀有魚 */
+var nightFishTestIdx = 0;
+window.testNightFish = function (fishId, perfect) {
+  if (!gameStarted) { console.log('請先進入遊戲再呼叫 testNightFish()'); return; }
+  var ids = ['insomniacLantern', 'midnightShrimp', 'moonlightKoi'];
+  var id = (fishId && speciesById(fishId)) ? fishId : ids[nightFishTestIdx++ % ids.length];
+  var sp = speciesById(id);
+  if (!sp) return;
+  fishing.species = sp;
+  fishing.perfect = (typeof perfect === 'boolean') ? perfect : false;
+  catchFish();
+  console.log('已測試釣起夜間魚種：' + sp.name + ' (' + id + ')');
+};
 function spawnMimicCrab() {
   var a = mimic;
   var px = playerState.x, pz = playerState.z;
@@ -14944,10 +15588,12 @@ function spawnMimicCrab() {
   }
   a.x = spot[0]; a.z = spot[1];
   a.homeX = spot[0]; a.homeZ = spot[1];
-  a.hp = 3;
+  a.hp = 8;
   a.state = 'idle';
   a.stateT = 0;
-  a.attackCd = 1.2;
+  a.attackCd = 0.8;
+  a.hidePending = false;
+  a.hideTimer = 3.6 + Math.random() * 2.5;
   a.attackResolved = false;
   a.stunT = 0;
   a.revealed = false;
@@ -14978,38 +15624,83 @@ function updateMimic(a, dt) {
     mimicClamp(a);
   }
   if (a.state === 'idle') {
-    /* 像寶箱一樣蹲著不動（idle 5fps loop）；被打退後玩家離開了
-       才慢慢爬回上岸點，到了就恢復頭朝左蹲著 */
+    /* 地區小 Boss：主動追擊玩家＋會突然躲起來再竄出偷襲！ */
     mimicFrame(a, a.idleTex, Math.floor(a.t * 5) % 4);
-    integrate(0.12);
+    integrate(0.14);
+    if (a.hideTimer === undefined) a.hideTimer = 3.8 + Math.random() * 2.6;
+    a.hideTimer -= dt;
+    /* 觸發躲藏（剛被打退或隨機計時到了） */
+    if (playerState.deadT < 0 && (a.hidePending || a.hideTimer <= 0)) {
+      a.hidePending = false;
+      a.state = 'hidden';
+      a.stateT = 1.15 + Math.random() * 1.1;   /* 躲 1.15~2.25 秒 */
+      a.vx = 0; a.vz = 0;
+      toast('寶箱怪寄居蟹突然躲起來了！小心身旁！', 1400);
+      return;
+    }
     var homeDx = a.homeX - a.x, homeDz = a.homeZ - a.z;
     var homeDist = Math.hypot(homeDx, homeDz);
-    /* 靠近 1.5 格現形攻擊；從背後接近不會驚動牠（貼到 0.8 格內
-       才發現），留背刺機會，跟史萊姆同一套 */
     var playerBehind = (playerState.x - a.x) * a.dir < -0.3 * pDist;
-    var aggroRange = playerBehind ? 0.8 : 1.5;
-    if (playerState.deadT < 0 && pDist < aggroRange && sameHeight &&
-        a.attackCd <= 0 && Math.abs(a.vx) < 1.2) {
+    /* 攻擊性拉滿：正面 4.6 格就鎖定追擊撲擊 */
+    var aggroRange = playerBehind ? 1.4 : 4.6;
+    if (playerState.deadT < 0 && pDist < 1.65 && sameHeight &&
+        a.attackCd <= 0 && Math.abs(a.vx) < 1.4) {
       a.state = 'attack';
       a.stateT = 0;
       a.attackResolved = false;
       a.dir = pdx >= 0 ? 1 : -1;
       var inv = 1 / (pDist || 1);
-      a.vx = pdx * inv * 3.4;
-      a.vz = pdz * inv * 3.4;
+      a.vx = pdx * inv * 4.5;
+      a.vz = pdz * inv * 4.5;
       sfxSlimeAttack();
       if (!a.revealed) {
         a.revealed = true;
-        toast('寶箱怪寄居蟹現形了！', 1600);
+        toast('寶箱怪寄居蟹（地區小 Boss）現形了！', 1800);
       }
-    } else if (homeDist > 0.18 && pDist > 2.0) {
-      var step = Math.min(homeDist, 0.6 * dt);
+    } else if (playerState.deadT < 0 && pDist < aggroRange && sameHeight) {
+      /* 主動快速逼近玩家 */
+      var cStep = Math.min(pDist - 0.9, 1.55 * dt);
+      if (cStep > 0) {
+        a.x += pdx / (pDist || 1) * cStep;
+        a.z += pdz / (pDist || 1) * cStep;
+        a.dir = pdx >= 0 ? 1 : -1;
+        mimicClamp(a);
+      }
+    } else if (homeDist > 0.18 && pDist > 4.6) {
+      var step = Math.min(homeDist, 0.7 * dt);
       a.x += homeDx / homeDist * step;
       a.z += homeDz / homeDist * step;
       if (Math.abs(homeDx) > 0.08) a.dir = homeDx > 0 ? 1 : -1;
       mimicClamp(a);
-    } else if (homeDist <= 0.18 && pDist > 2.5) {
-      a.dir = -1;   /* meta facing_default：頭朝左 */
+    }
+  } else if (a.state === 'hidden') {
+    /* 躲藏潛行：半透明縮進殼底＋隨機瞬間竄到玩家身旁突襲！ */
+    a.stateT -= dt;
+    mesh.material.opacity = Math.max(0.14, mesh.material.opacity - dt * 3.5);
+    if (a.stateT <= 0) {
+      var ang = Math.random() * Math.PI * 2;
+      var tx = playerState.x + Math.cos(ang) * 1.45;
+      var tz = playerState.z + Math.sin(ang) * 1.25;
+      var onBridge = Math.abs(playerState.x) <= BRIDGE_HALF + 0.15 && Math.abs(playerState.z) <= BRIDGE_W / 2;
+      if (onBridge) {
+        tx = Math.max(-3.3, Math.min(3.3, tx));
+        tz = Math.max(-0.85, Math.min(0.85, tz));
+      }
+      a.x = tx; a.z = tz;
+      mimicClamp(a);
+      mesh.material.opacity = 1;
+      a.dir = playerState.x >= a.x ? 1 : -1;
+      a.state = 'attack';
+      a.stateT = 0;
+      a.attackResolved = false;
+      a.attackCd = 0;
+      a.hideTimer = 3.8 + Math.random() * 2.8;
+      var spdx = playerState.x - a.x, spdz = playerState.z - a.z;
+      var sdist = Math.hypot(spdx, spdz) || 1;
+      a.vx = spdx / sdist * 4.6;
+      a.vz = spdz / sdist * 4.6;
+      sfxSlimeAttack();
+      toast('寶箱怪突然竄出來偷襲！', 1400);
     }
   } else if (a.state === 'attack') {
     /* 現形撲擊：7fps 不 loop，第 2 格（frame 2）是命中格，
@@ -15052,7 +15743,7 @@ function updateMimic(a, dt) {
             updateCombatHud();
           }
         } else {
-          hurtPlayer(a.x, a.z, '寶箱怪寄居蟹');
+          hurtPlayer(a.x, a.z, '寶箱怪寄居蟹', 15);
           a.vx = (a.x >= playerState.x ? 1 : -1) * 1.5;
           a.vz = (a.z - playerState.z) * 1.0;
         }
@@ -15119,13 +15810,14 @@ function updateMimic(a, dt) {
     mimicFrame(a, a.chestTex, Math.min(3, Math.floor(a.stateT * 5)), a.chestFallbackTex);
     var groundY = groundHeightAt(a.x, a.z);
     mimicGlow.position.set(a.x, groundY + 0.55, a.z);
-    var glowPulse = 0.55 + Math.sin(elapsed * 6) * 0.18;
-    mimicGlow.material.opacity = a.chestRewarded ? glowPulse : 0.35;
-    var glowScale = 1 + Math.sin(elapsed * 6) * 0.08;
+    var glowPulse = 0.24 + Math.sin(elapsed * 5) * 0.08;
+    mimicGlow.material.opacity = a.chestRewarded ? glowPulse : 0.16;
+    var glowScale = 1.65 + Math.sin(elapsed * 4.5) * 0.14;
     mimicGlow.scale.set(glowScale, glowScale, 1);
+    mimicGlow.material.rotation = elapsed * 0.45;   /* 星星光芒緩緩多角度旋轉散發 */
     if (!a.chestRewarded && a.stateT >= 0.4) {
       a.chestRewarded = true;
-      mimicGlow.material.opacity = 1;
+      mimicGlow.material.opacity = 0.36;
       for (var si = 0; si < 3; si++) {
         spawnBonusStar(a.x, a.z, { homing: true, delay: si * 0.14 });
       }
@@ -15184,11 +15876,79 @@ function updateMimic(a, dt) {
   a.g.position.set(a.x, groundHeightAt(a.x, a.z), a.z);
   a.g.scale.x = -a.dir;   /* 真圖頭朝左：面向右（dir=1）才水平鏡像 */
 }
+/* ================= 怪物頭頂像素血條（史萊姆 & 寶箱怪寄居蟹共用） =================
+   3D 獨立群組貼在怪物正上方，自動面向鏡頭且不跟著角色水平翻轉；
+   寶箱怪現身即常駐顯示、史萊姆受傷或進入戰鬥才出現，保持森林畫面乾淨。 */
+function ensureMonsterHpBar(a, maxHp) {
+  if (a.hpBar) return a.hpBar;
+  var c = document.createElement('canvas');
+  c.width = 48; c.height = 10;
+  var tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  var spr = new THREE.Sprite(mat);
+  spr.scale.set(a.kind === 'mimic' ? 1.05 : 0.78, a.kind === 'mimic' ? 0.22 : 0.17, 1);
+  spr.renderOrder = 15;
+  spr.visible = false;
+  scene.add(spr);
+  a.hpBar = { spr: spr, c: c, ctx: c.getContext('2d'), tex: tex, lastHp: -1, maxHp: maxHp || 3 };
+  return a.hpBar;
+}
+function updateMonsterHpBar(a, maxHp, alwaysShow, offsetY) {
+  var bar = ensureMonsterHpBar(a, maxHp);
+  var alive = a.state !== 'gone' && a.state !== 'death' && a.state !== 'dead' && a.hp > 0;
+  var show = alive && (alwaysShow || a.hp < bar.maxHp || a.state === 'attack' || a.state === 'stunned');
+  bar.spr.visible = show;
+  if (!show) return;
+  if (bar.lastHp !== a.hp) {
+    bar.lastHp = a.hp;
+    var ctx = bar.ctx, W = bar.c.width, H = bar.c.height;
+    ctx.clearRect(0, 0, W, H);
+    /* 外框：深橡木 #1a0f08 ＋ 黃銅邊 #c9964a */
+    ctx.fillStyle = '#1a0f08';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#c9964a';
+    ctx.fillRect(1, 1, W - 2, H - 2);
+    ctx.fillStyle = '#24150c';
+    ctx.fillRect(2, 2, W - 4, H - 4);
+    /* 分段血格（寶箱怪金紅、史萊姆鮮紅，一眼看出剩幾滴血） */
+    var innerW = W - 6, innerH = H - 6, n = Math.max(1, bar.maxHp);
+    var gap = 1;
+    var totalAvail = innerW - gap * (n - 1);
+    for (var i = 0; i < n; i++) {
+      var x0 = 3 + Math.round(i * totalAvail / n) + i * gap;
+      var x1 = 3 + Math.round((i + 1) * totalAvail / n) + i * gap;
+      var segW = Math.max(1, x1 - x0);
+      ctx.fillStyle = '#140c08';
+      ctx.fillRect(x0, 3, segW, innerH);
+      if (i < a.hp) {
+        ctx.fillStyle = a.kind === 'mimic' ? '#ff5f42' : '#e8453c';
+        ctx.fillRect(x0, 3, segW, innerH);
+        ctx.fillStyle = a.kind === 'mimic' ? '#ffad7a' : '#ff948a';
+        ctx.fillRect(x0, 3, segW, 1);
+      }
+    }
+    bar.tex.needsUpdate = true;
+  }
+  bar.spr.position.set(a.g.position.x, a.g.position.y + offsetY, a.g.position.z);
+}
 function updateAnimals(dt, t) {
   animals.forEach(function (a) {
     var mesh = a.g.userData.mesh;
     a.t += dt;
     if (a.kind === 'slime') {
+      /* 史萊姆晚上不出現，天亮後自動現身 */
+      var slimeNight = typeof isNightTime === 'function' && isNightTime();
+      if (slimeNight) {
+        a.g.visible = false;
+        if (a.hpBar) a.hpBar.spr.visible = false;
+        return;
+      }
+      if (a.state !== 'gone' && !a.g.visible) {
+        a.g.visible = true;
+      }
       a.attackCd = Math.max(0, a.attackCd - dt);
       var pdx = playerState.x - a.x, pdz = playerState.z - a.z;
       var pDist = Math.hypot(pdx, pdz);
@@ -15415,7 +16175,168 @@ function updateAnimals(dt, t) {
       var dx = tx - a.x, dz = tz - a.z, dist = Math.hypot(dx, dz);
       var hopY = 0;
       a.movingNow = dist > 0.12;
-      if (a.movingNow) {
+      var barkTarget = null, barkDist = 5.8;
+      if (typeof goblins !== 'undefined') {
+        for (var gi = 0; gi < goblins.length; gi++) {
+          var gb = goblins[gi];
+          if (gb.state !== 'gone' && gb.state !== 'death') {
+            var gd = Math.hypot(gb.x - a.x, gb.z - a.z);
+            if (gd < barkDist) { barkDist = gd; barkTarget = gb; }
+          }
+        }
+      }
+      if (typeof mimic !== 'undefined' && mimic && mimic.state && mimic.state !== 'gone' && mimic.state !== 'dead' && mimic.state !== 'hidden') {
+        var md = Math.hypot(mimic.x - a.x, mimic.z - a.z);
+        if (md < barkDist) { barkDist = md; barkTarget = mimic; }
+      }
+      if (typeof slimes !== 'undefined') {
+        for (var si = 0; si < slimes.length; si++) {
+          var sl = slimes[si];
+          if (sl.state !== 'dead' && sl.state !== 'gone' && sl.g && sl.g.visible) {
+            var sd = Math.hypot(sl.x - a.x, sl.z - a.z);
+            if (sd < barkDist) { barkDist = sd; barkTarget = sl; }
+          }
+        }
+      }
+      var isBarking = !a.movingNow && !!barkTarget && !!dogBarkTex;
+      if (barkTarget && (a.zoomiesT || 0) > 0) a.zoomiesT = 0;   /* 有敵人立刻停止撒嬌，優先警戒吠叫 */
+      var isFetching = !isBarking && !!(window._boneFetch && window._boneFetch.phase !== 'idle');
+      if (isFetching) {
+        if (a.zzzSpr) a.zzzSpr.visible = false;
+        var bf = window._boneFetch;
+        bf.t += dt;
+        var bgy = groundHeightAt(bf.x, bf.z);
+        if (bf.phase === 'fly') {
+          var fu = Math.min(1, bf.t / bf.dur);
+          bf.x = bf.sx + (bf.tx - bf.sx) * fu;
+          bf.z = bf.sz + (bf.tz - bf.sz) * fu;
+          bf.y = groundHeightAt(bf.x, bf.z) + 0.25 + Math.sin(fu * Math.PI) * 1.45;
+          bf.mesh.position.set(bf.x, bf.y, bf.z);
+          bf.mesh.rotation.z += dt * 10;
+          bf.mesh.lookAt(camera.position.x, bf.y, camera.position.z);
+          /* 小狗同步盯著飛出的骨頭並開始衝刺追過去 */
+          a.dir = bf.x >= a.x ? 1 : -1;
+          var chDx = bf.tx - a.x, chDz = bf.tz - a.z, chD = Math.hypot(chDx, chDz) || 1;
+          if (chD > 0.35) {
+            var chStep = Math.min(chD, 3.8 * dt);
+            var cRes = resolveWorldCollision(a.x, a.z, a.x + chDx / chD * chStep, a.z + chDz / chD * chStep);
+            a.x = cRes[0]; a.z = cRes[1];
+          }
+          if (dogZoomiesTex) animalSheetFrame(a, dogZoomiesTex, 0, Math.floor(a.t / 0.11) % 4);
+          if (fu >= 1) {
+            bf.phase = 'chase';
+            bf.y = bgy + 0.18;
+            bf.mesh.rotation.z = 0;
+            tone(280, 190, 0.08, 'triangle', 0.05, 0);
+          }
+        } else if (bf.phase === 'chase') {
+          bf.mesh.position.set(bf.x, bgy + 0.20 + Math.abs(Math.sin(a.t * 6)) * 0.06, bf.z);
+          bf.mesh.lookAt(camera.position.x, bgy + 0.20, camera.position.z);
+          var gDx = bf.x - a.x, gDz = bf.z - a.z, gD = Math.hypot(gDx, gDz);
+          if (gD > 0.05) a.dir = gDx >= 0 ? 1 : -1;
+          if (gD <= 0.42 || bf.t > 5.0) {
+            bf.phase = 'return';
+            if (window._puppyBarkAudio) {
+              try { window._puppyBarkAudio.currentTime = 0; var bp2 = window._puppyBarkAudio.play(); if (bp2 && bp2.catch) bp2.catch(function () {}); } catch (e) {}
+            }
+          } else {
+            var gStep = Math.min(gD, 4.4 * dt);
+            var gRes = resolveWorldCollision(a.x, a.z, a.x + gDx / gD * gStep, a.z + gDz / gD * gStep);
+            a.x = gRes[0]; a.z = gRes[1];
+          }
+          if (dogZoomiesTex) animalSheetFrame(a, dogZoomiesTex, 0, Math.floor(a.t / 0.105) % 4);
+        } else if (bf.phase === 'return') {
+          var rDx = playerState.x - a.x, rDz = playerState.z - a.z, rD = Math.hypot(rDx, rDz);
+          if (rD > 0.05) a.dir = rDx >= 0 ? 1 : -1;
+          if (rD <= 0.92 || bf.t > 10.0) {
+            bf.phase = 'idle';
+            bf.mesh.visible = false;
+            dogAffinity++;
+            saveGame();
+            if (typeof gainExp === 'function') gainExp(10);
+            sfxPet();
+            if (typeof window.startPuppyZoomies === 'function') window.startPuppyZoomies(2.2);
+            toast('小狗把骨頭叼回來了！好感 +1、EXP +10（好感 ×' + dogAffinity + '）', 2600);
+          } else {
+            var rStep = Math.min(rD, 3.6 * dt);
+            var rRes = resolveWorldCollision(a.x, a.z, a.x + rDx / rD * rStep, a.z + rDz / rD * rStep);
+            a.x = rRes[0]; a.z = rRes[1];
+          }
+          /* 依 shiba_puppy_zoomies 每一幀的真實嘴巴像素座標鎖定骨頭，完全貼合嘴部 */
+          var zf = Math.floor(a.t / 0.12) % 4;
+          var zMouthPx = [[14, 31], [15, 27], [16, 33], [14, 38]][zf];
+          var zSp = a.sheetPlane || 0.85;
+          var mouthX = a.x + a.dir * ((32 - zMouthPx[0]) / 64) * zSp;
+          var mouthY = groundHeightAt(a.x, a.z) + ((55 - zMouthPx[1]) / 64) * zSp;
+          bf.mesh.position.set(mouthX, mouthY, a.z + 0.05);
+          bf.mesh.scale.set(0.76, 0.76, 1);
+          bf.mesh.lookAt(camera.position.x, mouthY, camera.position.z);
+          bf.mesh.rotation.z = a.dir * -0.18;
+          if (dogZoomiesTex) animalSheetFrame(a, dogZoomiesTex, 0, zf);
+        }
+        var fgy = groundHeightAt(a.x, a.z);
+        a.y += (fgy - a.y) * Math.min(1, dt * 14);
+        a.g.position.set(a.x, a.y, a.z);
+        a.g.scale.x = dogZoomiesTex ? -a.dir : a.dir;
+        return;
+      }
+      var isZooming = !isBarking && (a.zoomiesT || 0) > 0 && !!dogZoomiesTex;
+      if (!isBarking && !isZooming && !a.movingNow && typeof gameStarted !== 'undefined' && gameStarted &&
+          !(typeof isNightTime === 'function' && isNightTime()) &&
+          !(typeof playerState.sitT === 'number' && playerState.sitT >= 0)) {
+        a.nextZoomiesT = (a.nextZoomiesT === undefined ? 18 + Math.random() * 14 : a.nextZoomiesT) - dt;
+        if (a.nextZoomiesT <= 0) {
+          a.zoomiesT = 3.2;
+          a.zoomiesAngle = Math.atan2(a.z - playerState.z, a.x - playerState.x);
+          a.nextZoomiesT = 26 + Math.random() * 16;
+          isZooming = !!dogZoomiesTex;
+        }
+      }
+      var dogWantSleep = !isBarking && !isZooming && !a.movingNow && !!dogSleepTex && (
+        (typeof playerState.sitT === 'number' && playerState.sitT >= 0) ||
+        (typeof isNightTime === 'function' && isNightTime())
+      );
+      if (isBarking) {
+        if (a.zzzSpr) a.zzzSpr.visible = false;
+        a.dir = barkTarget.x >= a.x ? 1 : -1;
+        animalSheetFrame(a, dogBarkTex, 0, Math.floor(a.t / 0.16) % 4);
+        a.barkCd = (a.barkCd || 0) - dt;
+        if (a.barkCd <= 0 && typeof gameStarted !== 'undefined' && gameStarted) {
+          a.barkCd = 2.6;
+          if (!window._puppyBarkAudio) {
+            window._puppyBarkAudio = new Audio('assets/sfx/puppy_bark.mp3?v=1');
+            window._puppyBarkAudio.volume = 0.42;
+          }
+          try {
+            window._puppyBarkAudio.currentTime = 0;
+            var bp = window._puppyBarkAudio.play();
+            if (bp && bp.catch) bp.catch(function () {});
+          } catch (e) {
+            if (typeof tone === 'function') {
+              tone(520, 310, 0.085, 'triangle', 0.065, 0);
+              tone(580, 340, 0.075, 'triangle', 0.05, 0.14);
+            }
+          }
+        }
+      } else if (isZooming) {
+        if (a.zzzSpr) a.zzzSpr.visible = false;
+        a.zoomiesT = Math.max(0, a.zoomiesT - dt);
+        var prevZx = a.x;
+        a.zoomiesAngle = (a.zoomiesAngle || 0) + dt * 3.85;
+        var pOnBridge = Math.abs(playerState.x) <= BRIDGE_HALF + 0.25 && Math.abs(playerState.z) <= BRIDGE_W / 2;
+        var zRx = pOnBridge ? 0.95 : 1.05;
+        var zRz = pOnBridge ? 0.26 : 0.65;
+        var ztx = playerState.x + Math.cos(a.zoomiesAngle) * zRx;
+        var ztz = playerState.z + Math.sin(a.zoomiesAngle) * zRz;
+        if (Math.abs(ztx) <= BRIDGE_HALF + 0.3) {
+          var bLimitZ = BRIDGE_W / 2 - 0.36;
+          ztz = Math.max(-bLimitZ, Math.min(bLimitZ, ztz));
+        }
+        var zRes = resolveWorldCollision(a.x, a.z, ztx, ztz);
+        a.x = zRes[0]; a.z = zRes[1];
+        if (Math.abs(a.x - prevZx) > 0.005) a.dir = (a.x > prevZx) ? 1 : -1;
+        animalSheetFrame(a, dogZoomiesTex, 0, Math.floor(a.t / 0.105) % 4);
+      } else if (a.movingNow) {
         /* 跟隨移動：播走路表（meta 8fps loop，腳底 y=55 與待機表
            一致、貼地不浮）。速度跟上玩家（走 3.6 / 跑 5.58）再加
            追趕量，不會越跟越遠卡在橋上；玩家停下時小狗走到身後
@@ -15438,7 +16359,42 @@ function updateAnimals(dt, t) {
           hopY = Math.abs(Math.sin(a.t * 13)) * 0.07;
           mesh.rotation.z = Math.sin(a.t * 13) * 0.05;
         }
+      } else if (dogWantSleep) {
+        /* 陪主角坐下／打瞌睡，或夜晚沒有敵人靠近時，安心趴睡並冒出粗框像素 Zzz */
+        animalSheetFrame(a, dogSleepTex, 0, Math.floor(a.t / 0.42) % 4);
+        if (!a.zzzSpr) {
+          if (!window._sleepZzzTex) {
+            var dzc = document.createElement('canvas');
+            dzc.width = 24; dzc.height = 24;
+            var dzctx = dzc.getContext('2d');
+            dzctx.font = 'bold 18px "Silkscreen", monospace';
+            dzctx.textAlign = 'center'; dzctx.textBaseline = 'middle';
+            dzctx.lineWidth = 4; dzctx.strokeStyle = '#181426';
+            dzctx.strokeText('Z', 12, 13);
+            dzctx.fillStyle = '#eef6ff';
+            dzctx.fillText('Z', 12, 13);
+            var dzt = new THREE.CanvasTexture(dzc);
+            dzt.magFilter = THREE.NearestFilter; dzt.minFilter = THREE.NearestFilter;
+            dzt.colorSpace = THREE.SRGBColorSpace;
+            window._sleepZzzTex = dzt;
+          }
+          a.zzzSpr = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: window._sleepZzzTex, transparent: true, opacity: 1, depthTest: false
+          }));
+          a.zzzSpr.renderOrder = 23;
+          scene.add(a.zzzSpr);
+        }
+        var dzCyc = (a.t * 0.62) % 1;
+        a.zzzSpr.visible = true;
+        a.zzzSpr.position.set(
+          a.x + (a.dir > 0 ? 0.22 : -0.22) + Math.sin(a.t * 2.1) * 0.06,
+          a.y + 0.56 + dzCyc * 0.42,
+          a.z
+        );
+        a.zzzSpr.scale.setScalar(0.18 + dzCyc * 0.14);
+        a.zzzSpr.material.opacity = Math.min(1, Math.sin(dzCyc * Math.PI) * 1.1);
       } else if (dogSheetTex) {
+        if (a.zzzSpr) a.zzzSpr.visible = false;
         /* 站著不動：待機搖尾 loop（meta 6fps）。待機表原生頭朝左，
            面向要跟原本走路一致，所以 group 翻轉反號（見下方 scale）。 */
         animalSheetFrame(a, dogSheetTex, 0, Math.floor(a.t / 0.167) % 4);
@@ -15455,7 +16411,9 @@ function updateAnimals(dt, t) {
       /* 待機表與走路表原生都是頭朝左（只有一個方向）：播 sheet 時
          group 翻轉反號，往右走就水平鏡像成頭朝右、往左走用原圖；
          程式生成的備援樣子原生頭朝右，用 a.dir。 */
-      a.g.scale.x = (a.movingNow ? dogWalkTex : dogSheetTex) ? -a.dir : a.dir;
+      if (a.movingNow && a.zzzSpr) a.zzzSpr.visible = false;
+      /* 吠叫表原生頭朝右（用 a.dir）；待機／走路／睡覺／撒嬌跑圈原生頭朝左（反號 -a.dir） */
+      a.g.scale.x = isBarking ? a.dir : ((isZooming || (a.movingNow ? dogWalkTex : (dogWantSleep ? dogSleepTex : dogSheetTex))) ? -a.dir : a.dir);
       }
     } else if (a.kind === 'chicken') {
       a.g.visible = !isNightTime();
@@ -15496,9 +16454,100 @@ function updateAnimals(dt, t) {
       }
     } else if (a.kind === 'deer') {
       /* 2D 無規律漫遊：在鏡頭清楚看得到的河岸草地自由散步／小跑／停下吃草，
-         不再只固定來回 0.35 格；維持在同岸草地範圍、不走進河裡或樹後邊緣。 */
+         夜晚（19:15～05:00）進入溫柔睡覺模式：停止走動、呼吸起伏、頭頂冒出 Zzz */
       if (a.curZ === undefined) a.curZ = a.z;
       if (a.targetZ === undefined) a.targetZ = a.z;
+      var deerNight = typeof isNightTime === 'function' && isNightTime();
+      if (deerNight) {
+        /* 大鹿（deer1）原地先睡；小鹿（deer2）會先小步走過來靠在大鹿身邊再一起睡 */
+        var isLittleDeer = (typeof deer1 !== 'undefined' && a !== deer1);
+        if (isLittleDeer) {
+          var nestX = (deer1.curX !== undefined ? deer1.curX : deer1.x) + 0.68;
+          var nestZ = (deer1.curZ !== undefined ? deer1.curZ : deer1.z) + 0.16;
+          var ndx = nestX - a.curX, ndz = nestZ - a.curZ;
+          var ndist = Math.hypot(ndx, ndz);
+          if (ndist > 0.12) {
+            var nStep = Math.min(ndist, 1.05 * dt);
+            a.curX += (ndx / ndist) * nStep;
+            a.curZ += (ndz / ndist) * nStep;
+            if (Math.abs(ndx) > 0.03) a.dir = ndx > 0 ? 1 : -1;
+            a.movingNow = true;
+            if (a.zzzSpr) a.zzzSpr.visible = false;
+            var walkT = a.walkTex || a.idleTex;
+            if (walkT) {
+              animalSheetFrame(a, walkT, 0, Math.floor(a.t / 0.125) % 4);
+            } else {
+              animalNormalFrame(a);
+            }
+            mesh.scale.set(1, 1, 1);
+            mesh.rotation.z = 0;
+            a.x = a.curX; a.z = a.curZ;
+            a.g.position.set(a.curX, 0, a.curZ);
+            a.g.scale.x = walkT ? -a.dir : a.dir;
+            return;
+          }
+          a.dir = -1;   /* 小鹿靠在右邊、頭朝大鹿 */
+        } else {
+          a.dir = 1;    /* 大鹿面向小鹿一起窩著睡 */
+        }
+        a.movingNow = false;
+        if (!a.zzzSpr) {
+          if (!window._sleepZzzTex) {
+            var zc = document.createElement('canvas');
+            zc.width = 24; zc.height = 24;
+            var zctx = zc.getContext('2d');
+            zctx.font = 'bold 18px "Silkscreen", monospace';
+            zctx.textAlign = 'center'; zctx.textBaseline = 'middle';
+            zctx.lineWidth = 4; zctx.strokeStyle = '#181426';
+            zctx.strokeText('Z', 12, 13);
+            zctx.fillStyle = '#dcebff';
+            zctx.fillText('Z', 12, 13);
+            var zt = new THREE.CanvasTexture(zc);
+            zt.magFilter = THREE.NearestFilter; zt.minFilter = THREE.NearestFilter;
+            zt.colorSpace = THREE.SRGBColorSpace;
+            window._sleepZzzTex = zt;
+          }
+          a.zzzSpr = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: window._sleepZzzTex, transparent: true, opacity: 0.9, depthTest: false
+          }));
+          a.zzzSpr.scale.set(0.32, 0.32, 1);
+          a.zzzSpr.renderOrder = 22;
+          scene.add(a.zzzSpr);
+        }
+        var breath = Math.sin(a.t * 1.9 + a.homeX);
+        var sleepTex = a.sleepTex || a.idleTex;
+        if (sleepTex) {
+          var sFrame = a.sleepTex ? Math.floor(a.t / 0.38) % 4 : 0;
+          animalSheetFrame(a, sleepTex, 0, sFrame);
+        } else {
+          animalNormalFrame(a);
+        }
+        if (a.sleepTex) {
+          mesh.scale.set(1, 1, 1);
+          mesh.rotation.z = 0;
+        } else {
+          /* 待機圖尚未替換成睡姿圖前，用溫柔壓低蜷縮＋呼吸起伏模擬小睡 */
+          mesh.scale.set(1.04 + breath * 0.03, 0.72 - breath * 0.04, 1);
+          mesh.rotation.z = 0.04 * a.dir;
+        }
+        /* 大鹿與小鹿睡覺時統一飄出清楚的粗框白色像素 Zzz 氣泡 */
+        var zCycle = (a.t * 0.62 + Math.abs(a.homeX)) % 1;
+        a.zzzSpr.visible = true;
+        a.zzzSpr.position.set(
+          a.curX + (a.dir > 0 ? 0.22 : -0.22) + Math.sin(a.t * 2.2) * 0.07,
+          (a === deer1 ? 0.68 : 0.54) + zCycle * 0.44,
+          a.curZ
+        );
+        a.zzzSpr.scale.setScalar((a === deer1 ? 0.22 : 0.17) + zCycle * 0.14);
+        a.zzzSpr.material.opacity = Math.min(1, Math.sin(zCycle * Math.PI) * 1.12);
+        a.x = a.curX; a.z = a.curZ;
+        a.g.position.set(a.curX, 0, a.curZ);
+        a.g.scale.x = sleepTex ? -a.dir : a.dir;
+        return;
+      }
+      if (a.zzzSpr) a.zzzSpr.visible = false;
+      mesh.scale.set(1, 1, 1);
+      mesh.rotation.z = 0;
       if (a.movingNow) {
         var ddx = a.targetX - a.curX;
         var ddz = a.targetZ - a.curZ;
@@ -15559,6 +16608,8 @@ function updateAnimals(dt, t) {
       /* 程式生成的備援樣子原生頭朝右，用 a.dir；真圖原生頭朝左，反號 */
       a.g.scale.x = deerTex ? -a.dir : a.dir;
     }
+    if (a.kind === 'slime') updateMonsterHpBar(a, 3, false, 0.88);
+    else if (a.kind === 'mimic') updateMonsterHpBar(a, 8, true, 1.18);
   });
 }
 
@@ -15749,11 +16800,42 @@ function updateTreeFade(dt) {
       if (Math.abs(target - tree.opacity) < 0.005) tree.opacity = target;
       tree.mesh.material.opacity = tree.opacity;
       tree.mesh.material.alphaTest = 0.45 * tree.opacity;
+      /* 淡出時關閉 depthWrite 並調高 renderOrder，避免樹葉寫入深度緩衝把後方的掉落物、揮劍與格擋特效擋掉 */
+      var fading = tree.opacity < 0.99;
+      tree.mesh.material.depthWrite = !fading;
+      tree.mesh.renderOrder = fading ? 10 : 0;
+    }
+  }
+  /* 冒險者小屋遮擋淡化：主角走到小屋北側後面時整棟屋頂／牆面平滑淡出 */
+  if (window.hutOccluderMeshes && window.hutOccluderMeshes.length) {
+    if (typeof window.hutFadeAlpha !== 'number') window.hutFadeAlpha = 1;
+    var behindHut = (playerState.z < HUT.minZ + 0.15 && playerState.z > HUT.minZ - 3.2 &&
+                     playerState.x > HUT.minX - 1.1 && playerState.x < HUT.maxX + 1.1);
+    var hutTarget = behindHut ? 0.3 : 1;
+    if (window.hutFadeAlpha !== hutTarget) {
+      window.hutFadeAlpha += (hutTarget - window.hutFadeAlpha) * k;
+      if (Math.abs(hutTarget - window.hutFadeAlpha) < 0.005) window.hutFadeAlpha = hutTarget;
+      var hFading = window.hutFadeAlpha < 0.99;
+      for (var hm = 0; hm < window.hutOccluderMeshes.length; hm++) {
+        var hMesh = window.hutOccluderMeshes[hm];
+        hMesh.material.opacity = window.hutFadeAlpha;
+        hMesh.material.depthWrite = !hFading;
+        hMesh.renderOrder = hFading ? 10 : 0;
+      }
     }
   }
 }
 
-var clock = new THREE.Clock();
+/* 取代已棄用的 THREE.Clock，避免新版 Three.js 黃色警告且相容所有版本 */
+var clock = {
+  _last: performance.now(),
+  getDelta: function () {
+    var now = performance.now();
+    var dt = (now - this._last) / 1000;
+    this._last = now;
+    return dt;
+  }
+};
 var elapsed = 0;
 var framesRendered = 0;   /* 成功繪製幀數（startGame 第一幀看門狗用） */
 var focusVec = new THREE.Vector3();
@@ -16258,6 +17340,711 @@ function updateNightWildlife(dt, t) {
   }
 }
 initNightWildlife();
+/* ================= 夜晚偷襲敵人：加班哥布林（Overtime Goblin） =================
+   - 只在星光夜晚（isNightTime()）出沒；怕小屋營火（半徑 3.8 格安全區）
+   - 平常半透明鬼祟潛行，專挑玩家背對或夜釣時加速逼近
+   - 撲擊前 0.45 秒跳紅色「!」公平預警（可轉身揮劍或完美格擋）
+   - 5 HP、正面 -12 / 背刺 -15、擊敗掉 EXP +35 ＋ 濃縮黑咖啡豆 ＋ 機率強化纖維
+   - 測試捷徑：Console 輸入 testGoblin() 隨時召喚一隻測試 */
+var GOBLIN_VARIANTS = {
+  normal: { name: '加班哥布林', prefix: 'assets/goblin_', hp: 5, dmg: 12, backDmg: 15, dodge: 0.28, spd: 1.0, scale: 1.0, exp: 35, ranged: false, v: '3', dv: '2', dogv: '1' },
+  berry:  { name: '夜班藍莓哥布林', prefix: 'assets/goblin_berry_', hp: 4, dmg: 10, backDmg: 13, dodge: 0.45, spd: 1.22, scale: 0.96, exp: 40, ranged: false, v: '1', dv: '1', dogv: '1' },
+  chili:  { name: '爆肝赤紅哥布林', prefix: 'assets/goblin_chili_', hp: 6, dmg: 16, backDmg: 20, dodge: 0.18, spd: 0.94, scale: 1.08, exp: 45, ranged: false, v: '1', dv: '1', dogv: '1' },
+  archer: { name: '巡邏弓箭哥布林', prefix: 'assets/goblin_archer_', hp: 4, dmg: 10, backDmg: 12, dodge: 0.0, spd: 1.04, scale: 1.02, exp: 45, ranged: true, v: '1', dv: '1', dogv: '1' }
+};
+var GOBLIN_VARIANT_KEYS = ['normal', 'berry', 'chili', 'archer'];
+var goblinTex = {
+  normal: { sneak: null, attack: null, hurt: null, death: null, dodge: null },
+  berry:  { sneak: null, attack: null, hurt: null, death: null, dodge: null },
+  chili:  { sneak: null, attack: null, hurt: null, death: null, dodge: null },
+  archer: { sneak: null, attack: null, hurt: null, death: null, dodge: null }
+};
+var goblinWarnTex = null;
+var goblinArrowTex = null;
+var goblinArrows = [];
+var goblins = [];
+var goblinTestIdx = 0;
+function loadGoblinSheet(variant, key, url) {
+  var img = new Image();
+  img.onload = function () {
+    var t = new THREE.Texture(img);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.repeat.set(0.25, 1);
+    t.offset.set(0, 0);
+    t.needsUpdate = true;   /* 必須設為 true，Three.js 才會上傳貼圖到 GPU */
+    goblinTex[variant][key] = t;
+  };
+  img.src = url;
+}
+function makeWarnTex() {
+  var c = document.createElement('canvas');
+  c.width = 32; c.height = 36;
+  var ctx = c.getContext('2d');
+  ctx.font = 'bold 30px "Silkscreen", monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 6; ctx.strokeStyle = '#1f0606';
+  ctx.strokeText('!', 16, 19);
+  ctx.fillStyle = '#ff3b30';
+  ctx.fillText('!', 16, 19);
+  var t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function makeGoblinArrowTex() {
+  var c = document.createElement('canvas');
+  c.width = 24; c.height = 9;
+  var ctx = c.getContext('2d');
+  ctx.fillStyle = '#1a120c';
+  ctx.fillRect(0, 2, 24, 5);
+  /* 箭尾羽毛 */
+  ctx.fillStyle = '#f5ecd2';
+  ctx.fillRect(1, 1, 5, 2);
+  ctx.fillRect(1, 6, 5, 2);
+  /* 木箭身 */
+  ctx.fillStyle = '#9c6234';
+  ctx.fillRect(2, 3, 16, 3);
+  /* 亮面 */
+  ctx.fillStyle = '#c4834b';
+  ctx.fillRect(3, 3, 14, 1);
+  /* 金屬箭頭 */
+  ctx.fillStyle = '#d9e3f0';
+  ctx.fillRect(18, 2, 4, 5);
+  ctx.fillRect(21, 3, 2, 3);
+  var t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function spawnGoblinArrow(x, y, z, vx, vz, dmg) {
+  if (!goblinArrowTex) goblinArrowTex = makeGoblinArrowTex();
+  var mat = new THREE.MeshBasicMaterial({ map: goblinArrowTex, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide });
+  var mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.26), mat);
+  mesh.position.set(x, y, z);
+  mesh.rotation.y = Math.atan2(-vz, vx);
+  scene.add(mesh);
+  goblinArrows.push({ mesh: mesh, x: x, y: y, z: z, vx: vx, vz: vz, dmg: dmg || 10, life: 2.6 });
+}
+function updateGoblinArrows(dt) {
+  for (var i = goblinArrows.length - 1; i >= 0; i--) {
+    var ar = goblinArrows[i];
+    ar.life -= dt;
+    ar.x += ar.vx * dt;
+    ar.z += ar.vz * dt;
+    ar.mesh.position.set(ar.x, ar.y, ar.z);
+    var remove = ar.life <= 0 || Math.abs(ar.x) > 15.5 || Math.abs(ar.z) > 12;
+    /* 弓箭撞到小屋牆壁直接停下消失，不能穿牆射出或射進屋裡 */
+    if (!remove && ar.x >= HUT.minX - 0.1 && ar.x <= HUT.maxX + 0.1 &&
+        ar.z >= HUT.minZ - 0.1 && ar.z <= HUT.maxZ + 0.1) {
+      remove = true;
+    }
+    if (!remove && playerState.deadT < 0) {
+      var pd = Math.hypot(ar.x - playerState.x, ar.z - playerState.z);
+      if (pd < 0.62) {
+        if (playerState.blocking) {
+          var perf = elapsed - playerState.blockStartAt <= 0.2;
+          playerState.blockFlashT = 0.24; playerState.blockFlashGold = perf;
+          if (perf) { sfxPerfect(); playBlockFx(true); toast('完美格擋弓箭！', 1200); }
+          else {
+            playerState.guard = Math.max(0, playerState.guard - 0.22);
+            playerState.guardRegenDelay = 0.9;
+            sfxBlock(); playBlockFx(false);
+            if (playerState.guard <= 0.001) guardBreak(ar.x, ar.z);
+          }
+        } else {
+          hurtPlayer(ar.x, ar.z, '巡邏弓箭哥布林', ar.dmg);
+        }
+        remove = true;
+      }
+    }
+    if (remove) {
+      scene.remove(ar.mesh);
+      ar.mesh.geometry.dispose();
+      ar.mesh.material.dispose();
+      goblinArrows.splice(i, 1);
+    }
+  }
+}
+function initGoblins() {
+  GOBLIN_VARIANT_KEYS.forEach(function (vk) {
+    var cfg = GOBLIN_VARIANTS[vk];
+    loadGoblinSheet(vk, 'sneak',  cfg.prefix + 'sneak.png?v='  + cfg.v);
+    loadGoblinSheet(vk, 'attack', cfg.prefix + 'attack.png?v=' + cfg.v);
+    loadGoblinSheet(vk, 'hurt',   cfg.prefix + 'hurt.png?v='   + cfg.v);
+    loadGoblinSheet(vk, 'death',  cfg.prefix + 'death.png?v='  + cfg.dv);
+    if (!cfg.ranged) loadGoblinSheet(vk, 'dodge', cfg.prefix + 'dodge.png?v=' + cfg.dogv);
+  });
+  goblinWarnTex = makeWarnTex();
+  var spots = [{ x: 8.6, z: 2.8 }, { x: -9.8, z: 5.4 }, { x: 9.8, z: -2.2 }];
+  spots.forEach(function (sp, idx) {
+    var mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.25, side: THREE.DoubleSide });
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.12), mat);
+    mesh.position.set(0, 0.56, 0);
+    var g = new THREE.Group();
+    g.add(mesh);
+    g.visible = false;
+    g.userData.mesh = mesh;
+    scene.add(g);
+    var warnSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: goblinWarnTex, transparent: true, depthTest: false }));
+    warnSpr.scale.set(0.45, 0.50, 1);
+    warnSpr.renderOrder = 22;
+    warnSpr.visible = false;
+    scene.add(warnSpr);
+    var initVar = idx === 0 ? 'normal' : idx === 1 ? 'berry' : 'archer';
+    goblins.push({
+      g: g, kind: 'goblin', variant: initVar, warnSpr: warnSpr,
+      homeX: sp.x, homeZ: sp.z, x: sp.x, z: sp.z,
+      vx: 0, vz: 0, dir: -1, t: idx * 1.3,
+      hp: GOBLIN_VARIANTS[initVar].hp, maxHp: GOBLIN_VARIANTS[initVar].hp,
+      state: 'gone', stateT: 0, attackCd: 1.5,
+      warnT: 0, hitDone: false, respawnT: 0, forced: false
+    });
+  });
+}
+function spawnGoblin(gb, tx, tz, forced, variant) {
+  var vk = variant && GOBLIN_VARIANTS[variant] ? variant : GOBLIN_VARIANT_KEYS[Math.floor(Math.random() * GOBLIN_VARIANT_KEYS.length)];
+  var cfg = GOBLIN_VARIANTS[vk];
+  gb.variant = vk;
+  gb.x = tx; gb.z = tz; gb.vx = 0; gb.vz = 0;
+  gb.hp = cfg.hp; gb.maxHp = cfg.hp;
+  gb.state = 'sneak'; gb.stateT = 0;
+  gb.attackCd = 1.1; gb.warnT = 0; gb.hitDone = false;
+  gb.forced = !!forced;
+  gb.g.visible = true;
+  gb.g.scale.set(gb.dir * cfg.scale, cfg.scale, 1);
+  setGoblinFrame(gb, 'sneak', 0);
+  if (gb.hpBar) gb.hpBar.lastHp = -1;
+}
+function clampGoblin(gb) {
+  var p = resolveSolidRects(gb.x, gb.z, 0.85);
+  gb.x = Math.max(-13.8, Math.min(13.8, p[0]));
+  gb.z = Math.max(-10.2, Math.min(9.8, p[1]));
+  /* 明確把哥布林推出小屋範圍，絕不卡進或走進屋子裡 */
+  if (gb.x > HUT.minX - 0.45 && gb.x < HUT.maxX + 0.45 &&
+      gb.z > HUT.minZ - 0.45 && gb.z < HUT.maxZ + 0.45) {
+    var dL = Math.abs(gb.x - (HUT.minX - 0.45)), dR = Math.abs((HUT.maxX + 0.45) - gb.x);
+    var dT = Math.abs(gb.z - (HUT.minZ - 0.45)), dB = Math.abs((HUT.maxZ + 0.45) - gb.z);
+    var dm = Math.min(dL, dR, dT, dB);
+    if (dm === dL) gb.x = HUT.minX - 0.45;
+    else if (dm === dR) gb.x = HUT.maxX + 0.45;
+    else if (dm === dT) gb.z = HUT.minZ - 0.45;
+    else gb.z = HUT.maxZ + 0.45;
+  }
+  var onBridgeLane = Math.abs(gb.z) <= BRIDGE_W / 2 - 0.14;
+  if (!onBridgeLane && Math.abs(gb.x) < 3.4) gb.x = playerState.x < 0 ? -3.4 : 3.4;
+  else if (onBridgeLane && Math.abs(gb.x) < 3.4) gb.z = Math.max(-0.9, Math.min(0.9, gb.z));
+  /* 小屋營火安全區（半徑 2.55 格：保護小屋與烤魚營火，但不再擋住橋西頭） */
+  var campX = -6.4, campZ = -1.85;
+  var cdx = gb.x - campX, cdz = gb.z - campZ, cd = Math.hypot(cdx, cdz);
+  if (cd < 2.55 && cd > 0.01) {
+    gb.x = campX + cdx / cd * 2.55;
+    gb.z = campZ + cdz / cd * 2.55;
+  }
+}
+function setGoblinFrame(gb, key, frame) {
+  var vk = gb.variant || 'normal';
+  var bank = goblinTex[vk] || goblinTex.normal;
+  var tex = bank[key] || goblinTex.normal[key];
+  var mesh = gb.g.userData.mesh;
+  if (!tex || !mesh) return;
+  if (mesh.material.map !== tex) {
+    mesh.material.map = tex;
+    mesh.material.needsUpdate = true;
+  }
+  tex.offset.x = (frame % 4) * 0.25;
+}
+function hitGoblins(range, playerElev, charged) {
+  goblins.forEach(function (gb) {
+    if (gb.state === 'gone' || gb.state === 'death' || gb.state === 'dodge') return;
+    var dx = gb.x - playerState.x, dz = gb.z - playerState.z;
+    var dist = Math.hypot(dx, dz);
+    if (dist >= range) return;
+    var gy = groundHeightAt(gb.x, gb.z);
+    if (Math.abs(playerElev - gy) > 0.25 && !playerState.attackJump) return;
+    var cfg = GOBLIN_VARIANTS[gb.variant || 'normal'] || GOBLIN_VARIANTS.normal;
+    var behind = (playerState.x - gb.x) * gb.dir < -0.45 * dist;
+    var stunned = gb.state === 'stunned';
+    var crit = behind || stunned;
+    /* 正面普通攻擊依種類機率靈活往後跳開閃躲（背刺、暈眩與蓄力重擊無法閃躲） */
+    if (!crit && !charged && Math.random() < cfg.dodge) {
+      gb.state = 'dodge';
+      gb.stateT = 0;
+      gb.warnSpr.visible = false;
+      gb.g.userData.mesh.material.opacity = 1;
+      gb.vx = (dx >= 0 ? 1 : -1) * 3.6;
+      gb.vz = (dz / (dist || 1)) * 2.0;
+      setGoblinFrame(gb, 'dodge', 0);
+      spawnDamagePop(gb.x, gy + 1.18, gb.z, 'MISS!', '#d8f2ff');
+      tone(520, 880, 0.1, 'sine', 0.06, 0);
+      return;
+    }
+    var dmg = charged ? 3 : crit ? 2 : 1;
+    gb.hp -= dmg;
+    spawnDamagePop(gb.x, gy + 1.18, gb.z, '-' + dmg, crit || charged ? '#ffd94d' : '#fff0d0');
+    var knock = charged ? 3.8 : 2.6;
+    gb.vx = (dx >= 0 ? 1 : -1) * knock;
+    gb.vz = (dz / (dist || 1)) * knock * 0.6;
+    gb.warnSpr.visible = false;
+    gb.g.userData.mesh.material.opacity = 1;
+    if (gb.hp <= 0) {
+      gb.state = 'death';
+      gb.stateT = 0;
+      gb.respawnT = 18;
+      /* 不要在這裡清掉 gb.forced，否則白天 testGoblin() 擊敗時下一幀就被強制隱藏，看不到死亡動畫 */
+      gb.warnSpr.visible = false;
+      if (gb.hpBar) gb.hpBar.spr.visible = false;
+      setGoblinFrame(gb, 'death', 0);
+      sfxSlimeDeath();
+      if (typeof gainExp === 'function') gainExp(cfg.exp);
+      /* 彈出真實地上掉落物（使用正確的 fishing_data ID，走近自動撿取進背包） */
+      var gDrops = [{ kind: 'bait', id: 'bait_espresso_beans' }];
+      if (Math.random() < 0.5) gDrops.push({ kind: 'material', id: 'mat_fiber' });
+      if (gb.variant === 'chili' && Math.random() < 0.45) {
+        gDrops.push({ kind: 'material', id: 'mat_heat_ore' });
+      } else if ((gb.variant === 'berry' || gb.variant === 'archer') && Math.random() < 0.4) {
+        gDrops.push({ kind: 'bait', id: 'bait_moldy_bread' });
+      }
+      gDrops.forEach(function (drop, di) {
+        spawnGroundDrop(drop.kind, drop.id, gb.x, gb.z,
+          { delay: di * 0.09, popH: 0.85, scatter: 0.9, fallDur: 0.52 });
+      });
+      toast('擊敗' + cfg.name + '！EXP +' + cfg.exp + '，戰利品掉在地上了，快去撿！', 2600);
+    } else {
+      gb.state = 'hurt';
+      gb.stateT = 0;
+      gb.attackCd = 0.85;
+      tone(320, 140, 0.11, 'triangle', 0.09, 0);
+    }
+  });
+}
+function pickGoblinSpawnPos() {
+  for (var tries = 0; tries < 36; tries++) {
+    var side = Math.random() < 0.5 ? -1 : 1;
+    var x = side * (4.4 + Math.random() * 8.4);
+    var z = -6.8 + Math.random() * 14.8;
+    /* 避開小屋本體與周圍（絕不生成在屋子裡面） */
+    if (x > HUT.minX - 0.9 && x < HUT.maxX + 0.9 && z > HUT.minZ - 0.9 && z < HUT.maxZ + 0.9) continue;
+    /* 避開高地石壁洞口區塊 */
+    if (x > PLATEAU.minX - 0.6 && x < PLATEAU.maxX + 0.6 && z > PLATEAU.minZ - 0.6 && z < PLATEAU.maxZ + 0.6) continue;
+    /* 避開小屋營火安全區（半徑 3.2） */
+    if (Math.hypot(x - (-6.4), z - (-1.85)) < 3.2) continue;
+    /* 避開直接刷在玩家臉上（距離至少 4.4 格） */
+    if (Math.hypot(x - playerState.x, z - playerState.z) < 4.4) continue;
+    /* 避開其他活著的哥布林（彼此距離至少 2.4 格） */
+    var crowd = false;
+    for (var i = 0; i < goblins.length; i++) {
+      var o = goblins[i];
+      if (o.state !== 'gone' && Math.hypot(x - o.x, z - o.z) < 2.4) { crowd = true; break; }
+    }
+    if (crowd) continue;
+    var p = resolveSolidRects(x, z, 0.85);
+    return { x: Math.max(-13.2, Math.min(13.2, p[0])), z: Math.max(-9.2, Math.min(9.0, p[1])) };
+  }
+  return { x: Math.random() < 0.5 ? 9.2 : -9.6, z: -2.0 + Math.random() * 8.0 };
+}
+var goblinNightWarned = false;
+var goblinRaidTonight = null;
+var goblinQuietNotified = false;
+function updateGoblins(dt, t) {
+  updateGoblinArrows(dt);
+  var isNight = typeof isNightTime === 'function' && isNightTime();
+  if (!isNight) {
+    goblinNightWarned = false;
+    goblinRaidTonight = null;
+    goblinQuietNotified = false;
+  } else if (goblinRaidTonight === null) {
+    /* 不是每晚都會出現哥布林：約 55% 機率偷襲夜，45% 機率平靜星夜 */
+    goblinRaidTonight = Math.random() < 0.55;
+  }
+  goblins.forEach(function (gb) {
+    gb.t += dt;
+    gb.attackCd = Math.max(0, gb.attackCd - dt);
+    if (gb.state === 'gone') {
+      gb.g.visible = false;
+      gb.warnSpr.visible = false;
+      if (gb.hpBar) gb.hpBar.spr.visible = false;
+      if (isNight) {
+        if (!goblinRaidTonight) {
+          if (!goblinQuietNotified && typeof gameStarted !== 'undefined' && gameStarted) {
+            goblinQuietNotified = true;
+            toast('🌙 今晚月色很安靜，可以安心夜釣～', 3400);
+          }
+          return;
+        }
+        gb.respawnT -= dt;
+        if (gb.respawnT <= 0) {
+          var spPos = pickGoblinSpawnPos();
+          spawnGoblin(gb, spPos.x, spPos.z, false);
+          gb.respawnT = 10 + Math.random() * 10;
+          if (!goblinNightWarned && typeof gameStarted !== 'undefined' && gameStarted) {
+            goblinNightWarned = true;
+            toast('🌙 天黑了！哥布林開始在河岸與橋邊偷襲（小心背刺與遠程弓箭，舉盾可格擋；小屋營火旁最安全）', 4200);
+          }
+        }
+      }
+      return;
+    }
+    /* 天亮後自動溜走（死亡倒地播放中不中斷） */
+    if (!isNight && !gb.forced && gb.state !== 'death') {
+      gb.state = 'gone'; gb.respawnT = 2 + Math.random() * 6;
+      gb.g.visible = false; gb.warnSpr.visible = false;
+      if (gb.hpBar) gb.hpBar.spr.visible = false;
+      return;
+    }
+    var cfg = GOBLIN_VARIANTS[gb.variant || 'normal'] || GOBLIN_VARIANTS.normal;
+    var mesh = gb.g.userData.mesh;
+    var pdx = playerState.x - gb.x, pdz = playerState.z - gb.z;
+    var pDist = Math.hypot(pdx, pdz) || 0.001;
+    var facingPlayer = playerState.facing || 1;
+    var playerBackTurned = (gb.x - playerState.x) * facingPlayer < 0;
+    var playerBusy = typeof fishingActive === 'function' && fishingActive();
+    var sneakBoost = (playerBackTurned || playerBusy) ? 1.45 : 1.0;
+
+    gb.x += gb.vx * dt; gb.z += gb.vz * dt;
+    gb.vx *= Math.pow(0.08, dt); gb.vz *= Math.pow(0.08, dt);
+    clampGoblin(gb);
+
+    if (gb.state === 'sneak') {
+      setGoblinFrame(gb, 'sneak', Math.floor(gb.t * (playerBackTurned ? 8.5 : 5.5)) % 4);
+      /* 取消隱匿半透明：任何距離都 100% 清晰顯示可愛本尊 */
+      mesh.material.opacity = 1;
+      if (cfg.ranged) {
+        if (playerState.deadT < 0 && pDist < 8.6) {
+          gb.dir = pdx >= 0 ? 1 : -1;
+          if (pDist < 2.9) {
+            /* 距離太近時往後拉開射擊距離 */
+            var retSpd = 1.25 * cfg.spd;
+            gb.x -= pdx / pDist * retSpd * dt;
+            gb.z -= pdz / pDist * retSpd * dt;
+            clampGoblin(gb);
+          } else if (pDist > 5.8) {
+            var appSpd = 1.15 * cfg.spd;
+            gb.x += pdx / pDist * appSpd * dt;
+            gb.z += pdz / pDist * appSpd * dt;
+            clampGoblin(gb);
+          }
+          if (pDist >= 2.2 && pDist <= 6.8 && gb.attackCd <= 0) {
+            gb.state = 'windup';
+            gb.warnT = 0.62;
+            gb.dir = pdx >= 0 ? 1 : -1;
+            tone(580, 820, 0.08, 'triangle', 0.05, 0);
+          }
+        }
+      } else if (playerState.deadT < 0 && pDist < 6.8) {
+        if (pDist < 1.6 && gb.attackCd <= 0) {
+          gb.state = 'windup';
+          gb.warnT = 0.45;
+          gb.dir = pdx >= 0 ? 1 : -1;
+          mesh.material.opacity = 1;
+          tone(680, 920, 0.08, 'triangle', 0.06, 0);
+        } else {
+          var spd = 1.15 * sneakBoost * cfg.spd;
+          var step = Math.min(pDist - 1.1, spd * dt);
+          if (step > 0) {
+            gb.x += pdx / pDist * step;
+            gb.z += pdz / pDist * step;
+            gb.dir = pdx >= 0 ? 1 : -1;
+            clampGoblin(gb);
+          }
+        }
+      }
+      gb.warnSpr.visible = false;
+    } else if (gb.state === 'windup') {
+      setGoblinFrame(gb, 'attack', cfg.ranged && gb.warnT < 0.34 ? 1 : 0);
+      mesh.material.opacity = 1;
+      gb.warnT -= dt;
+      gb.warnSpr.visible = true;
+      gb.warnSpr.position.set(gb.x, groundHeightAt(gb.x, gb.z) + 1.48, gb.z);
+      if (gb.warnT <= 0) {
+        gb.state = 'attack';
+        gb.stateT = 0;
+        gb.hitDone = false;
+        gb.warnSpr.visible = false;
+        if (cfg.ranged) {
+          gb.dir = pdx >= 0 ? 1 : -1;
+        } else {
+          gb.vx = pdx / pDist * 4.1;
+          gb.vz = pdz / pDist * 4.1;
+          sfxSlimeAttack();
+        }
+      }
+    } else if (gb.state === 'attack') {
+      gb.stateT += dt;
+      mesh.material.opacity = 1;
+      if (cfg.ranged) {
+        setGoblinFrame(gb, 'attack', gb.stateT < 0.2 ? 2 : 3);
+        if (!gb.hitDone) {
+          gb.hitDone = true;
+          var asp = 6.2;
+          var adx = pdx / pDist, adz = pdz / pDist;
+          spawnGoblinArrow(gb.x + adx * 0.35, groundHeightAt(gb.x, gb.z) + 0.56, gb.z + adz * 0.35, adx * asp, adz * asp, cfg.dmg);
+          tone(460, 190, 0.14, 'triangle', 0.08, 0);
+        }
+        if (gb.stateT >= 0.48 && gb.state === 'attack') {
+          gb.state = 'sneak';
+          gb.attackCd = 1.9 + Math.random() * 0.9;
+        }
+      } else {
+        setGoblinFrame(gb, 'attack', Math.min(3, Math.floor(gb.stateT * 8)));
+        if (!gb.hitDone && gb.stateT >= 0.16) {
+          gb.hitDone = true;
+          if (pDist < 1.35) {
+            if (playerState.blocking) {
+              var perf = elapsed - playerState.blockStartAt <= 0.2;
+              playerState.blockFlashT = 0.28; playerState.blockFlashGold = perf;
+              if (perf) {
+                gb.state = 'stunned'; gb.stateT = 1.8;
+                gb.vx = -pdx / pDist * 2.2;
+                sfxPerfect(); playBlockFx(true);
+                toast('完美格擋！' + cfg.name + '暈眩，反擊！', 1800);
+              } else {
+                playerState.guard = Math.max(0, playerState.guard - 1 / 3);
+                playerState.guardRegenDelay = 0.9;
+                gb.vx = -pdx / pDist * 2.4;
+                sfxBlock(); playBlockFx(false);
+                if (playerState.guard <= 0.001) guardBreak(gb.x, gb.z);
+              }
+            } else {
+              var dmg = playerBackTurned ? cfg.backDmg : cfg.dmg;
+              hurtPlayer(gb.x, gb.z, cfg.name, dmg);
+              if (playerBackTurned) toast('被' + cfg.name + '偷襲背刺了！', 1400);
+            }
+          }
+        }
+        if (gb.stateT >= 0.5 && gb.state === 'attack') {
+          gb.state = 'sneak';
+          gb.attackCd = 1.35 + Math.random() * 0.9;
+        }
+      }
+    } else if (gb.state === 'dodge') {
+      gb.stateT += dt;
+      mesh.material.opacity = 1;
+      setGoblinFrame(gb, 'dodge', Math.min(3, Math.floor(gb.stateT * 7.5)));
+      if (gb.stateT >= 0.55) { gb.state = 'sneak'; gb.attackCd = 0.65; }
+    } else if (gb.state === 'hurt') {
+      gb.stateT += dt;
+      setGoblinFrame(gb, 'hurt', Math.min(3, Math.floor(gb.stateT * 8)));
+      if (gb.stateT >= 0.48) { gb.state = 'sneak'; }
+    } else if (gb.state === 'stunned') {
+      gb.stateT -= dt;
+      setGoblinFrame(gb, 'hurt', 2);
+      if (gb.stateT <= 0) { gb.state = 'sneak'; gb.attackCd = 0.8; }
+    } else if (gb.state === 'death') {
+      /* 播放往前撲倒動畫（4 格約 0.6s），停留趴睡 1.1s 後柔柔淡出 */
+      gb.stateT += dt;
+      setGoblinFrame(gb, 'death', Math.min(3, Math.floor(gb.stateT * 6.5)));
+      if (gb.stateT > 1.7) {
+        mesh.material.opacity = Math.max(0, 1 - (gb.stateT - 1.7) / 0.6);
+      } else {
+        mesh.material.opacity = 1;
+      }
+      if (gb.stateT >= 2.3) {
+        gb.state = 'gone';
+        gb.forced = false;
+        gb.g.visible = false;
+        mesh.material.opacity = 1;
+        if (gb.hpBar) gb.hpBar.spr.visible = false;
+        return;
+      }
+    }
+    var gy = groundHeightAt(gb.x, gb.z);
+    gb.g.position.set(gb.x, gy, gb.z);
+    gb.g.scale.set(cfg.scale, cfg.scale, 1);
+    gb.g.lookAt(camera.position.x, gy, camera.position.z);
+    mesh.quaternion.identity();
+    mesh.scale.x = gb.dir;
+    updateMonsterHpBar(gb, gb.maxHp || cfg.hp, gb.state !== 'gone' && gb.state !== 'death', 1.24 * cfg.scale);
+  });
+}
+initGoblins();
+/* 主角坐下休息：按 Z 鍵切換坐下／起身，也支援 Console 呼叫 toggleSit() */
+window.startBoneFetch = function (boneSp) {
+  if (typeof dog === 'undefined' || !dog) return;
+  if (!window._boneFetch) {
+    var bc = document.createElement('canvas');
+    bc.width = 24; bc.height = 16;
+    var bctx = bc.getContext('2d');
+    bctx.fillStyle = '#1a120c';
+    bctx.fillRect(2, 2, 5, 12); bctx.fillRect(17, 2, 5, 12); bctx.fillRect(5, 5, 14, 6);
+    bctx.fillStyle = '#f5eedc';
+    bctx.fillRect(3, 3, 3, 4); bctx.fillRect(3, 9, 3, 4);
+    bctx.fillRect(18, 3, 3, 4); bctx.fillRect(18, 9, 3, 4);
+    bctx.fillRect(5, 6, 14, 4);
+    bctx.fillStyle = '#d8ccb0';
+    bctx.fillRect(6, 9, 12, 1);
+    var bt = new THREE.CanvasTexture(bc);
+    bt.magFilter = THREE.NearestFilter; bt.minFilter = THREE.NearestFilter;
+    bt.colorSpace = THREE.SRGBColorSpace;
+    var bm = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.46, 0.32),
+      new THREE.MeshBasicMaterial({ map: bt, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide })
+    );
+    bm.renderOrder = 20;
+    bm.visible = false;
+    scene.add(bm);
+    window._boneFetch = { mesh: bm, phase: 'idle', t: 0, dur: 0.65, sx: 0, sz: 0, tx: 0, tz: 0, x: 0, y: 0, z: 0 };
+  }
+  var bf = window._boneFetch;
+  if (boneSp && boneSp.frames && boneSp.frames[0]) {
+    var f0 = boneSp.frames[0];
+    if (typeof f0 === 'string') {
+      var bimg = new Image();
+      bimg.onload = function () {
+        /* 加上 1px 深咖啡黑粗外框 #1a120c，讓骨頭在草地、沙地與小狗嘴邊都超清楚 */
+        var cw = bimg.naturalWidth + 2, ch = bimg.naturalHeight + 2;
+        var oc = document.createElement('canvas');
+        oc.width = cw; oc.height = ch;
+        var octx = oc.getContext('2d');
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(bimg, 1, 1);
+        var id = octx.getImageData(0, 0, cw, ch);
+        var d = id.data;
+        var solid = new Uint8Array(cw * ch);
+        for (var i = 0; i < cw * ch; i++) solid[i] = d[i * 4 + 3] > 128 ? 1 : 0;
+        for (var y = 0; y < ch; y++) {
+          for (var x = 0; x < cw; x++) {
+            var idx = y * cw + x;
+            if (solid[idx]) continue;
+            var hit = (x > 0 && solid[idx - 1]) || (x < cw - 1 && solid[idx + 1]) ||
+                      (y > 0 && solid[idx - cw]) || (y < ch - 1 && solid[idx + cw]);
+            if (hit) {
+              d[idx * 4] = 26; d[idx * 4 + 1] = 18; d[idx * 4 + 2] = 12; d[idx * 4 + 3] = 255;
+            }
+          }
+        }
+        octx.putImageData(id, 0, 0);
+        var btex = new THREE.CanvasTexture(oc);
+        btex.magFilter = THREE.NearestFilter; btex.minFilter = THREE.NearestFilter;
+        btex.colorSpace = THREE.SRGBColorSpace;
+        btex.needsUpdate = true;
+        bf.mesh.material.map = btex;
+        bf.mesh.material.needsUpdate = true;
+      };
+      bimg.src = f0;
+    } else if (f0.width && f0.height) {
+      var tex = new THREE.CanvasTexture(f0);
+      tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      bf.mesh.material.map = tex;
+      bf.mesh.material.needsUpdate = true;
+    }
+  }
+  /* 依主角面向往前丟約 3.4 格；確保落在可行走地面／橋面上，不會丟進河裡或屋子 */
+  var dir = playerState.dir || 'E';
+  var vx = dir === 'E' ? 1 : dir === 'W' ? -1 : 0;
+  var vz = dir === 'S' ? 1 : dir === 'N' ? -1 : 0;
+  if (vx === 0 && vz === 0) vx = 1;
+  var tx = playerState.x + vx * 3.4, tz = playerState.z + vz * 2.8;
+  /* 若落點在水面且不在橋上，改往同側草地丟 */
+  if (Math.abs(tx) < 3.55 && Math.abs(tz) > BRIDGE_W / 2 - 0.35) {
+    tx = playerState.x < 0 ? -4.8 : 4.8;
+  }
+  var res = resolveSolidRects(tx, tz, 0.5);
+  tx = Math.max(-12.5, Math.min(12.5, res[0]));
+  tz = Math.max(-8.5, Math.min(8.5, res[1]));
+  if (tx > HUT.minX - 0.6 && tx < HUT.maxX + 0.6 && tz > HUT.minZ - 0.6 && tz < HUT.maxZ + 0.6) {
+    tx = HUT.maxX + 1.0;
+  }
+  bf.sx = playerState.x; bf.sz = playerState.z;
+  bf.tx = tx; bf.tz = tz;
+  bf.x = bf.sx; bf.z = bf.sz;
+  bf.t = 0; bf.dur = 0.62;
+  bf.phase = 'fly';
+  bf.mesh.scale.set(1, 1, 1);
+  bf.mesh.rotation.z = 0;
+  bf.mesh.visible = true;
+  tone(480, 760, 0.14, 'sine', 0.07, 0);
+  toast('丟出骨頭囉！小狗衝去撿回來～', 1800);
+};
+window.testBoneFetch = function () {
+  if (!gameStarted) { console.log('請先進入遊戲再呼叫 testBoneFetch()'); return; }
+  var sp = null;
+  if (typeof FISH_ITEMS !== 'undefined') FISH_ITEMS.forEach(function (it) { if (it.action === 'feedDog') sp = it; });
+  window.startBoneFetch(sp);
+};
+window.startPuppyZoomies = function (dur) {
+  if (typeof dog === 'undefined' || !dog) return;
+  dog.zoomiesT = typeof dur === 'number' ? dur : 3.4;
+  dog.zoomiesAngle = Math.atan2(dog.z - playerState.z, dog.x - playerState.x);
+};
+window.testPuppyZoomies = function () {
+  if (!gameStarted) { console.log('請先進入遊戲再呼叫 testPuppyZoomies()'); return; }
+  window.startPuppyZoomies(3.6);
+  toast('小狗超開心繞著你跑圈圈！', 1800);
+};
+window.toggleSit = function () {
+  if (!gameStarted || playerState.deadT >= 0 || playerState.hurtT > 0 || playerState.guardBreakT > 0 ||
+      playerState.petT >= 0 || playerState.grillT >= 0 || fishingActive() || playerState.jumpT >= 0) return;
+  if (typeof playerState.sitT === 'number' && playerState.sitT >= 0) {
+    playerState.sitT = -1;
+  } else {
+    playerState.sitT = 0;
+    playerState.sitHpAcc = 0;
+    playerState.sitMpAcc = 0;
+    toast('坐下休息中…（HP／MP 慢慢回復，移動或再按 Z 起身）', 2200);
+  }
+};
+window.addEventListener('keydown', function (e) {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.key === 'z' || e.key === 'Z') window.toggleSit();
+  if ((e.key === 'b' || e.key === 'B') && typeof gameStarted !== 'undefined' && gameStarted &&
+      playerState.deadT < 0 && playerState.hurtT <= 0 && playerState.grillT < 0 && !fishingActive()) {
+    window.tryThrowBone();
+  }
+  if ((e.key === 'c' || e.key === 'C' || e.key === 'ArrowDown') && fishing.state === 'reeling') {
+    initAudio();
+    triggerFishingYank();
+  }
+});
+window.tryThrowBone = function () {
+  if (typeof gameStarted === 'undefined' || !gameStarted) return;
+  if (playerState.deadT >= 0 || playerState.hurtT > 0 || playerState.grillT >= 0 || fishingActive()) return;
+  var boneSp = null;
+  if (typeof FISH_ITEMS !== 'undefined') FISH_ITEMS.forEach(function (it) { if (it.action === 'feedDog') boneSp = it; });
+  if (!boneSp) return;
+  var hasBone = ((typeof itemStock !== 'undefined' && (itemStock[boneSp.id] || 0) > 0) ||
+                 (typeof itemCodex !== 'undefined' && (itemCodex[boneSp.id] || 0) > 0));
+  if (!hasBone) {
+    toast('還沒釣到骨頭喔！去河邊釣一根就能按 B 跟小狗玩你丟我撿～', 2200);
+  } else if (window._boneFetch && window._boneFetch.phase !== 'idle') {
+    toast('小狗還在撿骨頭呢，等牠叼回來！', 1600);
+  } else {
+    initAudio();
+    window.startBoneFetch(boneSp);
+  }
+};
+/* 綁定下方快捷動作槽（坐下 / 摸狗 / 丟骨頭） */
+(function bindActionSlots() {
+  var sitBtn = document.getElementById('sitSlot');
+  var petBtn = document.getElementById('petSlot');
+  var boneBtn = document.getElementById('boneSlot');
+  if (sitBtn) sitBtn.addEventListener('click', function () { initAudio(); window.toggleSit(); sitBtn.blur(); });
+  if (petBtn) petBtn.addEventListener('click', function () {
+    initAudio();
+    if (typeof dog === 'undefined' || !dog) return;
+    if (Math.hypot(dog.x - playerState.x, dog.z - playerState.z) > 1.85) {
+      toast('先靠近小狗才能撫摸牠喔！', 1800);
+    } else if (typeof startPet === 'function') {
+      startPet();
+    }
+    petBtn.blur();
+  });
+  if (boneBtn) boneBtn.addEventListener('click', function () { window.tryThrowBone(); boneBtn.blur(); });
+})();
+/* 測試捷徑：Console 輸入 testGoblin() 輪流召喚不同種類的哥布林（normal/berry/chili） */
+window.testGoblin = function (variant) {
+  if (!gameStarted) { console.log('請先進入遊戲再呼叫 testGoblin()'); return; }
+  var gb = goblins[0];
+  if (!gb) return;
+  var vk = variant && GOBLIN_VARIANTS[variant] ? variant : GOBLIN_VARIANT_KEYS[goblinTestIdx % GOBLIN_VARIANT_KEYS.length];
+  goblinTestIdx++;
+  spawnGoblin(gb, playerState.x + (playerState.facing || 1) * 2.4, playerState.z, true, vk);
+  toast(GOBLIN_VARIANTS[vk].name + '出現了！（測試模式）', 1800);
+};
 var timeBtnEl = document.getElementById('timeBtn');
 if (timeBtnEl) {
   timeBtnEl.addEventListener('click', function () {
@@ -16273,6 +18060,127 @@ if (timeBtnEl) {
   });
 }
 applyDayNightVisuals();
+/* ===== 主角身上的陽光光束（HD-2D 斜射光柱＋隨晝夜變換） ===== */
+var heroSunBeamGroup = null;
+var heroSunBeams = [];
+var heroSunPool = null;
+function initHeroSunBeams() {
+  var c = document.createElement('canvas');
+  c.width = 64; c.height = 192;
+  var cx = c.getContext('2d');
+  /* 橫向柔邊、縱向從上方亮起漸隱到腳邊 */
+  for (var y = 0; y < c.height; y++) {
+    var vy = y / (c.height - 1);
+    var vFade = Math.sin(Math.min(1, vy * 1.15) * Math.PI) * (1 - vy * 0.45);
+    var g = cx.createLinearGradient(0, y, c.width, y);
+    g.addColorStop(0.00, 'rgba(255,244,205,0)');
+    g.addColorStop(0.28, 'rgba(255,242,196,' + (vFade * 0.35).toFixed(3) + ')');
+    g.addColorStop(0.50, 'rgba(255,250,224,' + (vFade * 0.92).toFixed(3) + ')');
+    g.addColorStop(0.72, 'rgba(255,242,196,' + (vFade * 0.35).toFixed(3) + ')');
+    g.addColorStop(1.00, 'rgba(255,244,205,0)');
+    cx.fillStyle = g;
+    cx.fillRect(0, y, c.width, 1);
+  }
+  var beamTex = new THREE.CanvasTexture(c);
+  beamTex.needsUpdate = true;
+
+  var pc = document.createElement('canvas');
+  pc.width = 64; pc.height = 64;
+  var px = pc.getContext('2d');
+  var pg = px.createRadialGradient(32, 32, 2, 32, 32, 30);
+  pg.addColorStop(0, 'rgba(255,246,204,0.65)');
+  pg.addColorStop(0.55, 'rgba(255,232,165,0.22)');
+  pg.addColorStop(1, 'rgba(255,220,140,0)');
+  px.fillStyle = pg;
+  px.fillRect(0, 0, 64, 64);
+  var poolTex = new THREE.CanvasTexture(pc);
+  poolTex.needsUpdate = true;
+
+  heroSunBeamGroup = new THREE.Group();
+  heroSunBeamGroup.renderOrder = 19;
+  var defs = [
+    { x: -0.38, y: 2.35, w: 0.72, h: 5.4, zOff: 0.08, amp: 0.055, spd: 0.9, ph: 0.0 },
+    { x:  0.10, y: 2.55, w: 1.05, h: 5.9, zOff: 0.14, amp: 0.075, spd: 0.7, ph: 1.6 },
+    { x:  0.56, y: 2.20, w: 0.54, h: 5.0, zOff: 0.04, amp: 0.050, spd: 1.15, ph: 3.1 },
+    { x:  0.98, y: 2.40, w: 0.44, h: 4.8, zOff: 0.02, amp: 0.040, spd: 0.85, ph: 4.7 }
+  ];
+  defs.forEach(function (d) {
+    var mat = new THREE.MeshBasicMaterial({
+      map: beamTex,
+      color: 0xfff0be,
+      transparent: true,
+      opacity: 0.16,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), mat);
+    mesh.position.set(d.x, d.y, d.zOff);
+    mesh.rotation.z = -0.38;
+    mesh.renderOrder = 19;
+    heroSunBeamGroup.add(mesh);
+    heroSunBeams.push({ mesh: mesh, mat: mat, d: d });
+  });
+  scene.add(heroSunBeamGroup);
+
+  heroSunPool = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.3, 1.5),
+    new THREE.MeshBasicMaterial({
+      map: poolTex,
+      color: 0xffeba8,
+      transparent: true,
+      opacity: 0.22,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  heroSunPool.rotation.x = -Math.PI / 2;
+  heroSunPool.renderOrder = 4;
+  scene.add(heroSunPool);
+}
+initHeroSunBeams();
+var _beamCol = new THREE.Color();
+function updateHeroSunBeams(dt, t) {
+  if (!heroSunBeamGroup) return;
+  var h = ((dayNight.hour % 24) + 24) % 24;
+  /* 白天／清晨／黃昏有光束，入夜後平滑隱去 */
+  var dayFactor = 0;
+  if (h >= 5.5 && h < 8.5) dayFactor = (h - 5.5) / 3.0;
+  else if (h >= 8.5 && h < 16.5) dayFactor = 1.0;
+  else if (h >= 16.5 && h < 19.3) dayFactor = Math.max(0, (19.3 - h) / 2.8);
+  var isDusk = (h >= 5.5 && h < 8.2) || (h >= 16.2 && h < 19.3);
+  var show = dayFactor > 0.02;
+  heroSunBeamGroup.visible = show;
+  if (heroSunPool) heroSunPool.visible = show;
+  if (!show) return;
+
+  /* 跟著主角位置移動，並讓光束面朝向相機不變扁 */
+  var px = playerState.x + 0.55;
+  var py = groundHeightAt(playerState.x, playerState.z);
+  var pz = playerState.z + 0.18;
+  heroSunBeamGroup.position.set(px, py, pz);
+  heroSunBeamGroup.lookAt(camera.position.x, py, camera.position.z);
+
+  /* 清晨／黃昏光線色偏暖橘且更斜；正午偏暖白且較垂直 */
+  _beamCol.setHex(isDusk ? 0xffc878 : 0xfff1c4);
+  if (typeof sun !== 'undefined' && sun.color) _beamCol.lerp(sun.color, 0.35);
+  var slant = isDusk ? -0.54 : -0.36;
+  var baseAlpha = isDusk ? 0.22 : 0.16;
+
+  for (var i = 0; i < heroSunBeams.length; i++) {
+    var b = heroSunBeams[i];
+    var shimmer = 0.78 + 0.22 * Math.sin(t * b.d.spd + b.d.ph);
+    b.mesh.rotation.z = slant + Math.sin(t * 0.35 + b.d.ph) * 0.018;
+    b.mesh.position.x = b.d.x + Math.sin(t * 0.28 + b.d.ph) * 0.10;
+    b.mat.color.copy(_beamCol);
+    b.mat.opacity = (baseAlpha + b.d.amp) * dayFactor * shimmer;
+  }
+  if (heroSunPool) {
+    heroSunPool.position.set(playerState.x, py + 0.028, playerState.z + 0.05);
+    heroSunPool.material.color.copy(_beamCol);
+    heroSunPool.material.opacity = 0.20 * dayFactor * (0.9 + 0.1 * Math.sin(t * 0.8));
+  }
+}
 function animate() {
   requestAnimationFrame(animate);
   var dt = clock.getDelta();
@@ -16287,6 +18195,8 @@ function animate() {
     updateDayNight(dt);
     updateWaterBubbleSfx(dt);
     updateFishSwimSfx(dt);
+    updateGoblins(dt, elapsed);
+    updateDamagePops(dt);
     updatePlayer(dt, elapsed);
     updateAnimals(dt, elapsed);
     updateDuckQuackVolume(dt);   /* 鴨子叫聲音量即時跟玩家距離走 */
@@ -16302,6 +18212,7 @@ function animate() {
     updateFishing(dt);
     updateBillboards();
     updateTreeFade(dt);
+    updateHeroSunBeams(dt, elapsed);
     if (dofOn && composer && tiltPass) {
       /* 焦點帶鎖定騎士（與木橋同一 Z 平面附近）的畫面高度，平滑跟隨不跳動 */
       focusVec.set(playerState.x, playerState.y + 0.6, playerState.z).project(camera);

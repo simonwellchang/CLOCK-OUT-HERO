@@ -48,7 +48,7 @@ var FISH_SPECIES = [
     deadDash: true,
     /* 真圖：256x64、64x64 一格、4 欄、7fps loop，綠色背景照
        meta key_color #00FF00 去背（圖本身已透明底，去背不傷本體） */
-    sheet: 'assets/fish_overtime_carp.png', sheetCols: 4, sheetCell: 64, sheetFrameMs: 143,
+    sheet: 'assets/fish_overtime_carp.png?v=4', sheetCols: 4, sheetCell: 64, sheetFrameMs: 143,
     keyColor: '#00FF00' },
   { id: 'loach', name: '摸魚泥鰍', rarity: '常見', weight: 15,
     quip: '早知道以前打魔王時我也這樣摸魚。',
@@ -441,10 +441,10 @@ var FISH_SPECIES = [
       '.oddllldo.......',
       '..oooooo........'
     ],
-    size: [18, 34], stars: 2, erractic: false,
-    speed: 0.42, zoneW: 0.25, moveEvery: [1.1, 2.1],
+    size: [18, 34], stars: 2, erratic: false,
+    zoneHalf: 0.155, speed: 0.44, accel: 2.8, retarget: [1.0, 1.9], range: [0.12, 0.86],
     progressRate: 0.145, decayRate: 0.10, reelScale: 1.25,
-    sheet: 'assets/fish_insomniac_lantern.png', sheetCols: 4, sheetCell: 64, sheetFrameMs: 160,
+    sheet: 'assets/fish_insomniac_lantern.png?v=2', sheetCols: 4, sheetCell: 64, sheetFrameMs: 160,
     keyColor: '#FF00FF' },
   { id: 'midnightShrimp', name: '宵夜泡麵蝦', rarity: '稀有', weight: 3.5, nightOnly: true,
     category: '夜間限定',
@@ -459,7 +459,7 @@ var FISH_SPECIES = [
       '..o.o.o.o.....'
     ],
     size: [14, 26], stars: 3, erratic: true,
-    speed: 0.56, zoneW: 0.21, moveEvery: [0.85, 1.55],
+    zoneHalf: 0.14, speed: 0.56, accel: 3.8, retarget: [0.8, 1.45], range: [0.08, 0.90],
     progressRate: 0.132, decayRate: 0.115, reelScale: 1.32,
     sheet: 'assets/fish_midnight_shrimp.png', sheetCols: 4, sheetCell: 64, sheetFrameMs: 143,
     keyColor: '#FF00FF' },
@@ -475,9 +475,9 @@ var FISH_SPECIES = [
       '....oo.ff.oo....'
     ],
     size: [42, 78], stars: 4,
-    speed: 0.52, zoneW: 0.19, moveEvery: [1.0, 1.85],
+    zoneHalf: 0.13, speed: 0.52, accel: 3.2, retarget: [0.95, 1.75], range: [0.08, 0.92],
     progressRate: 0.118, decayRate: 0.13, reelScale: 1.38,
-    sheet: 'assets/fish_moonlight_koi.png', sheetCols: 4, sheetCell: 64, sheetFrameMs: 180,
+    sheet: 'assets/fish_moonlight_koi.png?v=2', sheetCols: 4, sheetCell: 64, sheetFrameMs: 180,
     keyColor: '#FF00FF' }
 ];
 /* 森林小溪（目前唯一的水域、橋邊那條河）：白天 5 種，夜晚額外加入
@@ -542,7 +542,7 @@ var FISH_ITEMS = [
     sheet: 'assets/item_old_boot.png', sheetFrameMs: 192 },
   { id: 'chewBone', name: '小狗最愛的啃咬骨頭', rarity: '互動', weight: 1.5, category: '釣魚雜物',
     quip: '餵給黃金小狗可觸發搖尾與好感加分。',
-    isItem: true, action: 'feedDog', actionLabel: '餵小狗',
+    isItem: true, action: 'feedDog', actionLabel: '丟骨頭玩',
     pal: { o: '#8a7a5c', b: '#f7ead2', d: '#e0cda6', l: '#fffaf0', f: '#f2c14e', k: '#6e5c3d' },
     map: [
       '.oo..........oo.........',

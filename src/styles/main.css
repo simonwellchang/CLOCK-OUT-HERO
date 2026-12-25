@@ -774,6 +774,28 @@
   #letOutBtn.active {
     box-shadow: 0 0 0 3px rgba(143, 230, 255, 0.85), 0 0 22px rgba(84, 200, 240, 0.9), 0 6px 16px rgba(4, 50, 80, 0.5);
   }
+  /* 方案 B 雙鈕拉桿：進入 reeling 時「揚竿」在左下角、「收線」在右下角 */
+  body.reeling #letOutBtn {
+    right: auto;
+    left: calc(20px + env(safe-area-inset-left, 0px));
+    bottom: calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width: 72px; height: 72px; font-size: 15px;
+    background: radial-gradient(circle at 35% 30%, #ffd06b, #c96f14 75%);
+    border: 2px solid rgba(255, 240, 195, 0.9);
+  }
+  body.reeling #letOutBtn.ready {
+    box-shadow: 0 0 18px rgba(255, 195, 80, 0.72), 0 6px 16px rgba(60, 32, 4, 0.5);
+  }
+  body.reeling #letOutBtn.cooling {
+    background: radial-gradient(circle at 35% 30%, #6e7a86, #353e48 75%);
+    border-color: rgba(180, 195, 210, 0.55);
+    opacity: 0.72;
+  }
+  body.reeling #reelInBtn {
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width: 72px; height: 72px; font-size: 15px;
+  }
   #reelInBtn.active {
     box-shadow: 0 0 0 3px rgba(160, 255, 190, 0.85), 0 0 22px rgba(90, 230, 140, 0.9), 0 6px 16px rgba(10, 70, 35, 0.5);
   }
@@ -841,7 +863,19 @@
   #equipBar {
     position: fixed; z-index: 12; left: 50%; transform: translateX(-50%);
     bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    display: flex; gap: 8px; align-items: stretch;
+    display: flex; gap: 8px; align-items: stretch; flex-wrap: nowrap;
+  }
+  .slot .actionImg {
+    display: block;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+  .slot.actionSlot { cursor: pointer; }
+  .slot.actionSlot:active { transform: scale(0.95); }
+  @media (max-width: 760px) {
+    #equipBar { gap: 5px; max-width: 96vw; }
+    .slot.actionSlot .sdetail { display: none; }
+    .slot.actionSlot .skey { display: none; }
   }
   .slot {
     display: flex; align-items: center; gap: 9px; cursor: pointer;
