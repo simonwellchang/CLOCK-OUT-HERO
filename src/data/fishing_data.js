@@ -478,12 +478,46 @@ var FISH_SPECIES = [
     zoneHalf: 0.13, speed: 0.52, accel: 3.2, retarget: [0.95, 1.75], range: [0.08, 0.92],
     progressRate: 0.118, decayRate: 0.13, reelScale: 1.38,
     sheet: 'assets/fish_moonlight_koi.png?v=2', sheetCols: 4, sheetCell: 64, sheetFrameMs: 180,
-    keyColor: '#FF00FF' }
+    keyColor: '#FF00FF' },
+  /* ====== 森林小溪・溪石小螃蟹生態 ====== */
+  { id: 'busyCrab', name: '裝忙夾人蟹', rarity: '常見', weight: 9,
+    category: '森林小溪',
+    quip: '你先等一下，我這隻鉗子正在處理急件……其實在滑手機。',
+    pal: { o: '#1a120c', b: '#e05838', d: '#b53a24', l: '#ffd6b0', f: '#e8eff5', e: '#1a120c', k: '#1a120c' },
+    map: [
+      '..oo..o.o..oo...',
+      '.obbo.obbo.obbo.',
+      '.ooolobbbbobbo..',
+      '..o.obllllbo.o..',
+      '..o.o.oooo.o.o..'
+    ],
+    size: [10, 18], stars: 2,
+    zoneHalf: 0.165, speed: 0.34, accel: 2.2, retarget: [1.3, 2.2], range: [0.06, 0.45],
+    progressRate: 0.165, decayRate: 0.085, reelScale: 1.15,
+    sheet: 'assets/crab_busy_pincher.png?v=1', sheetCols: 4, sheetCell: 64, sheetFrameMs: 180,
+    sheetCrop: [2, 8, 60, 52], keyColor: false },
+  { id: 'stoneCrab', name: '護短石頭蟹', rarity: '少見', weight: 5.5,
+    category: '森林小溪',
+    quip: '我只是路過的一顆石頭，別問我進度。',
+    pal: { o: '#1a120c', b: '#6f8791', d: '#485d66', l: '#73cc4e', f: '#c2a692', e: '#1a120c', k: '#1a120c' },
+    map: [
+      '....oolllloo....',
+      '..oollbbbllloo..',
+      '.obbbbbbbbbbbbo.',
+      '.obbfekfkeffbbbo',
+      '..oo.oooooo.oo..'
+    ],
+    size: [12, 22], stars: 3,
+    zoneHalf: 0.15, speed: 0.28, accel: 1.4, retarget: [1.6, 2.6], range: [0.06, 0.42],
+    progressRate: 0.135, decayRate: 0.095, reelScale: 1.22,
+    sinkEvery: [2.6, 3.8], sinkDist: [0.22, 0.34], sinkPower: 2.1, sinkDrift: 0.04,
+    sheet: 'assets/crab_mossy_stone.png?v=1', sheetCols: 4, sheetCell: 64, sheetFrameMs: 220,
+    sheetCrop: [2, 8, 60, 52], keyColor: false }
 ];
-/* 森林小溪（目前唯一的水域、橋邊那條河）：白天 5 種，夜晚額外加入
-   3 種夜間限定魚種（失眠燈籠魚／宵夜泡麵蝦／月光夢遊錦鯉）。 */
+/* 森林小溪（目前唯一的水域、橋邊那條河）：白天 7 種（含 2 種溪石小螃蟹），
+   夜晚額外加入 3 種夜間限定魚種（失眠燈籠魚／宵夜泡麵蝦／月光夢遊錦鯉）。 */
 var FOREST_STREAM_FISH = { crucian: 1, loach: 1, shrimpBusy: 1,
-  carp: 1, mimicCrab: 1,
+  carp: 1, mimicCrab: 1, busyCrab: 1, stoneCrab: 1,
   insomniacLantern: 1, midnightShrimp: 1, moonlightKoi: 1 };
 /* 釣魚雜物＆互動彩蛋 7 樣（照 fishing_items.json：名稱/desc 原文、
    fpsScale 相對速度約 5-6fps loop）：每次咬鉤有機會是雜物而不是

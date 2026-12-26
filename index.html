@@ -48,7 +48,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
 }
 </script>
-<link rel="stylesheet" href="src/styles/main.css?v=36">
+<link rel="stylesheet" href="src/styles/main.css?v=43">
 </head>
 <body>
 <div id="game"></div>
@@ -202,7 +202,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 <div class="plate" id="titlePlate">
   <div id="heroTopRow">
-    <div id="heroAvatarBox"><img src="assets/hero_avatar.png?v=2" alt="" /></div>
+    <div id="heroAvatarBox"><div id="heroAvatarSprite" class="heroAvatarSprite" aria-label="主角頭像"></div></div>
     <div id="heroStatsCol">
       <div id="heroMetaRow">
         <span id="heroNameTag">勇者</span>
@@ -313,6 +313,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     </div>
   </div>
   <button id="grillCancelBtn" type="button" aria-label="先不烤了，魚收回魚袋">✕</button>
+  <div id="grillStatusBadge" aria-hidden="true"></div>
   <div id="grillControls">
     <button class="grillHoldBtn" id="grillBlowBtn" type="button" aria-label="按住吹氣或按 C，火變大">吹氣<small>按住或按 C</small></button>
     <div id="grillSpeedWrap">
@@ -324,7 +325,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         <div class="gsSeg gsTooFast"></div>
         <div id="grillSpeedMarker"></div>
       </div>
-      <div id="grillHint">按住「轉動」或空白鍵保持綠區（或拖動木桿）；按住 C 吹氣控火，火大烤得快也焦得快</div>
+      <div id="grillHint">保持綠區・穩定烘烤</div>
     </div>
     <button class="grillHoldBtn" id="grillSpinBtn" type="button" aria-label="按住轉動木桿或按空白鍵">轉動<small>按住或空白鍵</small></button>
   </div>
@@ -506,7 +507,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 })();
 </script>
 <script src="assets/three.min.js"></script>
-<script src="src/data/fishing_data.js?v=9"></script>
+<script src="src/data/fishing_data.js?v=10"></script>
 <script src="src/systems/save.js"></script>
 <script>
 (function () {
@@ -1292,6 +1293,7 @@ var LOAD_ASSETS = [
   'assets/fawn_deer_idle.png',
   'assets/fawn_deer_walk.png',
   'assets/fawn_deer_sleep.png',
+  'assets/fawn_deer_graze.png',
   'assets/blue_knight_sit_S.png',
   'assets/blue_knight_sit_E.png',
   'assets/blue_knight_doze_S.png',
@@ -1303,6 +1305,7 @@ var LOAD_ASSETS = [
   'assets/blue_knight_grill_blow.png',
   'assets/shiba_puppy_bark.png',
   'assets/shiba_puppy_sleep.png',
+  'assets/shiba_puppy_doze.png',
   'assets/shiba_puppy_zoomies.png',
   'assets/heart_float_fx.png',
   'assets/mimic_crab_idle.png',
@@ -1314,6 +1317,8 @@ var LOAD_ASSETS = [
   'assets/fish_overtime_carp.png',
   'assets/fish_loach_idle.png',
   'assets/shrimp_busy_river.png',
+  'assets/crab_busy_pincher.png',
+  'assets/crab_mossy_stone.png',
   'assets/fish_turtle_idle.png',
   'assets/fish_read_dodge_tai.png',
   'assets/fish_weekly_octopus.png',
@@ -1359,6 +1364,7 @@ var LOAD_ASSETS = [
   'assets/mat_heatproof_ore.png',
   'assets/mat_starlight_essence.png',
   'assets/hero_avatar.png?v=2',
+  'assets/hero_avatar_expressions.png?v=2',
   'assets/hero_plate_bg.png?v=1',
   'assets/codex_book_bg.png?v=1',
   'assets/music_radio_bg.png?v=1',
@@ -2319,67 +2325,98 @@ function bridgeHeight(x) {
 }
 (function buildBridge() {
   var wood = woodTexture();
-  var plankMat = new THREE.MeshStandardMaterial({ map: wood, roughness: 0.9 });
-  var darkWood = new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: 0.95 });
+  var plankMat = new THREE.MeshStandardMaterial({ map: wood, roughness: 0.92 });
+  var darkWood = new THREE.MeshStandardMaterial({ color: 0x6b3f20, roughness: 0.96 });
+  var trimWood = new THREE.MeshStandardMaterial({ color: 0x4d2c15, roughness: 0.98 });
+  var brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a84e, roughness: 0.5, metalness: 0.35 });
   var group = new THREE.Group();
   var planks = 15;
+  var plankSpan = BRIDGE_HALF * 2 / planks;
+  /* 橋面木板（縮小縫隙）+ 深色底板，避免河水從板縫穿幫露出 */
   for (var i = 0; i < planks; i++) {
-    var x = -BRIDGE_HALF + (i + 0.5) * (BRIDGE_HALF * 2 / planks);
-    var plank = new THREE.Mesh(new THREE.BoxGeometry(BRIDGE_HALF * 2 / planks - 0.045, 0.13, BRIDGE_W), plankMat);
+    var x = -BRIDGE_HALF + (i + 0.5) * plankSpan;
+    var slope = Math.atan((bridgeHeight(x + 0.2) - bridgeHeight(x - 0.2)) / 0.4);
+    var plank = new THREE.Mesh(new THREE.BoxGeometry(plankSpan - 0.012, 0.13, BRIDGE_W), plankMat);
     plank.position.set(x, bridgeHeight(x), 0);
-    plank.rotation.z = Math.atan((bridgeHeight(x + 0.2) - bridgeHeight(x - 0.2)) / 0.4);
+    plank.rotation.z = slope;
     plank.castShadow = true; plank.receiveShadow = true;
     group.add(plank);
+    /* 底層木芯遮縫板 */
+    var sub = new THREE.Mesh(new THREE.BoxGeometry(plankSpan + 0.03, 0.07, BRIDGE_W - 0.08), trimWood);
+    sub.position.set(x, bridgeHeight(x) - 0.075, 0);
+    sub.rotation.z = slope;
+    group.add(sub);
   }
+  /* 兩端橋頭踏板（穩穩銜接沙土小徑） */
+  [-1, 1].forEach(function (side) {
+    var ax = side * (BRIDGE_HALF + 0.09);
+    var step = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, BRIDGE_W + 0.16), darkWood);
+    step.position.set(ax, bridgeHeight(side * BRIDGE_HALF) - 0.055, 0);
+    step.receiveShadow = true; step.castShadow = true;
+    group.add(step);
+  });
   /* 兩側縱樑 */
   [-1, 1].forEach(function (side) {
     for (var s = 0; s < 9; s++) {
       var x = -BRIDGE_HALF + (s + 0.5) * (BRIDGE_HALF * 2 / 9);
-      var beam = new THREE.Mesh(new THREE.BoxGeometry(BRIDGE_HALF * 2 / 9 + 0.02, 0.2, 0.16), darkWood);
-      beam.position.set(x, bridgeHeight(x) - 0.14, side * (BRIDGE_W / 2 - 0.06));
+      var beam = new THREE.Mesh(new THREE.BoxGeometry(BRIDGE_HALF * 2 / 9 + 0.02, 0.21, 0.18), darkWood);
+      beam.position.set(x, bridgeHeight(x) - 0.14, side * (BRIDGE_W / 2 - 0.05));
       beam.rotation.z = Math.atan((bridgeHeight(x + 0.2) - bridgeHeight(x - 0.2)) / 0.4);
       beam.castShadow = true;
       group.add(beam);
     }
   });
-  /* 橋柱 + 繩索 */
-  var ropeMat = new THREE.MeshStandardMaterial({ color: 0x9a7a4a, roughness: 1 });
+  /* 橋柱（改為方正 HD-2D 像素木柱＋柱帽＋銅環，與像素世界更一致）+ 繩索 */
+  var ropeMat = new THREE.MeshStandardMaterial({ color: 0xa4804c, roughness: 1 });
   [-1, 1].forEach(function (side) {
     var postTops = [];
+    var pz = side * (BRIDGE_W / 2 - 0.05);
     [-3.45, -1.2, 1.2, 3.45].forEach(function (x) {
       var baseY = bridgeHeight(x);
-      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.95, 8), darkWood);
-      post.position.set(x, baseY + 0.42, side * (BRIDGE_W / 2 - 0.05));
-      post.castShadow = true;
+      var post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.90, 0.22), darkWood);
+      post.position.set(x, baseY + 0.42, pz);
+      post.castShadow = true; post.receiveShadow = true;
       group.add(post);
-      var cap = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), plankMat);
-      cap.position.set(x, baseY + 0.93, side * (BRIDGE_W / 2 - 0.05));
+      var collar = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.055, 0.25), brassMat);
+      collar.position.set(x, baseY + 0.80, pz);
+      group.add(collar);
+      var cap = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.10, 0.29), plankMat);
+      cap.position.set(x, baseY + 0.90, pz);
       cap.castShadow = true;
       group.add(cap);
-      postTops.push(new THREE.Vector3(x, baseY + 0.86, side * (BRIDGE_W / 2 - 0.05)));
+      postTops.push(new THREE.Vector3(x, baseY + 0.81, pz));
     });
     for (var r = 0; r < postTops.length - 1; r++) {
       var a = postTops[r], b = postTops[r + 1];
       var mid = a.clone().lerp(b, 0.5); mid.y -= 0.17;
       var curve = new THREE.CatmullRomCurve3([a, mid, b]);
-      var rope = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.035, 6), ropeMat);
+      var rope = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.036, 4), ropeMat);
       rope.castShadow = true;
       group.add(rope);
-      var mid2 = a.clone().lerp(b, 0.5); mid2.y -= 0.42;
-      var a2 = a.clone(); a2.y -= 0.38;
-      var b2 = b.clone(); b2.y -= 0.38;
-      var rope2 = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a2, mid2, b2]), 14, 0.028, 6), ropeMat);
+      var mid2 = a.clone().lerp(b, 0.5); mid2.y -= 0.40;
+      var a2 = a.clone(); a2.y -= 0.36;
+      var b2 = b.clone(); b2.y -= 0.36;
+      var rope2 = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a2, mid2, b2]), 12, 0.028, 4), ropeMat);
       group.add(rope2);
     }
   });
-  /* 橋墩 */
+  /* 橋墩：降到橋底樑下方（絕不再穿出木板形成錯位圓餅！） */
   [-2.2, 2.2].forEach(function (x) {
-    [-0.85, 0.85].forEach(function (z) {
-      var pile = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.9, 8), darkWood);
-      pile.position.set(x, 0.05, z);
+    [-1.0, 1.0].forEach(function (z) {
+      var pile = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.72, 0.26), trimWood);
+      pile.position.set(x, -0.22, z);
       group.add(pile);
     });
   });
+  /* 橋下河面接觸陰影帶，讓整座橋穩穩架在河水上 */
+  var waterShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(BRIDGE_HALF * 1.65, BRIDGE_W + 0.35),
+    new THREE.MeshBasicMaterial({ color: 0x061b2d, transparent: true, opacity: 0.30, depthWrite: false })
+  );
+  waterShadow.rotation.x = -Math.PI / 2;
+  waterShadow.position.set(0, 0.025, 0.08);
+  waterShadow.renderOrder = 2;
+  group.add(waterShadow);
   scene.add(group);
 })();
 
@@ -2656,9 +2693,16 @@ function addTree(x, z, scale, kind, seed, collide) {
     p = freeSpot(3.8, true, true); s = 0.8 + rnd() * 0.7;
     place(makeBillboard(bushTex, s * 1.35, s * 0.92, { blob: s * 1.1 }), p[0], p[1]);
   }
+  /* 可被大鹿／小鹿吃掉並隨機再生的新鮮草叢清單（先宣告於全域，避免早於初始化） */
+  window.edibleGrassTufts = window.edibleGrassTufts || [];
   for (i = 0; i < 90; i++) {
     p = freeSpot(3.5, false); s = 0.4 + rnd() * 0.45;
-    place(makeBillboard(tuftTex, s, s * 0.68, { shadow: false }), p[0], p[1]);
+    var gm = makeBillboard(tuftTex, s, s * 0.68, { shadow: false });
+    place(gm, p[0], p[1]);
+    window.edibleGrassTufts.push({
+      mesh: gm, x: p[0], z: p[1], baseY: gm.position.y,
+      state: 'grown', regrowT: 0, growP: 1, reservedBy: null
+    });
   }
   for (i = 0; i < 26; i++) {
     p = freeSpot(3.6, true); s = 0.55 + rnd() * 0.5;
@@ -3856,7 +3900,7 @@ mimicGlow.frustumCulled = false;
 mimicGlow.visible = false;
 scene.add(mimicGlow);
 
-var dogSheetTex = null, dogWalkTex = null, dogBarkTex = null, dogSleepTex = null, dogZoomiesTex = null, heartTex = null;
+var dogSheetTex = null, dogWalkTex = null, dogBarkTex = null, dogSleepTex = null, dogDozeTex = null, dogZoomiesTex = null, heartTex = null;
 function sheetTexture(img, cols, rows) {
   var t = new THREE.Texture(img);
   t.magFilter = THREE.NearestFilter;    /* 像素銳利，不模糊 */
@@ -3932,6 +3976,9 @@ loadSpriteSheet('assets/shiba_puppy_bark.png?v=1', 256, 64, '小狗吠叫', func
 loadSpriteSheet('assets/shiba_puppy_sleep.png?v=1', 256, 64, '小狗睡覺', function (img) {
   dogSleepTex = sheetTexture(img, 4, 1);
 });
+loadSpriteSheet('assets/shiba_puppy_doze.png?v=1', 256, 64, '小狗打瞌睡', function (img) {
+  dogDozeTex = sheetTexture(img, 4, 1);
+});
 loadSpriteSheet('assets/shiba_puppy_zoomies.png?v=2', 256, 64, '小狗撒嬌跑圈', function (img) {
   dogZoomiesTex = sheetTexture(img, 4, 1);
 });
@@ -3941,8 +3988,78 @@ loadSpriteSheet('assets/fawn_deer_idle.png', 256, 64, '小鹿待機', function (
 loadSpriteSheet('assets/fawn_deer_walk.png', 256, 64, '小鹿走路', function (img) {
   deers.forEach(function (d) { d.walkTex = sheetTexture(img, 4, 1); });
 });
+/* 可被大鹿／小鹿吃掉並隨機再生的新鮮草叢清單 */
+var edibleGrassTufts = window.edibleGrassTufts || [];
+var grassLeafParticles = [];
+function spawnGrassBiteFx(x, z) {
+  var mat = new THREE.MeshBasicMaterial({ color: 0x6cd464, side: THREE.DoubleSide });
+  var geo = new THREE.PlaneGeometry(0.09, 0.09);
+  for (var i = 0; i < 6; i++) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x + (Math.random() - 0.5) * 0.22, 0.16 + Math.random() * 0.12, z + (Math.random() - 0.5) * 0.2);
+    m.renderOrder = 16;
+    scene.add(m);
+    grassLeafParticles.push({
+      mesh: m,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: 1.0 + Math.random() * 0.9,
+      vz: (Math.random() - 0.5) * 1.0,
+      life: 0.55 + Math.random() * 0.25
+    });
+  }
+}
+function updateGrassEcosystem(dt) {
+  /* 碎草葉粒子飛散 */
+  for (var pi = grassLeafParticles.length - 1; pi >= 0; pi--) {
+    var p = grassLeafParticles[pi];
+    p.life -= dt;
+    if (p.life <= 0) {
+      scene.remove(p.mesh);
+      grassLeafParticles.splice(pi, 1);
+      continue;
+    }
+    p.vy -= 3.8 * dt;
+    p.mesh.position.x += p.vx * dt;
+    p.mesh.position.y = Math.max(0.02, p.mesh.position.y + p.vy * dt);
+    p.mesh.position.z += p.vz * dt;
+    p.mesh.rotation.z += dt * 7;
+  }
+  /* 被吃掉的草隔一段時間後會在隨機草地位置重新長出來 */
+  for (var i = 0; i < edibleGrassTufts.length; i++) {
+    var gt = edibleGrassTufts[i];
+    if (gt.state === 'eaten') {
+      gt.regrowT -= dt;
+      if (gt.regrowT <= 0) {
+        var side = gt.x < 0 ? -1 : 1;
+        var nx = gt.x, nz = gt.z;
+        for (var tr = 0; tr < 18; tr++) {
+          var cx = side * (4.2 + Math.random() * 7.8);
+          var cz = (Math.random() - 0.5) * 15;
+          if (typeof HUT !== 'undefined' && cx > HUT.minX - 0.7 && cx < HUT.maxX + 0.7 && cz > HUT.minZ - 0.7 && cz < HUT.maxZ + 0.7) continue;
+          if (typeof PLATEAU !== 'undefined' && cx > PLATEAU.minX - 0.5 && cx < PLATEAU.maxX + 0.5 && cz > PLATEAU.minZ - 0.5 && cz < PLATEAU.maxZ + 0.5) continue;
+          nx = cx; nz = cz; break;
+        }
+        gt.x = nx; gt.z = nz;
+        gt.mesh.position.x = nx;
+        gt.mesh.position.z = nz;
+        gt.mesh.scale.y = 0.06;
+        gt.mesh.visible = true;
+        gt.state = 'growing';
+        gt.growP = 0;
+        gt.reservedBy = null;
+      }
+    } else if (gt.state === 'growing') {
+      gt.growP = Math.min(1, gt.growP + dt * 1.1);
+      gt.mesh.scale.y = 0.06 + 0.94 * (gt.growP * gt.growP * (3 - 2 * gt.growP));
+      if (gt.growP >= 1) { gt.state = 'grown'; gt.mesh.scale.y = 1; }
+    }
+  }
+}
 loadSpriteSheet('assets/fawn_deer_sleep.png?v=2', 256, 64, '小鹿睡覺', function (img) {
   deers.forEach(function (d) { d.sleepTex = sheetTexture(img, 4, 1); });
+});
+loadSpriteSheet('assets/fawn_deer_graze.png?v=1', 256, 64, '小鹿吃草', function (img) {
+  deers.forEach(function (d) { d.grazeTex = sheetTexture(img, 4, 1); });
 });
 var knightSitSTex = null, knightSitETex = null;
 var knightDozeSTex = null, knightDozeETex = null;
@@ -6319,6 +6436,7 @@ function showCritPop(s) {
 
 /* 破防：格擋量表空了，硬直 1.5 秒（期間不能移動/揮劍/格擋/跳躍） */
 function guardBreak(fromX, fromZ) {
+  if (typeof window.setHeroExpression === 'function') window.setHeroExpression(4, 1.8);
   playerState.guard = 0;
   playerState.guardRegenDelay = 0.9;
   playerState.guardBreakT = 1.5;
@@ -6458,9 +6576,10 @@ var grillBtnEl = document.getElementById('grillBtn');
    = HP 上限 100；升一級要 50×當前等級經驗，升級 HP 上限 +50、
    愛心 +1 顆、HP 回滿。經驗來源：史萊姆 +10、寶箱怪 +40、
    釣起魚 +5（稀有魚權重 3 以下 +15）、星光碎片 +20。 */
+var MAX_LEVEL = 20;
 var playerLevel = 1;
 var playerExp = 0;
-function heartCount() { return 2 + playerLevel; }   /* Lv.1 = 3 顆 */
+function heartCount() { return Math.min(18, 2 + playerLevel); }   /* 最多 2 排 × 9 顆 = 18 顆 */
 function expNeed() { return 50 * playerLevel; }
 /* 像素愛心（7x6 階梯形狀）：空心深色底 + 紅色填充層，
    填充層照比例裁切寬度，所以扣 10 HP 就少約三分之一顆 */
@@ -6514,10 +6633,11 @@ function updateHpHud(hitFlash, newHeart) {
   }
 }
 function updateLevelHud() {
+  var isMax = playerLevel >= MAX_LEVEL;
   levelLabelEl.textContent = 'Lv.' + playerLevel;
   var need = expNeed();
-  expFillEl.style.width = Math.min(100, playerExp / need * 100) + '%';
-  expNumEl.textContent = playerExp + ' / ' + need;
+  expFillEl.style.width = (isMax ? 100 : Math.min(100, playerExp / need * 100)) + '%';
+  expNumEl.textContent = isMax ? 'MAX' : (playerExp + ' / ' + need);
 }
 function sfxLevelUp() {
   tone(523, 523, 0.14, 'triangle', 0.12, 0);
@@ -6531,13 +6651,19 @@ function sfxLevelUp() {
    遊戲進行中才會呼叫到這裡）。 */
 function gainExp(amount) {
   if (!(amount > 0)) return;
+  if (playerLevel >= MAX_LEVEL) {
+    playerExp = 0;
+    updateLevelHud();
+    return;
+  }
   playerExp += amount;
   var leveled = 0;
-  while (playerExp >= expNeed()) {
+  while (playerLevel < MAX_LEVEL && playerExp >= expNeed()) {
     playerExp -= expNeed();
     playerLevel++;
     leveled++;
   }
+  if (playerLevel >= MAX_LEVEL) playerExp = 0;
   if (leveled > 0) {
     playerState.maxHp = 100 + 50 * (playerLevel - 1);
     playerState.hp = playerState.maxHp;
@@ -6545,8 +6671,9 @@ function gainExp(amount) {
     sfxLevelUp();
     var lv = playerLevel;
     setTimeout(function () {
-      toast('升級了！Lv.' + lv + '　愛心 +1、HP 上限 ' +
-        playerState.maxHp + '、HP 回滿', 3200);
+      toast(lv >= MAX_LEVEL
+        ? '恭喜滿級！Lv.' + lv + ' MAX　HP 上限 ' + playerState.maxHp + '、HP 回滿'
+        : '升級了！Lv.' + lv + '　HP 上限 ' + playerState.maxHp + '、HP 回滿', 3200);
     }, 1000);
   }
   updateLevelHud();
@@ -7008,11 +7135,42 @@ function updateGrillHud() {
   document.getElementById('grillProgFill').style.width = g.progress + '%';
   document.getElementById('grillProgPct').textContent =
     Math.floor(g.progress) + '%';
+  var progEl = document.getElementById('grillProg');
+  if (progEl) progEl.classList.toggle('ready', g.progress >= 88);
   document.getElementById('grillCharFill').style.width = g.char + '%';
+  var charEl = document.getElementById('grillChar');
+  if (charEl) charEl.classList.toggle('danger', g.char >= 60);
   var level = grillFireLevel();
   var pips = document.querySelectorAll('.grillFirePip');
   for (var i = 0; i < pips.length; i++) {
     pips[i].classList.toggle('on', i === level);
+    pips[i].setAttribute('data-lvl', String(i));
+  }
+  var hintEl = document.getElementById('grillHint');
+  var badgeEl = document.getElementById('grillStatusBadge');
+  if (badgeEl) {
+    if (!g.done && (g.char >= 62 || g.progress >= 88)) {
+      badgeEl.textContent = g.char >= 62 ? '⚠ 快焦了！' : '✨ 快好了！';
+      badgeEl.classList.toggle('danger', g.char >= 62);
+      badgeEl.classList.add('show');
+    } else {
+      badgeEl.classList.remove('show', 'danger');
+    }
+  }
+  if (hintEl) {
+    if (g.done) {
+      hintEl.textContent = '✨ 出爐啦！'; hintEl.className = 'ready';
+    } else if (g.char >= 65) {
+      hintEl.textContent = '⚠ 快烤焦了！快放開吹氣降溫'; hintEl.className = 'danger';
+    } else if (g.progress >= 88) {
+      hintEl.textContent = '✨ 香氣撲鼻！快好了！'; hintEl.className = 'ready';
+    } else if (level >= 2) {
+      hintEl.textContent = '🔥 大火易焦！注意右上焦度條'; hintEl.className = 'danger';
+    } else if (level === 1) {
+      hintEl.textContent = '中火香脆剛好・保持綠區轉速'; hintEl.className = '';
+    } else {
+      hintEl.textContent = '小火安全・可輕按吹氣升溫'; hintEl.className = '';
+    }
   }
   var spd = Math.abs(g.speed);
   document.getElementById('grillSpeedMarker').style.left =
@@ -8444,7 +8602,7 @@ function sfxBoing() { tone(300, 620, 0.18, 'sine', 0.14, 0); }
 function sfxJump() { tone(380, 720, 0.16, 'sine', 0.09, 0); }
 function sfxLand() { tone(190, 120, 0.09, 'sine', 0.06, 0); }
 function sfxHurt() { tone(240, 110, 0.18, 'triangle', 0.12, 0); }
-function sfxPet() { tone(660, 660, 0.16, 'sine', 0.08, 0); tone(880, 880, 0.24, 'sine', 0.08, 0.15); }
+function sfxPet() { if (typeof window.setHeroExpression === 'function') window.setHeroExpression(1, 2.0); tone(660, 660, 0.16, 'sine', 0.08, 0); tone(880, 880, 0.24, 'sine', 0.08, 0.15); }
 function sfxSlimeAttack() { tone(420, 840, 0.14, 'sine', 0.08, 0); }
 function sfxSlimeDeath() { tone(620, 130, 0.5, 'sine', 0.1, 0); }
 function sfxChargeRise() { tone(320, 920, 0.45, 'sine', 0.05, 0); }
@@ -9431,9 +9589,10 @@ var grilledBag = (function () {
 })();
 /* 等級/經驗/愛心：存檔還原（愛心數 = 2 + 等級，HP 上限 =
    100 + 50×(等級-1)，重開 HP 回滿） */
-playerLevel = Math.max(1, (savedGame && Math.floor(savedGame.playerLevel)) || 1);
+playerLevel = Math.max(1, Math.min(MAX_LEVEL, (savedGame && Math.floor(savedGame.playerLevel)) || 1));
 playerExp = Math.max(0, (savedGame && Math.floor(savedGame.playerExp)) || 0);
-while (playerExp >= expNeed()) { playerExp -= expNeed(); playerLevel++; }
+while (playerLevel < MAX_LEVEL && playerExp >= expNeed()) { playerExp -= expNeed(); playerLevel++; }
+if (playerLevel >= MAX_LEVEL) playerExp = 0;
 playerState.maxHp = 100 + 50 * (playerLevel - 1);
 playerState.hp = playerState.maxHp;
 updateHpHud(false);
@@ -10038,10 +10197,14 @@ function uwBaitNY() { return 0.10 + fishing.baitDepthCur * 0.78; }
 /* 習性深度：森林小溪四種照習性分層（蝦貼河床最底、泥鰍底層、
    鯉魚中層偏下、鯽魚中層；換算成面板 y 約 0.83/0.79/0.62/0.42，
    跟水底魚群的習性層 UW_HABIT 對齊），寶箱怪沿河床爬不變 */
-var UW_HOME_DEPTH = { shrimpBusy: 0.94, loach: 0.88, carp: 0.67,
-  crucian: 0.41, turtle: 0.66, octopus: 0.72, whale: 0.58,
+var UW_HOME_DEPTH = {
+  busyCrab: 0.95, stoneCrab: 0.95, shrimpBusy: 0.94, loach: 0.88,
+  midnightShrimp: 0.86, carp: 0.65, moonlightKoi: 0.56,
+  crucian: 0.36, insomniacLantern: 0.34,
+  turtle: 0.66, octopus: 0.72, whale: 0.58,
   angler: 0.70, flounder: 0.74, eel: 0.62, exbossEel: 0.60,
-  lobster: 0.78, seahorse: 0.42, flying: 0.24, shark: 0.38 };
+  lobster: 0.78, seahorse: 0.42, flying: 0.24, shark: 0.38
+};
 function startApproach(sp, plan) {
   var kind = sp.encounter ? 'crab' : sp.isItem ? 'item' : 'fish';
   var homeDepth = kind === 'crab' ? 0.94
@@ -11634,6 +11797,8 @@ function ensureUwAmbient() {
      （小、淡），深度還會慢慢漂移（繪製時照 depth 算大小與
      透明度，遠的先畫）。 */
   var UW_HABIT = {
+    busyCrab:   { baseY: 0.89, drift: 0.01 },
+    stoneCrab:  { baseY: 0.90, drift: 0.01 },
     shrimpBusy: { baseY: 0.87, drift: 0.02 },
     loach:      { baseY: 0.79, drift: 0.03 },
     carp:       { baseY: 0.62, drift: 0.05 },
@@ -12199,6 +12364,107 @@ function drawUnderwater(dt) {
     if (Math.random() < dt * 0.35) uwSpawnBubble(f.x, f.y - 0.02);
   });
   drawWeeds('mid');
+  /* ===== 森林小溪水底石頭＋躲在石後的小溪蟹 ===== */
+  (function drawUwStreamRocksAndCrabs() {
+    var scared = (state === 'bite' || state === 'reeling');
+    var stones = [
+      { x: 0.14, rx: 0.056, ry: 0.068, yOff: 0.008, moss: true,  crab: true,  crabId: 'busyCrab',  cPhase: 0.2, cDir:  1 },
+      { x: 0.26, rx: 0.036, ry: 0.044, yOff: 0.012, moss: false, crab: false },
+      { x: 0.41, rx: 0.048, ry: 0.056, yOff: 0.010, moss: true,  crab: true,  crabId: 'stoneCrab', cPhase: 2.1, cDir: -1 },
+      { x: 0.57, rx: 0.032, ry: 0.038, yOff: 0.014, moss: false, crab: false },
+      { x: 0.72, rx: 0.058, ry: 0.072, yOff: 0.006, moss: true,  crab: true,  crabId: 'busyCrab',  cPhase: 4.3, cDir: -1 },
+      { x: 0.87, rx: 0.042, ry: 0.048, yOff: 0.010, moss: true,  crab: false }
+    ];
+    function drawPeekingCrab(cx, cy, size, peek, dir, phase, crabId) {
+      if (peek <= 0.05) return;
+      var u = Math.max(1, Math.round(size));
+      var crabX = Math.round(cx + dir * u * (3.2 * peek));
+      var crabY = Math.round(cy - u * (4.6 * peek));
+      /* 優先使用剛入庫的裝忙夾人蟹 / 護短石頭蟹真實像素動畫 */
+      var crabSp = typeof speciesById === 'function' ? speciesById(crabId) : null;
+      var crabImg = crabSp ? uwArtImg(crabSp) : null;
+      if (crabImg) {
+        var cw = Math.round(u * 13);
+        var ch = Math.round(cw * crabImg.naturalHeight / crabImg.naturalWidth);
+        ctx.save();
+        ctx.translate(crabX, crabY);
+        if (dir > 0) ctx.scale(-1, 1);
+        ctx.drawImage(crabImg, -cw / 2, -ch * 0.68, cw, ch);
+        ctx.restore();
+        return;
+      }
+      /* 備援像素小溪蟹 */
+      var clawWave = Math.sin(t * 4.5 + phase) > 0.25 ? -u : 0;
+      /* 小眼柄 */
+      px(crabX - u * 2, crabY - u * 3, u, u * 2, '#d84a32');
+      px(crabX + u,     crabY - u * 3, u, u * 2, '#d84a32');
+      px(crabX - u * 2, crabY - u * 4, u, u, '#1a120c');
+      px(crabX + u,     crabY - u * 4, u, u, '#1a120c');
+      px(crabX - u * 2, crabY - u * 4, Math.max(1, Math.floor(u * 0.5)), Math.max(1, Math.floor(u * 0.5)), '#ffffff');
+      px(crabX + u,     crabY - u * 4, Math.max(1, Math.floor(u * 0.5)), Math.max(1, Math.floor(u * 0.5)), '#ffffff');
+      /* 小鉗子（左右揮動） */
+      px(crabX - u * 5, crabY - u * 2 + clawWave, u * 2, u * 2, '#e85d3c');
+      px(crabX - u * 5, crabY - u * 3 + clawWave, u, u, '#1a120c');
+      px(crabX + u * 3, crabY - u * 2 - clawWave, u * 2, u * 2, '#e85d3c');
+      px(crabX + u * 4, crabY - u * 3 - clawWave, u, u, '#1a120c');
+      /* 殼體外框與高光 */
+      px(crabX - u * 3 - 1, crabY - u - 1, u * 6 + 2, u * 3 + 2, 'rgba(26,18,12,0.88)');
+      px(crabX - u * 3,     crabY - u,     u * 6,     u * 3,     '#d94832');
+      px(crabX - u * 2,     crabY - u,     u * 4,     u,         '#f27c54');
+      px(crabX - u,         crabY,         u * 2,     u,         '#ffaa7d');
+    }
+    function drawRiverStone(cx, cy, rx, ry, hasMoss) {
+      var rows = Math.max(8, Math.round(ry));
+      for (var dy = -rows; dy <= rows; dy++) {
+        var ny = dy / rows;
+        var span = Math.sqrt(Math.max(0, 1 - ny * ny));
+        /* 溪石下半部略寬、上緣圓潤 */
+        var halfW = Math.round(rx * (ny > 0 ? (0.98 + ny * 0.16) : (0.96 - ny * 0.08)) * span);
+        if (halfW <= 0) continue;
+        var yy = Math.round(cy + dy);
+        var xL = Math.round(cx - halfW), ww = halfW * 2;
+        /* 深色外輪廓 */
+        px(xL - 1, yy, ww + 2, 1, 'rgba(10,20,28,0.85)');
+        /* 主石色（受光面偏灰青藍，背光面偏深石色） */
+        var baseCol = ny < -0.45 ? '#5b7a85'
+          : ny < -0.05 ? '#3d5866'
+          : ny <  0.42 ? '#273d4a'
+          : '#182834';
+        px(xL, yy, ww, 1, baseCol);
+        /* 右下背光陰影帶 */
+        if (ww > 6 && ny > -0.2) {
+          px(Math.round(cx + halfW * 0.25), yy, Math.max(2, Math.round(halfW * 0.72)), 1, 'rgba(12,24,34,0.52)');
+        }
+        /* 左上水波高光邊 */
+        if (ny < -0.35 && ww > 5) {
+          px(xL + 2, yy, Math.max(2, Math.round(ww * 0.42)), 1, 'rgba(165,214,218,0.55)');
+        }
+        /* 森林小溪青苔點綴 */
+        if (hasMoss && ny > -0.78 && ny < -0.22 && ww > 8) {
+          px(xL + Math.round(ww * 0.22), yy, Math.max(2, Math.round(ww * 0.28)), 1,
+            ny < -0.52 ? 'rgba(92,188,128,0.85)' : 'rgba(46,126,90,0.85)');
+        }
+      }
+    }
+    stones.forEach(function (st) {
+      var sx = (((st.x - uwCamOff * 0.85) % 1) + 1) % 1 * SW;
+      var rx = st.rx * SW;
+      var ry = st.ry * SH;
+      var sy = SH - ry * 0.52 + st.yOff * SH;
+      if (st.crab) {
+        /* 週期性探頭出來張望，有咬鉤或拉魚大動作時害羞縮回石後 */
+        var wave = Math.sin(t * 0.75 + st.cPhase);
+        var targetPeek = scared ? 0 : Math.max(0, Math.min(1, (wave + 0.15) * 1.4));
+        if (st.peek === undefined) st.peek = targetPeek;
+        var unit = Math.max(1.4, (SW / 280) * 1.5);
+        drawPeekingCrab(sx, sy - ry * 0.35, unit, targetPeek, st.cDir, st.cPhase, st.crabId);
+        if (targetPeek > 0.75 && !scared && Math.random() < dt * 0.45) {
+          uwSpawnBubble((sx + st.cDir * unit * 3) / SW, (sy - ry * 0.85) / SH);
+        }
+      }
+      drawRiverStone(sx, sy, rx, ry, st.moss);
+    });
+  })();
   /* 釣線：像素虛線（照參考圖那種一格一格的線），不用平滑曲線描邊 */
   function drawLineTo(x, y, taut) {
     var x0 = X(anchorX), y0 = Y(anchorY), x1 = X(x), y1 = Y(y);
@@ -12937,10 +13203,24 @@ function pickSpecies(baitId, boostId, bobberId) {
   /* 寶箱怪寄居蟹還在地上沒被打贏時不會再咬鉤（牠已經在岸上了）；
      打贏、寶箱消失後才能再釣到下一隻 */
   var mimicOnLand = mimic.state !== 'gone';
+  /* 魚線深度決定主要會釣到的物種（螃蟹/蝦/泥鰍在底層，鯉魚在中層，鯽魚在淺層） */
+  var curDepth = (typeof fishing !== 'undefined' && typeof fishing.baitDepth === 'number')
+    ? fishing.baitDepth : 0.35;
+  function depthWeightMul(sp) {
+    if (!isUnderwater()) return 1;
+    var spDepth = sp.encounter ? 0.95
+      : (UW_HOME_DEPTH[sp.id] != null ? UW_HOME_DEPTH[sp.id] : 0.50);
+    var isCrab = sp.encounter || sp.id === 'busyCrab' || sp.id === 'stoneCrab';
+    if (isCrab && curDepth < 0.62) return 0.04;   /* 沒沉到溪底石頭區幾乎不會釣到螃蟹 */
+    var diff = Math.abs(curDepth - spDepth);
+    if (diff <= 0.18) return 3.2;
+    if (diff <= 0.32) return 1.25;
+    return 0.18;
+  }
   /* 浮標附近那群魚的種類權重 ×2（影子提示，魚餌效果照常疊加） */
   var isNightNow = typeof isNightTime === 'function' && isNightTime();
   var speciesWeight = function (sp) {
-    /* 森林小溪只釣這 8 種（FOREST_STREAM_FISH）：
+    /* 森林小溪只釣這 10 種（FOREST_STREAM_FISH）：
        - 夜間限定魚種只在星光夜晚（19:15～05:00）出現
        - 夜晚釣到稀有魚（weight <= 3）×1.45、加班鯉魚（越晚越衝）×1.6 */
     if (!FOREST_STREAM_FISH[sp.id] || (mimicOnLand && sp.encounter)) return 0;
@@ -12950,7 +13230,7 @@ function pickSpecies(baitId, boostId, bobberId) {
       if (sp.id === 'carp') nightMul = 1.6;
       else if (sp.weight <= 3) nightMul = 1.45;
     }
-    return sp.weight * nightMul * baitWeightMul(baitId, sp) *
+    return sp.weight * nightMul * depthWeightMul(sp) * baitWeightMul(baitId, sp) *
       bobberWeightMul(bobberId, sp) * (sp.id === boostId ? 2 : 1);
   };
   var total = 0, i, w;
@@ -13137,7 +13417,7 @@ var FISH_SIZE_CM = {
   shark: [110, 220], angler: [40, 90], seahorse: [8, 18], flying: [20, 35],
   puffer: [15, 30], whale: [250, 600], clown: [5, 11], eel: [40, 85],
   lobster: [25, 50], bellyup: [18, 38], exbossEel: [60, 120],
-  mimicCrab: [35, 65]
+  mimicCrab: [35, 65], busyCrab: [10, 18], stoneCrab: [12, 22]
 };
 function rollFishSize(sp) {
   var range = FISH_SIZE_CM[sp.id] || sp.size || [15, 40];
@@ -13307,6 +13587,7 @@ function showCatchCard(sp, perfect, sizeInfo) {
   /* 卡片不自動關閉、不可點卡片外部或背景關閉：必須點右上 ✕ 按鈕才能關閉並繼續操作 */
 }
 function catchFish() {
+  if (typeof window.setHeroExpression === 'function') window.setHeroExpression(1, 2.6);
   var sp = fishing.species;
   var perfect = fishing.perfect;
   /* 圖鑑計數：釣起就算釣到一次（寶箱怪寄居蟹不用等打贏，戰鬥另外算；
@@ -13326,6 +13607,13 @@ function catchFish() {
   /* 釣起魚 +5 經驗，稀有魚（權重 3 以下）+15；雜物與寶箱怪
      本身不給（寶箱怪打贏才 +40） */
   if (!sp.isItem && !sp.encounter) gainExp(sp.weight <= 3 ? 15 : 5);
+  /* 森林小溪螃蟹額外有機會掉落「蟹殼素材」，幫助新手合成 Lv.2 釣竿 */
+  if ((sp.id === 'busyCrab' && Math.random() < 0.35) ||
+      (sp.id === 'stoneCrab' && Math.random() < 0.55)) {
+    materialStock.mat_crab_shell = (materialStock.mat_crab_shell || 0) + 1;
+    saveGame();
+    if (typeof toast === 'function') toast('🦀 額外獲得：蟹殼素材 ×1', 2200);
+  }
   endFishing();
   if (sp.encounter) {
     /* 寶箱怪寄居蟹：不跳一般釣起卡片，螃蟹直接跳到玩家身旁的
@@ -13468,6 +13756,21 @@ function updateFishing(dt) {
       if (depthUp && !depthDown) fishing.baitDepth -= dt * 0.42;
       else if (depthDown && !depthUp) fishing.baitDepth += dt * 0.42;
       fishing.baitDepth = Math.max(0, Math.min(1, fishing.baitDepth));
+      /* 等魚前半段切換魚線深度層時（淺層/中層/底層），即時依新深度重新決定會咬鉤的物種 */
+      var dTier = fishing.baitDepth < 0.42 ? 0 : fishing.baitDepth < 0.72 ? 1 : 2;
+      if (fishing.pendingDepthTier === undefined) fishing.pendingDepthTier = dTier;
+      else if (dTier !== fishing.pendingDepthTier && fishing.biteArmed &&
+               fishing.approach && fishing.approach.t < 0.55) {
+        fishing.pendingDepthTier = dTier;
+        var reSp = pickSpecies(fishing.baitId, fishing.boostId, fishing.bobberId);
+        fishing.pendingSpecies = reSp;
+        var reKind = reSp.encounter ? 'crab' : reSp.isItem ? 'item' : 'fish';
+        fishing.approach.sp = reSp;
+        fishing.approach.kind = reKind;
+        fishing.approach.homeDepth = reKind === 'crab' ? 0.94
+          : reKind === 'item' ? 0.34 + Math.random() * 0.36
+          : (UW_HOME_DEPTH[reSp.id] != null ? UW_HOME_DEPTH[reSp.id] : 0.50);
+      }
     }
     fishing.baitDepthCur += (fishing.baitDepth - fishing.baitDepthCur) *
       Math.min(1, dt * 7);
@@ -14052,9 +14355,12 @@ function renderCodex() {
       grilledHtml = '<div id="grillEmpty">背包裡還沒有烤魚——<br>' +
         '釣一條魚，拿到小屋旁營火按 E 烤，<br>烤好的魚會收進這裡，隨時吃回 HP。</div>';
     } else {
+      var hpIsFull = playerState.hp >= playerState.maxHp;
       grilledBag.forEach(function (item, idx) {
         var sp = speciesById(item.id);
         var q = GRILLED_QUALITY[item.quality];
+        var isBurnt = item.quality === 'burnt';
+        var cantEat = !isBurnt && hpIsFull;
         grilledHtml += '<div class="codexRow">' +
           '<img class="grilledImg q-' + item.quality + '" src="' +
           fishArtSrc(sp) + '" data-fish-art="' + sp.id + '" alt="' +
@@ -14066,14 +14372,16 @@ function renderCodex() {
           '<div class="codexQuip">吃了回 HP ' +
           grilledHeal(item.size, item.quality) + '</div>' +
           '</div>' +
-          '<button class="codexEatBtn" type="button" data-eat-grilled="' +
-          idx + '" aria-label="' + (item.quality === 'burnt' ? '丟掉這條不能吃的黑碳魚' : '吃這條' + q.label + '烤' + sp.name + '，回 HP ' + grilledHeal(item.size, item.quality)) +
-          '">' + (item.quality === 'burnt' ? '丟掉' : '吃') + '</button></div>';
+          '<button class="codexEatBtn' + (cantEat ? ' hpFull' : '') + '" type="button" data-eat-grilled="' +
+          idx + '"' + (cantEat ? ' disabled' : '') +
+          ' aria-label="' + (isBurnt ? '丟掉這條不能吃的黑碳魚' : cantEat ? 'HP 已滿，暫時不用吃' : '吃這條' + q.label + '烤' + sp.name + '，回 HP ' + grilledHeal(item.size, item.quality)) +
+          '">' + (isBurnt ? '丟掉' : cantEat ? '已滿' : '吃') + '</button></div>';
       });
     }
     document.getElementById('codexList').innerHTML = grilledHtml;
     document.getElementById('codexFoot').textContent =
       '目前 HP ' + playerState.hp + ' / ' + playerState.maxHp +
+      (playerState.hp >= playerState.maxHp ? '（已滿，受傷後可吃）' : '') +
       ' · 背包烤魚 ' + grilledBag.length +
       ' 條（完美回體長公分數、普通一半、烤焦變黑碳魚不能吃）';
     return;
@@ -14881,6 +15189,7 @@ function updateDamagePops(dt) {
   }
 }
 function hurtPlayer(fromX, fromZ, who, amount) {
+  if (typeof window.setHeroExpression === 'function') window.setHeroExpression(4, 1.5);
   if (playerState.deadT >= 0 || playerState.invulnT > 0 || playerState.hurtT > 0) return;
   var dmg = amount || 10;
   playerState.hp -= dmg;
@@ -16292,8 +16601,13 @@ function updateAnimals(dt, t) {
           isZooming = !!dogZoomiesTex;
         }
       }
-      var dogWantSleep = !isBarking && !isZooming && !a.movingNow && !!dogSleepTex && (
-        (typeof playerState.sitT === 'number' && playerState.sitT >= 0) ||
+      if ((a.dozeTestT || 0) > 0) a.dozeTestT = Math.max(0, a.dozeTestT - dt);
+      var dogWantDoze = !isBarking && !isZooming && !a.movingNow && !!dogDozeTex && (
+        (a.dozeTestT || 0) > 0 ||
+        (typeof playerState.sitT === 'number' && playerState.sitT >= 0 && playerState.sitT < 5)
+      );
+      var dogWantSleep = !isBarking && !isZooming && !dogWantDoze && !a.movingNow && !!dogSleepTex && (
+        (typeof playerState.sitT === 'number' && playerState.sitT >= 5) ||
         (typeof isNightTime === 'function' && isNightTime())
       );
       if (isBarking) {
@@ -16359,9 +16673,13 @@ function updateAnimals(dt, t) {
           hopY = Math.abs(Math.sin(a.t * 13)) * 0.07;
           mesh.rotation.z = Math.sin(a.t * 13) * 0.05;
         }
-      } else if (dogWantSleep) {
-        /* 陪主角坐下／打瞌睡，或夜晚沒有敵人靠近時，安心趴睡並冒出粗框像素 Zzz */
-        animalSheetFrame(a, dogSleepTex, 0, Math.floor(a.t / 0.42) % 4);
+      } else if (dogWantDoze || dogWantSleep) {
+        /* 陪主角坐下前 5 秒先坐著點頭打瞌睡（doze），之後或夜晚無敵人時再趴睡（sleep） */
+        if (dogWantDoze) {
+          animalSheetFrame(a, dogDozeTex, 0, Math.floor(a.t / 0.48) % 4);
+        } else {
+          animalSheetFrame(a, dogSleepTex, 0, Math.floor(a.t / 0.42) % 4);
+        }
         if (!a.zzzSpr) {
           if (!window._sleepZzzTex) {
             var dzc = document.createElement('canvas');
@@ -16412,8 +16730,8 @@ function updateAnimals(dt, t) {
          group 翻轉反號，往右走就水平鏡像成頭朝右、往左走用原圖；
          程式生成的備援樣子原生頭朝右，用 a.dir。 */
       if (a.movingNow && a.zzzSpr) a.zzzSpr.visible = false;
-      /* 吠叫表原生頭朝右（用 a.dir）；待機／走路／睡覺／撒嬌跑圈原生頭朝左（反號 -a.dir） */
-      a.g.scale.x = isBarking ? a.dir : ((isZooming || (a.movingNow ? dogWalkTex : (dogWantSleep ? dogSleepTex : dogSheetTex))) ? -a.dir : a.dir);
+      /* 吠叫表原生頭朝右（用 a.dir）；待機／走路／打瞌睡／睡覺／撒嬌跑圈原生頭朝左（反號 -a.dir） */
+      a.g.scale.x = isBarking ? a.dir : ((isZooming || (a.movingNow ? dogWalkTex : (dogWantDoze ? dogDozeTex : (dogWantSleep ? dogSleepTex : dogSheetTex)))) ? -a.dir : a.dir);
       }
     } else if (a.kind === 'chicken') {
       a.g.visible = !isNightTime();
@@ -16548,6 +16866,32 @@ function updateAnimals(dt, t) {
       if (a.zzzSpr) a.zzzSpr.visible = false;
       mesh.scale.set(1, 1, 1);
       mesh.rotation.z = 0;
+      if ((a.grazingT || 0) > 0) {
+        /* 正在低頭吃地上的草：播 fawn_deer_graze，吃完草真的會消失＋飛出碎草葉！ */
+        a.grazingT -= dt;
+        a.movingNow = false;
+        var gtNow = a.grazeTarget;
+        if (gtNow) a.dir = gtNow.x >= a.curX ? 1 : -1;
+        var gTex = a.grazeTex || a.idleTex;
+        if (gTex) {
+          animalSheetFrame(a, gTex, 0, Math.floor(a.t / 0.28) % 4);
+        }
+        if (a.grazingT <= 0) {
+          if (gtNow && gtNow.state === 'grown') {
+            gtNow.mesh.visible = false;
+            gtNow.state = 'eaten';
+            gtNow.regrowT = 14 + Math.random() * 18;
+            gtNow.reservedBy = null;
+            spawnGrassBiteFx(gtNow.x, gtNow.z);
+          }
+          a.grazeTarget = null;
+          a.stateT = 1.6 + Math.random() * 2.8;
+        }
+        a.x = a.curX; a.z = a.curZ;
+        a.g.position.set(a.curX, 0, a.curZ);
+        a.g.scale.x = gTex ? -a.dir : a.dir;
+        return;
+      }
       if (a.movingNow) {
         var ddx = a.targetX - a.curX;
         var ddz = a.targetZ - a.curZ;
@@ -16557,8 +16901,14 @@ function updateAnimals(dt, t) {
           a.curX = a.targetX;
           a.curZ = a.targetZ;
           a.movingNow = false;
-          /* 隨機停頓吃草發呆（1.2～5.4 秒） */
-          a.stateT = 1.2 + Math.random() * 4.2;
+          if (a.grazeTarget && a.grazeTarget.state === 'grown') {
+            /* 走到草叢旁了！立刻開始低頭吃草 */
+            a.grazingT = 2.4;
+          } else {
+            /* 隨機停頓發呆（1.2～4.5 秒） */
+            a.grazeTarget = null;
+            a.stateT = 1.2 + Math.random() * 3.3;
+          }
         } else {
           a.curX += (ddx / ddist) * dStep;
           a.curZ += (ddz / ddist) * dStep;
@@ -16568,11 +16918,27 @@ function updateAnimals(dt, t) {
         a.stateT -= dt;
         if (a.stateT <= 0) {
           var side = a.homeX < 0 ? -1 : 1;
-          /* 選在鏡頭清楚可見的開闊河岸草地（避開河面與邊角樹林） */
           var minX = 4.6, maxX = 10.2;
           var minZ = -4.2, maxZ = 4.8;
-          /* 70% 挑「離玩家不遠、看得到」的附近落點 */
-          if (Math.random() < 0.7 && typeof playerState !== 'undefined') {
+          /* 65% 機率主動找一叢看得到的新鮮草叢走過去吃掉！ */
+          var picked = null;
+          if (a.grazeTex && Math.random() < 0.65 && edibleGrassTufts.length > 0) {
+            var bestD = 999;
+            for (var gi = 0; gi < edibleGrassTufts.length; gi++) {
+              var cand = edibleGrassTufts[gi];
+              if (cand.state !== 'grown' || (cand.reservedBy && cand.reservedBy !== a)) continue;
+              if ((cand.x < 0 ? -1 : 1) !== side) continue;
+              if (Math.abs(cand.x) > 11.2 || Math.abs(cand.z) > 6.5) continue;
+              var cd = Math.hypot(cand.x - a.curX, cand.z - a.curZ);
+              if (cd < bestD && cd > 0.35) { bestD = cd; picked = cand; }
+            }
+          }
+          if (picked) {
+            picked.reservedBy = a;
+            a.grazeTarget = picked;
+            a.targetX = picked.x + (a.curX < picked.x ? -0.35 : 0.35);
+            a.targetZ = picked.z;
+          } else if (Math.random() < 0.7 && typeof playerState !== 'undefined') {
             var tx = side * (minX + Math.random() * (maxX - minX));
             var tz = playerState.z + (Math.random() - 0.5) * 6.5;
             a.targetX = tx;
@@ -16581,7 +16947,6 @@ function updateAnimals(dt, t) {
             a.targetX = side * (minX + Math.random() * (maxX - minX));
             a.targetZ = minZ + Math.random() * (maxZ - minZ);
           }
-          /* 25% 機率小跑一陣，其餘悠閒散步 */
           a.curSpeed = Math.random() < 0.25
             ? 1.55 + Math.random() * 0.45
             : 0.65 + Math.random() * 0.55;
@@ -17959,6 +18324,34 @@ window.startBoneFetch = function (boneSp) {
   tone(480, 760, 0.14, 'sine', 0.07, 0);
   toast('丟出骨頭囉！小狗衝去撿回來～', 1800);
 };
+window.testDeerGraze = function () {
+  if (!gameStarted) { console.log('請先進入遊戲再呼叫 testDeerGraze()'); return; }
+  if (typeof deer1 === 'undefined' || !deer1) return;
+  var side = deer1.homeX < 0 ? -1 : 1;
+  var best = null, bestD = 999;
+  for (var i = 0; i < edibleGrassTufts.length; i++) {
+    var gt = edibleGrassTufts[i];
+    if (gt.state !== 'grown' || (gt.x < 0 ? -1 : 1) !== side) continue;
+    var d = Math.hypot(gt.x - (deer1.curX || deer1.x), gt.z - (deer1.curZ || deer1.z));
+    if (d < bestD) { bestD = d; best = gt; }
+  }
+  if (best) {
+    deer1.grazeTarget = best;
+    deer1.targetX = best.x + ((deer1.curX || deer1.x) < best.x ? -0.35 : 0.35);
+    deer1.targetZ = best.z;
+    deer1.curSpeed = 1.65;
+    deer1.movingNow = true;
+    deer1.grazingT = 0;
+    toast('大鹿正在跑去吃草！', 1800);
+  }
+};
+window.testPuppyDoze = function (sec) {
+  if (!gameStarted) { console.log('請先進入遊戲再呼叫 testPuppyDoze()'); return; }
+  if (typeof dog !== 'undefined' && dog) {
+    dog.dozeTestT = Math.max(2, sec || 5.0);
+    toast('小狗開始坐著打瞌睡了～', 1800);
+  }
+};
 window.testBoneFetch = function () {
   if (!gameStarted) { console.log('請先進入遊戲再呼叫 testBoneFetch()'); return; }
   var sp = null;
@@ -18181,6 +18574,40 @@ function updateHeroSunBeams(dt, t) {
     heroSunPool.material.opacity = 0.20 * dayFactor * (0.9 + 0.1 * Math.sin(t * 0.8));
   }
 }
+/* ===== 主角動態表情頭像（0平常/1開心/2認真/3驚訝/4受傷/5打瞌睡） ===== */
+var heroExprEl = null;
+var heroExprIdx = 0;
+var heroExprHoldIdx = -1;
+var heroExprHoldT = 0;
+window.setHeroExpression = function (idx, holdSec) {
+  heroExprHoldIdx = Math.max(0, Math.min(5, idx | 0));
+  heroExprHoldT = Math.max(0.2, holdSec || 1.6);
+};
+function updateHeroExpression(dt) {
+  if (!heroExprEl) heroExprEl = document.getElementById('heroAvatarSprite');
+  if (!heroExprEl) return;
+  if (heroExprHoldT > 0) {
+    heroExprHoldT = Math.max(0, heroExprHoldT - dt);
+    if (heroExprHoldT <= 0) heroExprHoldIdx = -1;
+  }
+  var next = 0;
+  if (heroExprHoldIdx >= 0 && heroExprHoldT > 0) {
+    next = heroExprHoldIdx;
+  } else if (typeof fishing !== 'undefined' && fishing.state === 'bite') {
+    next = 3;   /* 驚訝 ! */
+  } else if (typeof playerState !== 'undefined' && typeof playerState.sitT === 'number' && playerState.sitT >= 5) {
+    next = 5;   /* 打瞌睡 Z */
+  } else if ((typeof playerState !== 'undefined' && (playerState.guarding || playerState.guardHold || playerState.attackT > 0 || playerState.charging)) ||
+             (typeof fishing !== 'undefined' && fishing.state === 'reeling')) {
+    next = 2;   /* 認真皺眉 */
+  } else {
+    next = 0;   /* 平常 */
+  }
+  if (next !== heroExprIdx) {
+    heroExprIdx = next;
+    heroExprEl.style.backgroundPosition = (next * 20) + '% 100%';
+  }
+}
 function animate() {
   requestAnimationFrame(animate);
   var dt = clock.getDelta();
@@ -18199,6 +18626,7 @@ function animate() {
     updateDamagePops(dt);
     updatePlayer(dt, elapsed);
     updateAnimals(dt, elapsed);
+    if (typeof updateGrassEcosystem === 'function') updateGrassEcosystem(dt);
     updateDuckQuackVolume(dt);   /* 鴨子叫聲音量即時跟玩家距離走 */
     updateHudExtras(dt);
     updateSlimeHitFx(dt);
@@ -18213,6 +18641,7 @@ function animate() {
     updateBillboards();
     updateTreeFade(dt);
     updateHeroSunBeams(dt, elapsed);
+    updateHeroExpression(dt);
     if (dofOn && composer && tiltPass) {
       /* 焦點帶鎖定騎士（與木橋同一 Z 平面附近）的畫面高度，平滑跟隨不跳動 */
       focusVec.set(playerState.x, playerState.y + 0.6, playerState.z).project(camera);
